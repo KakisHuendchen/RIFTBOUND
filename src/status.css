@@ -1,0 +1,32 @@
+#battle .statusEntry{width:100%;padding:12px 10px;margin:12px 0 0;text-align:left;border-left:3px solid var(--red);font-weight:650;font-size:14px}
+#battle .statusEntry::after{content:'›';color:var(--red);float:right}
+#battle .statusEntry[hidden],#battle #abnormalReport[hidden]{display:none}
+#battle #abnormalReport{font-variant-numeric:tabular-nums;line-height:1.5}
+#battle #abnormalReport h2{font-size:18px;margin-bottom:9px}
+#battle #abnormalReport p,#battle .ailRow small,#battle .ailSources{font-size:13px;color:var(--sub);margin:4px 0}
+#battle .ailRow{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;border-bottom:1px solid var(--line);padding:13px 0 10px;font-size:14px;align-items:baseline}
+#battle .ailRow strong{text-align:right;overflow-wrap:anywhere;color:var(--red)}
+#battle .ailRow small{grid-column:1/-1;overflow-wrap:anywhere}
+#battle .ailRow:last-child{border:0}
+#battle .ailFields{display:flex;gap:10px;margin:16px 0 10px}
+#battle .ailFields label{flex:1;min-width:0;font-size:13px}
+#battle .ailFields input{display:block;margin-top:6px;width:100%;min-width:0;box-sizing:border-box;padding:8px;font-size:16px;color:var(--ink);background:#fff9;border:1px solid var(--rim)}
+#battle #abnormalReport output{display:block;padding:12px;border-left:3px solid var(--red);background:#33211409;font-weight:750}
+#battle .ailSources{margin-top:16px}
+#battle .ailSources a{color:var(--red)}
+@media(max-width:410px){
+ #battle .ailRow,#battle .statusEntry{font-size:13px}
+ #battle .ailFields label,#battle .ailRow small{font-size:12px}
+}
+#battle .ailLine{display:grid;grid-template-columns:36% 24% 21% 19%;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);font-size:14px;font-weight:650;text-align:right}
+#battle .ailLine>:first-child{text-align:left}
+#battle .ailLine strong{color:var(--red)}
+#battle .ailLine small{grid-column:1/-1;text-align:left;font-size:12px;margin-top:1px}
+#battle .ailLine small,#battle .ailHead{color:var(--sub);font-weight:400}
+#battle .ailHead{font-size:12px;padding:6px 0;border-top:0}
+#battle #abnormalReport .section:first-child{padding-top:12px}
+@media(max-width:480px){
+ #battle .ailLine{font-size:13px;padding:7px 0}
+ #battle .ailHead{font-size:12px}
+ #battle #abnormalReport p{font-size:12px}
+}

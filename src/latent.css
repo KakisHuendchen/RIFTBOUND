@@ -1,0 +1,8 @@
+#latentWindow{display:block;font-size:13px;font-weight:700;color:var(--red);font-variant-numeric:tabular-nums;margin-top:6px}
+#battle #latentReport[hidden]{display:none}
+#battle #latentReport p{font-size:13px;line-height:1.55;color:var(--sub);margin:6px 0}
+#battle #latentReport .row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;margin:10px 0;flex-wrap:wrap}
+#battle #latentReport label{margin-right:auto}
+#battle #latentUptime{width:74px;min-width:0;font-size:16px;text-align:right;background:#fff9;padding:6px;color:var(--ink);border:1px solid var(--rim)}
+#battle #latentReport .latentMean{padding:8px 10px;border-left:3px solid var(--red);background:#33211409;font-weight:700}
+#battle #latentMean{color:var(--red);font-size:19px}

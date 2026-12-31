@@ -1,0 +1,188 @@
+/* The report mirrors the cover's paper, ink and vermilion palette. */
+#readout{grid-template-columns:18% 1fr 19% auto;gap:2.7vw}
+#inspect{border:1px solid #fe7556;background:transparent;color:#ff8565;display:flex;align-items:center;justify-content:center;gap:12px;padding:15px 20px;font-size:15px;border-radius:2px;font-weight:700}
+#inspect svg{width:20px;height:20px}
+#inspect i{font-style:normal;font-size:18px}
+#inspect:hover{color:white;background:var(--red)}
+#briefMeat{cursor:pointer}
+#briefMeat:hover span{color:white}
+body.showReport{overflow:hidden}
+#reportVeil{inset:0;position:fixed;z-index:91;opacity:0;background:#13110e57;pointer-events:none;border:none;border-radius:0;transition:opacity .25s}
+body.showReport #reportVeil{opacity:1;pointer-events:auto}
+#battle{--mint:#b42e18;--gold:#8b3b22;--line:#25251f30;--sub:#65625c;position:fixed;z-index:92;top:0;right:0;bottom:0;width:min(605px,100%);background:var(--paper);color:var(--ink);color-scheme:light;display:flex;flex-direction:column;visibility:hidden;transform:translateX(103%);transition:transform .32s cubic-bezier(.25,.76,.18,1),visibility 0s linear .34s;box-shadow:-10px 0 45px #0002;border-left:1px solid var(--line);font-variant-numeric:tabular-nums}
+body.showReport #battle{transform:none;visibility:visible;transition-delay:0s}
+#battle .battleHead,#battleMeta,.battleFoot,#reportNav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none}
+.battleHead{padding:29px 26px 18px}
+.indexText{color:var(--red);font:bold 11px Arial;letter-spacing:2px;margin-bottom:6px}
+#battle h2{margin:0;font-weight:800;font-size:18px;letter-spacing:.4px;color:var(--ink)}
+#battle h2:before{content:none}
+#battle #battleTitle{font-size:29px;line-height:1.3}
+#battle button{color:var(--ink);border-radius:2px;background:none;border:1px solid var(--rim)}
+#battle button:hover{color:var(--red);border-color:var(--red)}
+#battle button:focus-visible,#briefMeat:focus-visible{outline:2px solid #e06041;outline-offset:2px}
+#battle #closeReport{font-size:28px;line-height:1;width:42px;height:42px;padding:0}
+#battleMeta{background:var(--ink);padding:14px 26px;color:var(--paper);font-weight:650;font-size:14px}
+#reportPhase{flex:none}
+#reportPhase button{border-color:#ffffff50;color:#e2dfd9;font-size:13px;padding:7px 14px}
+#reportPhase button[aria-pressed=true],#battle .primary{color:white;border-color:var(--red);background:var(--red)}
+#reportNav{margin:0 26px;border-bottom:1px solid var(--line);gap:4px}
+#reportNav button{flex:1;padding:18px 0 15px;border:0;border-bottom:3px solid transparent;color:#66645d;font-size:14px;font-weight:700}
+#reportNav button[aria-pressed=true]{color:var(--red);border-color:var(--red)}
+#reportScroll{flex:1;overflow:auto;overscroll-behavior:contain;min-height:0;padding:24px 26px}
+#battle small,#battle summary,#battle .pathLabel small{font-size:12px;color:var(--sub);line-height:1.6}
+#battle .row{align-items:center;gap:10px}
+#battle .flat,#battle .rank{border:0}
+#battle .flat{font-weight:600;color:var(--red);padding:6px 0}
+#battle .section,#battle .values{padding:21px 0 0;margin:20px 0 0;border-top:1px solid var(--line)}
+#battle .pad,#battle #route,#battle #result{padding:0;background:none;border:0}
+#battle .values,#battle .pathLabel{background:none}
+#battle .kpis,.splitSingle{display:grid;grid-template-columns:repeat(3,1fr);gap:0;padding:16px 0;margin:14px 0;border-block:1px solid var(--line);background:#fff6}
+#battle .kpis>div,.splitSingle>div{padding:0 0 0 15px}
+#battle .kpis>div+div,.splitSingle>div+div{border-left:1px solid var(--line)}
+#battle .kpis :is(.big,.mid),.splitSingle b{display:block;font:700 38px/1 "DIN Condensed",Impact,sans-serif;color:var(--ink);margin-top:6px;letter-spacing:1px}
+#battle .kpis .big,#battle .auditBar b,#battle .hpBand b,#battle #avg,#battle h2 em{color:var(--red)}
+#battle .track{background:#c9c5bd;border-radius:0;height:6px}
+#battle .track i{background:var(--red)}
+#battle .track i+i{background:#302f2a}
+#battle em,#battle .pathLabel b,#battle .rank b,#battle .num em{color:var(--ink)}
+#battle .auditBar{margin:14px 0;padding:6px 0;border:0}
+#battle .auditBar div{gap:0 17px}
+#battle #rate{accent-color:var(--red);width:100%}
+#battle .timerBlock{display:grid;gap:7px}
+#battle .timerBlock .primary{padding:13px}
+#battle .values .row,#battle #result>.row:first-child{flex-wrap:wrap}
+#battle #hitz button{padding:7px 10px;font-size:13px}
+#battle #hitz button.on,#battle #hitz button:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+#battle #zoneTable,#battle .scroll{overflow:auto}
+#battle .values table{width:100%;table-layout:auto}
+#battle :is(th,td){border:0;border-bottom:1px solid var(--line);padding:9px 4px;color:var(--ink)}
+#battle th,#battle .scroll th{background:#dedad0;color:#484640;font-weight:650}
+#battle .values :is(.lit,.el){background:#c4341b11;color:var(--red)}
+#battle .values tr.now{background:#fff9}
+#battle .values td.diff{text-decoration-color:var(--red)}
+#battle .values th:first-child{width:114px}
+#battle .values td:first-child{white-space:nowrap}
+#battle .values td select{margin-left:4px;max-width:78px}
+#battle :is(select,input:not([type=range])){background:#f9f7f0;color:#201e1b;border:1px solid #aaa59b;border-radius:2px;min-width:0;padding:9px 8px;font-size:13px;color-scheme:light}
+#battle select{appearance:auto}
+#battle .values select,#battle #route td select{padding:5px 2px}
+#battle #route .scroll{max-height:none}
+#battle #route td:last-child,#battle #route td:nth-child(6){color:var(--red)}
+#battle #route .field span{color:var(--sub)}
+#battle #route a,#battle #hpPanel a{color:var(--red)}
+#battle .rank{font-size:13px;padding:9px 0}
+#battle .rank span{min-width:80px}
+#battle .rank i{height:5px;border-radius:0;background:#d5d0c5}
+#battle .rank u{background:#6c6963}
+#battle .rank:first-child u,#battle .rank:hover u{background:var(--red)}
+#battle #hpPanel{border:0}
+#battle .hpBand{background:#fff6;border:1px solid var(--line);border-radius:3px;padding:18px 0}
+#battle .hpBand>div+div{border-color:var(--line)}
+#battle .hpBand b{font-size:23px}
+#battle .hpBand:has(div:nth-child(3)) b{font-size:14px}
+#battle .huntIdentity{margin-bottom:22px}
+#battle footer{padding:10px 0;margin:8px 0;border-color:var(--line);font-size:12px;line-height:1.7}
+#battle footer button{display:none}
+#battle .battleFoot{padding:15px 26px max(env(safe-area-inset-bottom),18px);border-top:1px solid var(--line)}
+#battle .battleFoot .primary{padding:12px 20px}
+#arena #binding{position:absolute;inset:auto 0 55px 0;z-index:7;background:var(--ink);color:white}
+@media(min-width:851px){
+ #heroBoard{height:max(529px,calc(100svh - 245px))}
+ #monsterTitle{font-size:calc(var(--fit)*min(10.6vw,16svh,190px))}
+ #heroBoard #preamble{max-width:570px}
+ #readout{height:161px;padding-block:14px;grid-template-columns:18% minmax(0,1fr) minmax(max-content,19%) max-content}
+ #nowDps,#briefMeat{min-width:0}
+ #nowDps strong,#briefMeat b{width:max-content;white-space:nowrap}
+ #nowDps strong{letter-spacing:.014em}
+ #briefMeat b{letter-spacing:.029em}
+ #briefMeat>div{grid-template-columns:repeat(8,minmax(0,1fr));column-gap:clamp(6px,.7vw,12px)}
+ #secondary{padding-left:2vw}
+ #secondary .row{flex-wrap:nowrap;gap:10px}
+ #secondary,#secondary button,#inspect{white-space:nowrap}
+}
+@media(max-width:1100px){
+ #readout{gap:1.8vw}
+ #inspect{padding:13px 10px;gap:6px;font-size:14px}
+ header nav button{font-size:12px}
+ body>header{gap:5px}
+}
+@media(min-width:851px) and (max-width:997px){
+ body header nav button{padding-inline:5px}
+ #inspect svg{display:none}
+ #secondary,#secondary button{font-size:13px}
+ #readout strong{font-size:57px}
+}
+@media(max-width:850px){
+ #readout{grid-template-columns:1fr 1fr;gap:13px}
+ #inspect{grid-column:1/-1;padding:10px}
+ header nav{gap:2px}
+ body header nav button{font-size:11px;padding:7px 1px}
+}
+@media(max-width:520px){
+ #battle .battleHead{padding:18px 15px 12px}
+ #battle #battleTitle{font-size:23px}
+ #battleMeta{padding:11px 15px;font-size:12px}
+ #reportPhase button{font-size:12px;padding:5px 9px}
+ #reportNav{margin:0 14px}
+ #reportNav button{font-size:13px;padding:14px 0 11px}
+ #reportScroll{padding:17px 14px}
+ #battle .kpis>div,.splitSingle>div{padding-left:8px}
+ #battle .kpis :is(.big,.mid),.splitSingle b{font-size:30px}
+ #battle .battleFoot{padding:12px 15px max(env(safe-area-inset-bottom),12px)}
+ #battle .values td:first-child{white-space:normal;min-width:62px}
+ #battle .values td select{margin:0;display:block;width:100%}
+ #battle .values th:first-child{width:68px}
+ #battle .values :is(td,th){font-size:12px;padding:7px 2px}
+ #battle .row{flex-wrap:wrap}
+ #battle .auditBar small{font-size:11px}
+ #battle .hpBand:has(div:nth-child(3)) b{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){#battle,#reportVeil{transition:none}}
+#battle #route .trail{color:var(--red);font-size:15px;line-height:1.5}
+#battle #route .scroll{scrollbar-width:thin;scrollbar-color:#918974 #dcd7cb}
+#battle #route .scroll table{min-width:480px}
+#battle #route details[open] summary{color:var(--red)}
+#battle #route td select{max-width:110px}
+#battle #route .scroll th,#battle #route .scroll td{white-space:nowrap}
+#arena #fieldGuide .partText:is(.current,.hover){box-shadow:0 0 0 1.5px var(--paper),0 3px 12px #22150826}
+#fieldGuide path.current,#fieldGuide path.hover{stroke:#e5391c;filter:drop-shadow(0 1px 0 #fffa) drop-shadow(0 -1px 0 #fffa)}
+#fieldGuide small{padding:3px 6px;background:var(--paper);color:#544d43}
+@media(max-width:850px){#fieldGuide small{bottom:5px;left:0}}
+#labDrawer #setPanel{padding:6px 0 14px;border-bottom:1px solid #504c45}
+#labDrawer .setCard{margin:8px 0;padding:10px 12px;background:#2c2d2b;border-left:2px solid #615f55}
+#labDrawer .setCard.litSet{border-color:#f46a47;background:#342a25}
+#labDrawer .setCard b{font-size:15px}
+#labDrawer .setSteps{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+#labDrawer .setSteps span{padding:4px 5px;border:1px solid #6a675e;color:#cbc6bb;border-radius:2px;font-size:12px}
+#labDrawer .setSteps .earned{background:#d04427;color:#fff;border-color:#e65a39}
+#labDrawer .setCard p{font-size:13px;line-height:1.55;margin:5px 0;color:#f0ebdd}
+#labDrawer .setCard details{margin:4px 0 0}
+#labDrawer .setCard summary{font-size:12px;color:#ffaf99}
+#labDrawer .fxChoice{display:flex;align-items:center;justify-content:space-between;font-size:13px;gap:6px;margin:8px 0}
+#labDrawer .fxChoice select{width:auto;min-width:98px;max-width:64%;font-size:13px;padding:7px}
+#labDrawer #trialBtn{width:100%;margin:6px 0;padding:9px 6px;font-size:13px;color:#ffd2bf}
+.soloCompare{margin:12px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:8px;font-size:12px}
+.soloCompare b{font-size:19px;display:block;margin-top:4px}
+.soloCompare div:last-child b{color:#f66e4c}
+#battle .soloCompare div:last-child b{color:var(--red)}
+#heroBoard #dummyStar{width:73px;flex:none;font-weight:800;color:var(--red)}
+#battle .kpis small{display:block}
+#battle .kpis .flat{display:block;font-size:12px;padding:7px 0}
+#battle #hpPanel .field{margin:12px 0}
+#battle #hpPanel .field span{color:var(--ink)}
+#battle #hpPanel .trainingHint{margin:12px 0}
+#battle #hpPanel .trainingIcon{color:var(--red)}
+@media(max-width:480px){
+ .training #identity{gap:4px}
+ .training #heroBoard #selectHunt{font-size:15px;gap:4px}
+ .training #heroBoard #dummyStar{width:61px;font-size:14px}
+ .training #identity .field:first-child{flex:2}
+}
+
+#nowDps .estimateTag{display:block;color:#ddd8cd;font:500 12px/1.4 sans-serif;margin-top:5px}
+#labDrawer .estimateHint,#battle .estimateHint{flex:none;background:#272621;color:#f0e9de;padding:0 23px 11px;font-size:12px;line-height:1.45}
+.estimateHint::before{content:'';display:inline-block;background:#ff6949;width:3px;height:1em;vertical-align:-.14em;margin-right:8px}
+#battle .estimateDetail{margin:14px 0 0;padding:10px 13px;font-size:13px;line-height:1.65;background:#e9e4d8;border-left:3px solid var(--red);color:#524e46}
+@media(min-width:851px){#labDrawer .estimateHint{background:var(--ink)}}
+@media(max-width:850px){#labDrawer .estimateHint,#battle .estimateHint{padding-inline:var(--dk);background:#272722}}
+@media(max-height:680px){#labDrawer .estimateHint,#battle .estimateHint{padding-bottom:6px}}

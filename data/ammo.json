@@ -1,0 +1,5930 @@
+{
+  "959": {
+    "normal": [
+      2,
+      4,
+      true
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "poison": [
+      1,
+      3,
+      false
+    ],
+    "paralysis": [
+      1,
+      3,
+      false
+    ],
+    "flaming": [
+      2,
+      4,
+      true
+    ],
+    "demon": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "960": {
+    "normal": [
+      3,
+      3,
+      true
+    ],
+    "pierce": [
+      1,
+      5,
+      false
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "freeze": [
+      1,
+      5,
+      true
+    ],
+    "dragon": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "961": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      3,
+      3,
+      true
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "sticky": [
+      1,
+      1,
+      false
+    ],
+    "paralysis": [
+      2,
+      3,
+      false
+    ],
+    "thunder": [
+      2,
+      4,
+      true
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "962": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      3,
+      2,
+      true
+    ],
+    "sticky": [
+      1,
+      2,
+      false
+    ],
+    "water": [
+      1,
+      4,
+      true
+    ],
+    "exhaust": [
+      1,
+      5,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "963": {
+    "normal": [
+      1,
+      4,
+      true
+    ],
+    "pierce": [
+      2,
+      4,
+      true
+    ],
+    "spread": [
+      1,
+      3,
+      false
+    ],
+    "paralysis": [
+      1,
+      2,
+      false
+    ],
+    "freeze": [
+      1,
+      5,
+      false
+    ],
+    "armor": [
+      1,
+      1,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "964": {
+    "normal": [
+      3,
+      2,
+      true
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      1,
+      1,
+      false
+    ],
+    "sticky": [
+      2,
+      2,
+      false
+    ],
+    "poison": [
+      1,
+      4,
+      false
+    ],
+    "sleep": [
+      2,
+      2,
+      true
+    ],
+    "flaming": [
+      2,
+      5,
+      false
+    ],
+    "armor": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "965": {
+    "normal": [
+      1,
+      4,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      2,
+      2,
+      true
+    ],
+    "poison": [
+      2,
+      3,
+      false
+    ],
+    "flaming": [
+      1,
+      5,
+      true
+    ],
+    "recover": [
+      1,
+      2,
+      false
+    ],
+    "armor": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "966": {
+    "normal": [
+      1,
+      4,
+      false
+    ],
+    "pierce": [
+      1,
+      5,
+      true
+    ],
+    "spread": [
+      1,
+      3,
+      false
+    ],
+    "sticky": [
+      1,
+      2,
+      false
+    ],
+    "poison": [
+      2,
+      3,
+      true
+    ],
+    "flaming": [
+      1,
+      5,
+      true
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "967": {
+    "normal": [
+      1,
+      4,
+      false
+    ],
+    "pierce": [
+      1,
+      5,
+      true
+    ],
+    "spread": [
+      1,
+      3,
+      false
+    ],
+    "paralysis": [
+      2,
+      3,
+      true
+    ],
+    "flaming": [
+      1,
+      6,
+      false
+    ],
+    "recover": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "968": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      1,
+      5,
+      false
+    ],
+    "spread": [
+      2,
+      4,
+      true
+    ],
+    "sleep": [
+      1,
+      2,
+      false
+    ],
+    "freeze": [
+      2,
+      4,
+      true
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "969": {
+    "normal": [
+      1,
+      3,
+      false
+    ],
+    "pierce": [
+      2,
+      3,
+      true
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "sticky": [
+      1,
+      1,
+      false
+    ],
+    "poison": [
+      2,
+      4,
+      true
+    ],
+    "flaming": [
+      1,
+      5,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "970": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      true
+    ],
+    "spread": [
+      2,
+      4,
+      true
+    ],
+    "flaming": [
+      1,
+      5,
+      false
+    ],
+    "exhaust": [
+      1,
+      3,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "971": {
+    "normal": [
+      2,
+      3,
+      true
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      1,
+      3,
+      false
+    ],
+    "paralysis": [
+      1,
+      2,
+      true
+    ],
+    "thunder": [
+      1,
+      5,
+      true
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "972": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      2,
+      5,
+      true
+    ],
+    "spread": [
+      1,
+      3,
+      false
+    ],
+    "thunder": [
+      1,
+      6,
+      false
+    ],
+    "dragon": [
+      1,
+      2,
+      true
+    ],
+    "demon": [
+      1,
+      1,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "973": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      2,
+      3,
+      true
+    ],
+    "sticky": [
+      1,
+      2,
+      true
+    ],
+    "flaming": [
+      1,
+      4,
+      false
+    ],
+    "thunder": [
+      1,
+      4,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "974": {
+    "normal": [
+      1,
+      6,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      3,
+      2,
+      true
+    ],
+    "flaming": [
+      1,
+      6,
+      true
+    ],
+    "exhaust": [
+      1,
+      4,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "975": {
+    "normal": [
+      1,
+      4,
+      false
+    ],
+    "pierce": [
+      2,
+      2,
+      true
+    ],
+    "spread": [
+      1,
+      3,
+      false
+    ],
+    "water": [
+      1,
+      5,
+      false
+    ],
+    "freeze": [
+      1,
+      5,
+      true
+    ],
+    "exhaust": [
+      1,
+      3,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "976": {
+    "normal": [
+      1,
+      3,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      2,
+      4,
+      true
+    ],
+    "sticky": [
+      1,
+      2,
+      false
+    ],
+    "water": [
+      2,
+      3,
+      true
+    ],
+    "freeze": [
+      2,
+      5,
+      false
+    ],
+    "dragon": [
+      1,
+      1,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "977": {
+    "normal": [
+      2,
+      2,
+      true
+    ],
+    "pierce": [
+      2,
+      2,
+      false
+    ],
+    "spread": [
+      2,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "978": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      2,
+      5,
+      true
+    ],
+    "sticky": [
+      1,
+      4,
+      false
+    ],
+    "flaming": [
+      2,
+      4,
+      true
+    ],
+    "thunder": [
+      2,
+      4,
+      true
+    ],
+    "dragon": [
+      1,
+      2,
+      true
+    ],
+    "recover": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "979": {
+    "normal": [
+      2,
+      4,
+      true
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      1,
+      3,
+      true
+    ],
+    "poison": [
+      1,
+      3,
+      false
+    ],
+    "thunder": [
+      1,
+      5,
+      false
+    ],
+    "recover": [
+      1,
+      1,
+      false
+    ],
+    "demon": [
+      1,
+      1,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "980": {
+    "normal": [
+      3,
+      2,
+      true
+    ],
+    "pierce": [
+      1,
+      4,
+      true
+    ],
+    "spread": [
+      1,
+      5,
+      false
+    ],
+    "sticky": [
+      1,
+      1,
+      false
+    ],
+    "water": [
+      1,
+      6,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "981": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      3,
+      3,
+      true
+    ],
+    "spread": [
+      2,
+      4,
+      true
+    ],
+    "sleep": [
+      1,
+      3,
+      false
+    ],
+    "flaming": [
+      2,
+      5,
+      false
+    ],
+    "thunder": [
+      2,
+      5,
+      false
+    ],
+    "dragon": [
+      1,
+      3,
+      true
+    ],
+    "demon": [
+      1,
+      2,
+      false
+    ],
+    "armor": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "982": {
+    "normal": [
+      1,
+      4,
+      false
+    ],
+    "pierce": [
+      2,
+      5,
+      true
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "sleep": [
+      2,
+      3,
+      false
+    ],
+    "water": [
+      2,
+      5,
+      true
+    ],
+    "armor": [
+      1,
+      1,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "983": {
+    "normal": [
+      3,
+      2,
+      true
+    ],
+    "pierce": [
+      1,
+      1,
+      false
+    ],
+    "spread": [
+      3,
+      2,
+      true
+    ],
+    "poison": [
+      2,
+      2,
+      true
+    ],
+    "flaming": [
+      1,
+      2,
+      false
+    ],
+    "dragon": [
+      1,
+      1,
+      true
+    ],
+    "demon": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "984": {
+    "normal": [
+      1,
+      6,
+      false
+    ],
+    "pierce": [
+      2,
+      4,
+      true
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "sticky": [
+      1,
+      2,
+      false
+    ],
+    "paralysis": [
+      1,
+      5,
+      false
+    ],
+    "freeze": [
+      1,
+      5,
+      false
+    ],
+    "thunder": [
+      2,
+      4,
+      true
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "985": {
+    "normal": [
+      2,
+      2,
+      true
+    ],
+    "pierce": [
+      2,
+      2,
+      false
+    ],
+    "spread": [
+      2,
+      2,
+      true
+    ],
+    "recover": [
+      1,
+      1,
+      false
+    ],
+    "demon": [
+      1,
+      1,
+      false
+    ],
+    "exhaust": [
+      1,
+      1,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "986": {
+    "normal": [
+      2,
+      2,
+      true
+    ],
+    "pierce": [
+      2,
+      2,
+      true
+    ],
+    "spread": [
+      2,
+      2,
+      false
+    ],
+    "slicing": [
+      1,
+      1,
+      false
+    ],
+    "recover": [
+      1,
+      1,
+      false
+    ],
+    "exhaust": [
+      1,
+      1,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "987": {
+    "normal": [
+      2,
+      2,
+      false
+    ],
+    "pierce": [
+      2,
+      2,
+      true
+    ],
+    "spread": [
+      2,
+      2,
+      true
+    ],
+    "slicing": [
+      1,
+      1,
+      false
+    ],
+    "demon": [
+      1,
+      1,
+      false
+    ],
+    "exhaust": [
+      1,
+      1,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "988": {
+    "normal": [
+      2,
+      4,
+      true
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      1,
+      3,
+      true
+    ],
+    "poison": [
+      1,
+      3,
+      false
+    ],
+    "thunder": [
+      1,
+      5,
+      false
+    ],
+    "recover": [
+      1,
+      1,
+      false
+    ],
+    "demon": [
+      1,
+      1,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "989": {
+    "normal": [
+      2,
+      4,
+      true
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "poison": [
+      1,
+      3,
+      false
+    ],
+    "paralysis": [
+      1,
+      3,
+      false
+    ],
+    "flaming": [
+      2,
+      4,
+      true
+    ],
+    "demon": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "990": {
+    "normal": [
+      3,
+      3,
+      true
+    ],
+    "pierce": [
+      1,
+      5,
+      false
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "freeze": [
+      1,
+      5,
+      true
+    ],
+    "dragon": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "991": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      3,
+      3,
+      true
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "sticky": [
+      1,
+      1,
+      false
+    ],
+    "paralysis": [
+      2,
+      3,
+      false
+    ],
+    "thunder": [
+      2,
+      4,
+      true
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "992": {
+    "normal": [
+      1,
+      3,
+      false
+    ],
+    "pierce": [
+      2,
+      3,
+      true
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "sticky": [
+      1,
+      1,
+      false
+    ],
+    "poison": [
+      2,
+      4,
+      true
+    ],
+    "flaming": [
+      1,
+      5,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "993": {
+    "normal": [
+      1,
+      6,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      3,
+      2,
+      true
+    ],
+    "flaming": [
+      1,
+      6,
+      true
+    ],
+    "exhaust": [
+      1,
+      4,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "994": {
+    "normal": [
+      1,
+      4,
+      false
+    ],
+    "pierce": [
+      2,
+      2,
+      true
+    ],
+    "spread": [
+      1,
+      3,
+      false
+    ],
+    "water": [
+      1,
+      5,
+      false
+    ],
+    "freeze": [
+      1,
+      5,
+      true
+    ],
+    "exhaust": [
+      1,
+      3,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "995": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      3,
+      3,
+      true
+    ],
+    "spread": [
+      2,
+      4,
+      true
+    ],
+    "sleep": [
+      1,
+      3,
+      false
+    ],
+    "flaming": [
+      2,
+      5,
+      false
+    ],
+    "thunder": [
+      2,
+      5,
+      false
+    ],
+    "dragon": [
+      1,
+      3,
+      true
+    ],
+    "demon": [
+      1,
+      2,
+      false
+    ],
+    "armor": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "996": {
+    "normal": [
+      2,
+      2,
+      true
+    ],
+    "pierce": [
+      2,
+      2,
+      false
+    ],
+    "spread": [
+      2,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "997": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      2,
+      5,
+      true
+    ],
+    "sticky": [
+      1,
+      4,
+      false
+    ],
+    "flaming": [
+      2,
+      4,
+      true
+    ],
+    "thunder": [
+      2,
+      4,
+      true
+    ],
+    "dragon": [
+      1,
+      2,
+      true
+    ],
+    "recover": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "998": {
+    "normal": [
+      3,
+      2,
+      true
+    ],
+    "pierce": [
+      1,
+      1,
+      false
+    ],
+    "spread": [
+      3,
+      2,
+      true
+    ],
+    "poison": [
+      2,
+      2,
+      true
+    ],
+    "flaming": [
+      1,
+      2,
+      false
+    ],
+    "dragon": [
+      1,
+      1,
+      true
+    ],
+    "demon": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "999": {
+    "normal": [
+      1,
+      6,
+      false
+    ],
+    "pierce": [
+      2,
+      4,
+      true
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "sticky": [
+      1,
+      2,
+      false
+    ],
+    "paralysis": [
+      1,
+      5,
+      false
+    ],
+    "freeze": [
+      1,
+      5,
+      false
+    ],
+    "thunder": [
+      2,
+      4,
+      true
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1000": {
+    "normal": [
+      3,
+      2,
+      true
+    ],
+    "pierce": [
+      1,
+      4,
+      true
+    ],
+    "spread": [
+      1,
+      5,
+      false
+    ],
+    "sticky": [
+      1,
+      1,
+      false
+    ],
+    "water": [
+      1,
+      6,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1001": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      3,
+      2,
+      true
+    ],
+    "sticky": [
+      1,
+      2,
+      false
+    ],
+    "water": [
+      1,
+      4,
+      true
+    ],
+    "exhaust": [
+      1,
+      5,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1002": {
+    "normal": [
+      1,
+      4,
+      true
+    ],
+    "pierce": [
+      2,
+      4,
+      true
+    ],
+    "spread": [
+      1,
+      3,
+      false
+    ],
+    "paralysis": [
+      1,
+      2,
+      false
+    ],
+    "freeze": [
+      1,
+      5,
+      false
+    ],
+    "armor": [
+      1,
+      1,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1003": {
+    "normal": [
+      3,
+      2,
+      true
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      1,
+      1,
+      false
+    ],
+    "sticky": [
+      2,
+      2,
+      false
+    ],
+    "poison": [
+      1,
+      4,
+      false
+    ],
+    "sleep": [
+      2,
+      2,
+      true
+    ],
+    "flaming": [
+      2,
+      5,
+      false
+    ],
+    "armor": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1004": {
+    "normal": [
+      1,
+      4,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      2,
+      2,
+      true
+    ],
+    "poison": [
+      2,
+      3,
+      false
+    ],
+    "flaming": [
+      1,
+      5,
+      true
+    ],
+    "recover": [
+      1,
+      2,
+      false
+    ],
+    "armor": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1005": {
+    "normal": [
+      1,
+      4,
+      false
+    ],
+    "pierce": [
+      1,
+      5,
+      true
+    ],
+    "spread": [
+      1,
+      3,
+      false
+    ],
+    "sticky": [
+      1,
+      2,
+      false
+    ],
+    "poison": [
+      2,
+      3,
+      true
+    ],
+    "flaming": [
+      1,
+      5,
+      true
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1006": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      1,
+      5,
+      false
+    ],
+    "spread": [
+      2,
+      4,
+      true
+    ],
+    "sleep": [
+      1,
+      2,
+      false
+    ],
+    "freeze": [
+      2,
+      4,
+      true
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1007": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      true
+    ],
+    "spread": [
+      2,
+      4,
+      true
+    ],
+    "flaming": [
+      1,
+      5,
+      false
+    ],
+    "exhaust": [
+      1,
+      3,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1008": {
+    "normal": [
+      2,
+      3,
+      true
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      1,
+      3,
+      false
+    ],
+    "paralysis": [
+      1,
+      2,
+      true
+    ],
+    "thunder": [
+      1,
+      5,
+      true
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1009": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      2,
+      5,
+      true
+    ],
+    "spread": [
+      1,
+      3,
+      false
+    ],
+    "thunder": [
+      1,
+      6,
+      false
+    ],
+    "dragon": [
+      1,
+      2,
+      true
+    ],
+    "demon": [
+      1,
+      1,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1010": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      2,
+      3,
+      true
+    ],
+    "sticky": [
+      1,
+      2,
+      true
+    ],
+    "flaming": [
+      1,
+      4,
+      false
+    ],
+    "thunder": [
+      1,
+      4,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1011": {
+    "normal": [
+      1,
+      3,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      2,
+      4,
+      true
+    ],
+    "sticky": [
+      1,
+      2,
+      false
+    ],
+    "water": [
+      2,
+      3,
+      true
+    ],
+    "freeze": [
+      2,
+      5,
+      false
+    ],
+    "dragon": [
+      1,
+      1,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1012": {
+    "normal": [
+      2,
+      2,
+      true
+    ],
+    "pierce": [
+      2,
+      2,
+      false
+    ],
+    "spread": [
+      2,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1013": {
+    "normal": [
+      1,
+      4,
+      false
+    ],
+    "pierce": [
+      2,
+      5,
+      true
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "sleep": [
+      2,
+      3,
+      false
+    ],
+    "water": [
+      2,
+      5,
+      true
+    ],
+    "armor": [
+      1,
+      1,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1014": {
+    "normal": [
+      2,
+      4,
+      true
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      1,
+      3,
+      true
+    ],
+    "poison": [
+      1,
+      3,
+      false
+    ],
+    "thunder": [
+      1,
+      5,
+      false
+    ],
+    "recover": [
+      1,
+      1,
+      false
+    ],
+    "demon": [
+      1,
+      1,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1015": {
+    "normal": [
+      2,
+      4,
+      true
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "poison": [
+      1,
+      3,
+      false
+    ],
+    "paralysis": [
+      1,
+      3,
+      false
+    ],
+    "flaming": [
+      2,
+      4,
+      true
+    ],
+    "demon": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1016": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      3,
+      3,
+      true
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "sticky": [
+      1,
+      1,
+      false
+    ],
+    "paralysis": [
+      2,
+      3,
+      false
+    ],
+    "thunder": [
+      2,
+      4,
+      true
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1017": {
+    "normal": [
+      1,
+      4,
+      false
+    ],
+    "pierce": [
+      1,
+      5,
+      true
+    ],
+    "spread": [
+      1,
+      3,
+      false
+    ],
+    "paralysis": [
+      2,
+      3,
+      true
+    ],
+    "flaming": [
+      1,
+      6,
+      false
+    ],
+    "recover": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1018": {
+    "normal": [
+      1,
+      3,
+      false
+    ],
+    "pierce": [
+      2,
+      3,
+      true
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "sticky": [
+      1,
+      1,
+      false
+    ],
+    "poison": [
+      2,
+      4,
+      true
+    ],
+    "flaming": [
+      1,
+      5,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1019": {
+    "normal": [
+      1,
+      4,
+      false
+    ],
+    "pierce": [
+      2,
+      2,
+      true
+    ],
+    "spread": [
+      1,
+      3,
+      false
+    ],
+    "water": [
+      1,
+      5,
+      false
+    ],
+    "freeze": [
+      1,
+      5,
+      true
+    ],
+    "exhaust": [
+      1,
+      3,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1020": {
+    "normal": [
+      2,
+      2,
+      true
+    ],
+    "pierce": [
+      1,
+      4,
+      true
+    ],
+    "spread": [
+      1,
+      5,
+      false
+    ],
+    "sticky": [
+      1,
+      1,
+      false
+    ],
+    "water": [
+      1,
+      6,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1021": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      2,
+      2,
+      true
+    ],
+    "sticky": [
+      1,
+      2,
+      false
+    ],
+    "water": [
+      1,
+      4,
+      true
+    ],
+    "exhaust": [
+      1,
+      5,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1022": {
+    "normal": [
+      1,
+      4,
+      true
+    ],
+    "pierce": [
+      2,
+      4,
+      true
+    ],
+    "spread": [
+      1,
+      3,
+      false
+    ],
+    "paralysis": [
+      1,
+      2,
+      false
+    ],
+    "freeze": [
+      1,
+      5,
+      false
+    ],
+    "armor": [
+      1,
+      1,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1023": {
+    "normal": [
+      1,
+      4,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      2,
+      2,
+      true
+    ],
+    "poison": [
+      2,
+      3,
+      false
+    ],
+    "flaming": [
+      1,
+      5,
+      true
+    ],
+    "recover": [
+      1,
+      2,
+      false
+    ],
+    "armor": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1024": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      true
+    ],
+    "spread": [
+      2,
+      4,
+      true
+    ],
+    "flaming": [
+      1,
+      5,
+      false
+    ],
+    "exhaust": [
+      1,
+      3,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1025": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      2,
+      5,
+      true
+    ],
+    "spread": [
+      1,
+      3,
+      false
+    ],
+    "thunder": [
+      1,
+      6,
+      false
+    ],
+    "dragon": [
+      1,
+      2,
+      true
+    ],
+    "demon": [
+      1,
+      1,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1026": {
+    "normal": [
+      1,
+      6,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      3,
+      2,
+      true
+    ],
+    "flaming": [
+      1,
+      6,
+      true
+    ],
+    "exhaust": [
+      1,
+      4,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1027": {
+    "normal": [
+      1,
+      3,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      2,
+      4,
+      true
+    ],
+    "sticky": [
+      1,
+      2,
+      false
+    ],
+    "water": [
+      2,
+      3,
+      true
+    ],
+    "freeze": [
+      2,
+      5,
+      false
+    ],
+    "dragon": [
+      1,
+      1,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1028": {
+    "normal": [
+      2,
+      4,
+      true
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      1,
+      3,
+      true
+    ],
+    "poison": [
+      1,
+      2,
+      false
+    ],
+    "thunder": [
+      1,
+      5,
+      false
+    ],
+    "recover": [
+      1,
+      1,
+      false
+    ],
+    "demon": [
+      1,
+      1,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1029": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      3,
+      3,
+      true
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "sticky": [
+      1,
+      1,
+      false
+    ],
+    "paralysis": [
+      2,
+      3,
+      false
+    ],
+    "thunder": [
+      2,
+      4,
+      true
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1030": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      2,
+      3,
+      true
+    ],
+    "sticky": [
+      1,
+      2,
+      true
+    ],
+    "flaming": [
+      1,
+      4,
+      false
+    ],
+    "thunder": [
+      1,
+      4,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1031": {
+    "normal": [
+      1,
+      4,
+      false
+    ],
+    "pierce": [
+      2,
+      2,
+      true
+    ],
+    "spread": [
+      1,
+      3,
+      false
+    ],
+    "water": [
+      1,
+      5,
+      false
+    ],
+    "freeze": [
+      1,
+      5,
+      true
+    ],
+    "exhaust": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1032": {
+    "normal": [
+      2,
+      2,
+      true
+    ],
+    "pierce": [
+      1,
+      4,
+      true
+    ],
+    "spread": [
+      1,
+      5,
+      false
+    ],
+    "sticky": [
+      1,
+      1,
+      false
+    ],
+    "water": [
+      1,
+      6,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1033": {
+    "normal": [
+      1,
+      4,
+      true
+    ],
+    "pierce": [
+      2,
+      4,
+      true
+    ],
+    "spread": [
+      1,
+      3,
+      false
+    ],
+    "paralysis": [
+      1,
+      2,
+      false
+    ],
+    "freeze": [
+      1,
+      5,
+      false
+    ],
+    "armor": [
+      1,
+      1,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1034": {
+    "normal": [
+      1,
+      4,
+      false
+    ],
+    "pierce": [
+      1,
+      5,
+      true
+    ],
+    "spread": [
+      1,
+      3,
+      false
+    ],
+    "paralysis": [
+      2,
+      3,
+      true
+    ],
+    "flaming": [
+      1,
+      6,
+      false
+    ],
+    "recover": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1035": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      true
+    ],
+    "spread": [
+      2,
+      4,
+      true
+    ],
+    "flaming": [
+      1,
+      5,
+      false
+    ],
+    "exhaust": [
+      1,
+      3,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1036": {
+    "normal": [
+      2,
+      4,
+      true
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      1,
+      3,
+      true
+    ],
+    "poison": [
+      1,
+      2,
+      false
+    ],
+    "thunder": [
+      1,
+      5,
+      false
+    ],
+    "recover": [
+      1,
+      1,
+      false
+    ],
+    "demon": [
+      1,
+      1,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1037": {
+    "normal": [
+      2,
+      4,
+      true
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      1,
+      3,
+      true
+    ],
+    "poison": [
+      1,
+      2,
+      false
+    ],
+    "thunder": [
+      1,
+      5,
+      false
+    ],
+    "recover": [
+      1,
+      1,
+      false
+    ],
+    "demon": [
+      1,
+      1,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1038": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      true
+    ],
+    "spread": [
+      2,
+      4,
+      true
+    ],
+    "flaming": [
+      1,
+      5,
+      false
+    ],
+    "exhaust": [
+      1,
+      3,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1040": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      2,
+      3,
+      false
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "cluster": [
+      2,
+      2,
+      false
+    ],
+    "flaming": [
+      1,
+      5,
+      false
+    ],
+    "paralysis": [
+      2,
+      4,
+      false
+    ],
+    "recover": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1041": {
+    "normal": [
+      1,
+      6,
+      false
+    ],
+    "pierce": [
+      1,
+      5,
+      false
+    ],
+    "spread": [
+      3,
+      2,
+      false
+    ],
+    "cluster": [
+      2,
+      2,
+      false
+    ],
+    "water": [
+      2,
+      6,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1042": {
+    "normal": [
+      1,
+      4,
+      false
+    ],
+    "pierce": [
+      2,
+      4,
+      false
+    ],
+    "spread": [
+      1,
+      3,
+      false
+    ],
+    "sticky": [
+      2,
+      3,
+      false
+    ],
+    "thunder": [
+      1,
+      6,
+      false
+    ],
+    "poison": [
+      1,
+      7,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1043": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      3,
+      2,
+      false
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "slicing": [
+      1,
+      2,
+      false
+    ],
+    "freeze": [
+      1,
+      7,
+      false
+    ],
+    "poison": [
+      1,
+      3,
+      false
+    ],
+    "sleep": [
+      2,
+      4,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1044": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      2,
+      4,
+      false
+    ],
+    "cluster": [
+      2,
+      3,
+      false
+    ],
+    "flaming": [
+      2,
+      6,
+      false
+    ],
+    "demon": [
+      1,
+      2,
+      false
+    ],
+    "exhaust": [
+      1,
+      5,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1045": {
+    "normal": [
+      2,
+      3,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      1,
+      3,
+      false
+    ],
+    "wyvern": [
+      1,
+      2,
+      false
+    ],
+    "freeze": [
+      1,
+      7,
+      false
+    ],
+    "dragon": [
+      1,
+      1,
+      false
+    ],
+    "sleep": [
+      1,
+      3,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1046": {
+    "normal": [
+      1,
+      4,
+      false
+    ],
+    "pierce": [
+      1,
+      6,
+      false
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "slicing": [
+      1,
+      4,
+      false
+    ],
+    "freeze": [
+      1,
+      7,
+      false
+    ],
+    "armor": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1047": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      2,
+      4,
+      false
+    ],
+    "cluster": [
+      2,
+      2,
+      false
+    ],
+    "flaming": [
+      1,
+      7,
+      false
+    ],
+    "demon": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1048": {
+    "normal": [
+      2,
+      4,
+      false
+    ],
+    "pierce": [
+      1,
+      6,
+      false
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "sticky": [
+      2,
+      3,
+      false
+    ],
+    "flaming": [
+      2,
+      6,
+      false
+    ],
+    "paralysis": [
+      1,
+      3,
+      false
+    ],
+    "demon": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1049": {
+    "normal": [
+      1,
+      4,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      1,
+      5,
+      false
+    ],
+    "cluster": [
+      2,
+      2,
+      false
+    ],
+    "water": [
+      1,
+      5,
+      false
+    ],
+    "poison": [
+      2,
+      5,
+      false
+    ],
+    "exhaust": [
+      1,
+      4,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1050": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      1,
+      3,
+      false
+    ],
+    "wyvern": [
+      1,
+      2,
+      false
+    ],
+    "flaming": [
+      1,
+      6,
+      false
+    ],
+    "poison": [
+      2,
+      3,
+      false
+    ],
+    "recover": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1051": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      1,
+      5,
+      false
+    ],
+    "spread": [
+      1,
+      3,
+      false
+    ],
+    "wyvern": [
+      1,
+      1,
+      false
+    ],
+    "thunder": [
+      1,
+      7,
+      false
+    ],
+    "paralysis": [
+      1,
+      4,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1052": {
+    "normal": [
+      1,
+      4,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      2,
+      3,
+      false
+    ],
+    "cluster": [
+      3,
+      2,
+      false
+    ],
+    "flaming": [
+      1,
+      6,
+      false
+    ],
+    "sleep": [
+      1,
+      5,
+      false
+    ],
+    "armor": [
+      1,
+      3,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1053": {
+    "normal": [
+      1,
+      6,
+      false
+    ],
+    "pierce": [
+      3,
+      3,
+      false
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "slicing": [
+      1,
+      3,
+      false
+    ],
+    "freeze": [
+      2,
+      5,
+      false
+    ],
+    "dragon": [
+      1,
+      3,
+      false
+    ],
+    "exhaust": [
+      1,
+      5,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1054": {
+    "normal": [
+      3,
+      2,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      1,
+      6,
+      false
+    ],
+    "wyvern": [
+      1,
+      2,
+      false
+    ],
+    "dragon": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1055": {
+    "normal": [
+      2,
+      2,
+      false
+    ],
+    "pierce": [
+      2,
+      2,
+      false
+    ],
+    "spread": [
+      2,
+      3,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1056": {
+    "normal": [
+      1,
+      6,
+      false
+    ],
+    "pierce": [
+      1,
+      6,
+      false
+    ],
+    "spread": [
+      1,
+      6,
+      false
+    ],
+    "cluster": [
+      2,
+      2,
+      false
+    ],
+    "flaming": [
+      2,
+      5,
+      false
+    ],
+    "thunder": [
+      2,
+      4,
+      false
+    ],
+    "dragon": [
+      1,
+      2,
+      false
+    ],
+    "recover": [
+      1,
+      3,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1057": {
+    "normal": [
+      2,
+      4,
+      false
+    ],
+    "pierce": [
+      1,
+      5,
+      false
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "sticky": [
+      2,
+      2,
+      false
+    ],
+    "thunder": [
+      1,
+      7,
+      false
+    ],
+    "poison": [
+      1,
+      4,
+      false
+    ],
+    "demon": [
+      1,
+      2,
+      false
+    ],
+    "recover": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1058": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      1,
+      3,
+      false
+    ],
+    "spread": [
+      1,
+      3,
+      false
+    ],
+    "wyvern": [
+      1,
+      2,
+      false
+    ],
+    "water": [
+      1,
+      6,
+      false
+    ],
+    "armor": [
+      1,
+      2,
+      false
+    ],
+    "exhaust": [
+      1,
+      4,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1059": {
+    "normal": [
+      1,
+      6,
+      false
+    ],
+    "pierce": [
+      1,
+      3,
+      false
+    ],
+    "spread": [
+      3,
+      3,
+      false
+    ],
+    "sticky": [
+      3,
+      3,
+      false
+    ],
+    "thunder": [
+      2,
+      5,
+      false
+    ],
+    "dragon": [
+      1,
+      3,
+      false
+    ],
+    "demon": [
+      1,
+      2,
+      false
+    ],
+    "armor": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1060": {
+    "normal": [
+      1,
+      4,
+      false
+    ],
+    "pierce": [
+      3,
+      5,
+      false
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "wyvern": [
+      1,
+      1,
+      false
+    ],
+    "water": [
+      2,
+      5,
+      false
+    ],
+    "sleep": [
+      1,
+      4,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1061": {
+    "normal": [
+      3,
+      2,
+      false
+    ],
+    "pierce": [
+      1,
+      1,
+      false
+    ],
+    "spread": [
+      3,
+      2,
+      false
+    ],
+    "slicing": [
+      1,
+      3,
+      false
+    ],
+    "flaming": [
+      1,
+      2,
+      false
+    ],
+    "dragon": [
+      1,
+      2,
+      false
+    ],
+    "poison": [
+      2,
+      2,
+      false
+    ],
+    "demon": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1062": {
+    "normal": [
+      1,
+      4,
+      false
+    ],
+    "pierce": [
+      2,
+      5,
+      false
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "slicing": [
+      1,
+      2,
+      false
+    ],
+    "water": [
+      1,
+      6,
+      false
+    ],
+    "thunder": [
+      2,
+      6,
+      false
+    ],
+    "paralysis": [
+      2,
+      3,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1063": {
+    "normal": [
+      2,
+      3,
+      false
+    ],
+    "pierce": [
+      2,
+      2,
+      false
+    ],
+    "spread": [
+      2,
+      3,
+      false
+    ],
+    "armor": [
+      1,
+      2,
+      false
+    ],
+    "recover": [
+      1,
+      2,
+      false
+    ],
+    "exhaust": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1064": {
+    "normal": [
+      2,
+      3,
+      false
+    ],
+    "pierce": [
+      2,
+      3,
+      false
+    ],
+    "spread": [
+      2,
+      2,
+      false
+    ],
+    "slicing": [
+      1,
+      2,
+      false
+    ],
+    "recover": [
+      1,
+      2,
+      false
+    ],
+    "exhaust": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1065": {
+    "normal": [
+      2,
+      2,
+      false
+    ],
+    "pierce": [
+      2,
+      3,
+      false
+    ],
+    "spread": [
+      2,
+      3,
+      false
+    ],
+    "slicing": [
+      1,
+      2,
+      false
+    ],
+    "armor": [
+      1,
+      2,
+      false
+    ],
+    "exhaust": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1066": {
+    "normal": [
+      2,
+      4,
+      false
+    ],
+    "pierce": [
+      1,
+      5,
+      false
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "sticky": [
+      2,
+      2,
+      false
+    ],
+    "thunder": [
+      1,
+      7,
+      false
+    ],
+    "poison": [
+      1,
+      4,
+      false
+    ],
+    "demon": [
+      1,
+      2,
+      false
+    ],
+    "recover": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1067": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      1,
+      3,
+      false
+    ],
+    "spread": [
+      1,
+      3,
+      false
+    ],
+    "wyvern": [
+      1,
+      2,
+      false
+    ],
+    "water": [
+      1,
+      6,
+      false
+    ],
+    "armor": [
+      1,
+      2,
+      false
+    ],
+    "exhaust": [
+      1,
+      4,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1068": {
+    "normal": [
+      1,
+      6,
+      false
+    ],
+    "pierce": [
+      1,
+      5,
+      false
+    ],
+    "spread": [
+      3,
+      2,
+      false
+    ],
+    "cluster": [
+      2,
+      2,
+      false
+    ],
+    "water": [
+      2,
+      6,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1069": {
+    "normal": [
+      1,
+      4,
+      false
+    ],
+    "pierce": [
+      2,
+      4,
+      false
+    ],
+    "spread": [
+      1,
+      3,
+      false
+    ],
+    "sticky": [
+      2,
+      3,
+      false
+    ],
+    "thunder": [
+      1,
+      6,
+      false
+    ],
+    "poison": [
+      1,
+      7,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1070": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      3,
+      2,
+      false
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "slicing": [
+      1,
+      2,
+      false
+    ],
+    "freeze": [
+      1,
+      7,
+      false
+    ],
+    "poison": [
+      1,
+      3,
+      false
+    ],
+    "sleep": [
+      2,
+      4,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1071": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      2,
+      4,
+      false
+    ],
+    "cluster": [
+      2,
+      3,
+      false
+    ],
+    "flaming": [
+      2,
+      6,
+      false
+    ],
+    "demon": [
+      1,
+      2,
+      false
+    ],
+    "exhaust": [
+      1,
+      5,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1072": {
+    "normal": [
+      2,
+      3,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      1,
+      3,
+      false
+    ],
+    "wyvern": [
+      1,
+      2,
+      false
+    ],
+    "freeze": [
+      1,
+      7,
+      false
+    ],
+    "dragon": [
+      1,
+      1,
+      false
+    ],
+    "sleep": [
+      1,
+      3,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1073": {
+    "normal": [
+      2,
+      4,
+      false
+    ],
+    "pierce": [
+      1,
+      6,
+      false
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "sticky": [
+      2,
+      3,
+      false
+    ],
+    "flaming": [
+      2,
+      6,
+      false
+    ],
+    "paralysis": [
+      1,
+      3,
+      false
+    ],
+    "demon": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1074": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      1,
+      3,
+      false
+    ],
+    "wyvern": [
+      1,
+      2,
+      false
+    ],
+    "flaming": [
+      1,
+      6,
+      false
+    ],
+    "poison": [
+      2,
+      3,
+      false
+    ],
+    "recover": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1075": {
+    "normal": [
+      1,
+      6,
+      false
+    ],
+    "pierce": [
+      3,
+      3,
+      false
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "slicing": [
+      1,
+      3,
+      false
+    ],
+    "freeze": [
+      2,
+      5,
+      false
+    ],
+    "dragon": [
+      1,
+      3,
+      false
+    ],
+    "exhaust": [
+      1,
+      5,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1076": {
+    "normal": [
+      1,
+      6,
+      false
+    ],
+    "pierce": [
+      1,
+      3,
+      false
+    ],
+    "spread": [
+      3,
+      3,
+      false
+    ],
+    "sticky": [
+      3,
+      3,
+      false
+    ],
+    "thunder": [
+      2,
+      5,
+      false
+    ],
+    "dragon": [
+      1,
+      3,
+      false
+    ],
+    "demon": [
+      1,
+      2,
+      false
+    ],
+    "armor": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1077": {
+    "normal": [
+      2,
+      2,
+      false
+    ],
+    "pierce": [
+      2,
+      2,
+      false
+    ],
+    "spread": [
+      2,
+      3,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1078": {
+    "normal": [
+      1,
+      6,
+      false
+    ],
+    "pierce": [
+      1,
+      6,
+      false
+    ],
+    "spread": [
+      1,
+      6,
+      false
+    ],
+    "cluster": [
+      2,
+      2,
+      false
+    ],
+    "flaming": [
+      2,
+      5,
+      false
+    ],
+    "thunder": [
+      2,
+      4,
+      false
+    ],
+    "dragon": [
+      1,
+      2,
+      false
+    ],
+    "recover": [
+      1,
+      3,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1079": {
+    "normal": [
+      3,
+      2,
+      false
+    ],
+    "pierce": [
+      1,
+      1,
+      false
+    ],
+    "spread": [
+      3,
+      2,
+      false
+    ],
+    "slicing": [
+      1,
+      3,
+      false
+    ],
+    "flaming": [
+      1,
+      2,
+      false
+    ],
+    "dragon": [
+      1,
+      2,
+      false
+    ],
+    "poison": [
+      2,
+      2,
+      false
+    ],
+    "demon": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1080": {
+    "normal": [
+      1,
+      4,
+      false
+    ],
+    "pierce": [
+      2,
+      5,
+      false
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "slicing": [
+      1,
+      2,
+      false
+    ],
+    "water": [
+      1,
+      6,
+      false
+    ],
+    "thunder": [
+      2,
+      6,
+      false
+    ],
+    "paralysis": [
+      2,
+      3,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1081": {
+    "normal": [
+      1,
+      4,
+      false
+    ],
+    "pierce": [
+      1,
+      6,
+      false
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "slicing": [
+      1,
+      4,
+      false
+    ],
+    "freeze": [
+      1,
+      7,
+      false
+    ],
+    "armor": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1082": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      2,
+      4,
+      false
+    ],
+    "cluster": [
+      2,
+      2,
+      false
+    ],
+    "flaming": [
+      1,
+      7,
+      false
+    ],
+    "demon": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1083": {
+    "normal": [
+      1,
+      4,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      1,
+      5,
+      false
+    ],
+    "cluster": [
+      2,
+      2,
+      false
+    ],
+    "water": [
+      1,
+      5,
+      false
+    ],
+    "poison": [
+      2,
+      5,
+      false
+    ],
+    "exhaust": [
+      1,
+      4,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1084": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      1,
+      5,
+      false
+    ],
+    "spread": [
+      1,
+      3,
+      false
+    ],
+    "wyvern": [
+      1,
+      1,
+      false
+    ],
+    "thunder": [
+      1,
+      7,
+      false
+    ],
+    "paralysis": [
+      1,
+      4,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1085": {
+    "normal": [
+      1,
+      4,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      2,
+      3,
+      false
+    ],
+    "cluster": [
+      3,
+      2,
+      false
+    ],
+    "flaming": [
+      1,
+      6,
+      false
+    ],
+    "sleep": [
+      1,
+      5,
+      false
+    ],
+    "armor": [
+      1,
+      3,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1086": {
+    "normal": [
+      3,
+      2,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      1,
+      6,
+      false
+    ],
+    "wyvern": [
+      1,
+      2,
+      false
+    ],
+    "dragon": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1087": {
+    "normal": [
+      2,
+      2,
+      false
+    ],
+    "pierce": [
+      2,
+      2,
+      false
+    ],
+    "spread": [
+      2,
+      3,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1088": {
+    "normal": [
+      1,
+      4,
+      false
+    ],
+    "pierce": [
+      3,
+      5,
+      false
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "wyvern": [
+      1,
+      1,
+      false
+    ],
+    "water": [
+      2,
+      5,
+      false
+    ],
+    "sleep": [
+      1,
+      4,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1089": {
+    "normal": [
+      2,
+      4,
+      false
+    ],
+    "pierce": [
+      1,
+      5,
+      false
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "sticky": [
+      2,
+      2,
+      false
+    ],
+    "thunder": [
+      1,
+      7,
+      false
+    ],
+    "poison": [
+      1,
+      4,
+      false
+    ],
+    "demon": [
+      1,
+      2,
+      false
+    ],
+    "recover": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1090": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      1,
+      3,
+      false
+    ],
+    "spread": [
+      1,
+      3,
+      false
+    ],
+    "wyvern": [
+      1,
+      2,
+      false
+    ],
+    "water": [
+      1,
+      6,
+      false
+    ],
+    "armor": [
+      1,
+      2,
+      false
+    ],
+    "exhaust": [
+      1,
+      4,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1091": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      2,
+      3,
+      false
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "cluster": [
+      2,
+      2,
+      false
+    ],
+    "flaming": [
+      1,
+      5,
+      false
+    ],
+    "paralysis": [
+      2,
+      4,
+      false
+    ],
+    "recover": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1092": {
+    "normal": [
+      1,
+      6,
+      false
+    ],
+    "pierce": [
+      1,
+      5,
+      false
+    ],
+    "spread": [
+      3,
+      2,
+      false
+    ],
+    "cluster": [
+      2,
+      2,
+      false
+    ],
+    "water": [
+      2,
+      6,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1093": {
+    "normal": [
+      1,
+      4,
+      false
+    ],
+    "pierce": [
+      2,
+      4,
+      false
+    ],
+    "spread": [
+      1,
+      3,
+      false
+    ],
+    "sticky": [
+      2,
+      3,
+      false
+    ],
+    "thunder": [
+      1,
+      6,
+      false
+    ],
+    "poison": [
+      1,
+      7,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1094": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      3,
+      2,
+      false
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "slicing": [
+      1,
+      2,
+      false
+    ],
+    "freeze": [
+      1,
+      7,
+      false
+    ],
+    "poison": [
+      1,
+      3,
+      false
+    ],
+    "sleep": [
+      2,
+      4,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1095": {
+    "normal": [
+      2,
+      4,
+      false
+    ],
+    "pierce": [
+      1,
+      6,
+      false
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "sticky": [
+      2,
+      3,
+      false
+    ],
+    "flaming": [
+      2,
+      6,
+      false
+    ],
+    "paralysis": [
+      1,
+      3,
+      false
+    ],
+    "demon": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1096": {
+    "normal": [
+      1,
+      4,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      1,
+      5,
+      false
+    ],
+    "cluster": [
+      2,
+      2,
+      false
+    ],
+    "water": [
+      1,
+      5,
+      false
+    ],
+    "poison": [
+      2,
+      5,
+      false
+    ],
+    "exhaust": [
+      1,
+      4,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1097": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      1,
+      3,
+      false
+    ],
+    "wyvern": [
+      1,
+      2,
+      false
+    ],
+    "flaming": [
+      1,
+      6,
+      false
+    ],
+    "poison": [
+      2,
+      3,
+      false
+    ],
+    "recover": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1098": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      2,
+      4,
+      false
+    ],
+    "cluster": [
+      2,
+      3,
+      false
+    ],
+    "flaming": [
+      2,
+      6,
+      false
+    ],
+    "demon": [
+      1,
+      2,
+      false
+    ],
+    "exhaust": [
+      1,
+      5,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1099": {
+    "normal": [
+      1,
+      4,
+      false
+    ],
+    "pierce": [
+      1,
+      6,
+      false
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "slicing": [
+      1,
+      3,
+      false
+    ],
+    "freeze": [
+      1,
+      6,
+      false
+    ],
+    "armor": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1100": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      2,
+      4,
+      false
+    ],
+    "cluster": [
+      2,
+      2,
+      false
+    ],
+    "flaming": [
+      1,
+      7,
+      false
+    ],
+    "demon": [
+      1,
+      1,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1101": {
+    "normal": [
+      3,
+      2,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      1,
+      6,
+      false
+    ],
+    "wyvern": [
+      1,
+      2,
+      false
+    ],
+    "dragon": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1102": {
+    "normal": [
+      2,
+      4,
+      false
+    ],
+    "pierce": [
+      1,
+      5,
+      false
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "sticky": [
+      2,
+      2,
+      false
+    ],
+    "thunder": [
+      1,
+      6,
+      false
+    ],
+    "poison": [
+      1,
+      4,
+      false
+    ],
+    "demon": [
+      1,
+      2,
+      false
+    ],
+    "recover": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1103": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      1,
+      3,
+      false
+    ],
+    "spread": [
+      1,
+      3,
+      false
+    ],
+    "wyvern": [
+      1,
+      2,
+      false
+    ],
+    "water": [
+      1,
+      5,
+      false
+    ],
+    "armor": [
+      1,
+      2,
+      false
+    ],
+    "exhaust": [
+      1,
+      4,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1104": {
+    "normal": [
+      1,
+      6,
+      false
+    ],
+    "pierce": [
+      1,
+      5,
+      false
+    ],
+    "spread": [
+      3,
+      2,
+      false
+    ],
+    "cluster": [
+      2,
+      2,
+      false
+    ],
+    "water": [
+      2,
+      6,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1105": {
+    "normal": [
+      1,
+      4,
+      false
+    ],
+    "pierce": [
+      2,
+      4,
+      false
+    ],
+    "spread": [
+      1,
+      3,
+      false
+    ],
+    "sticky": [
+      2,
+      3,
+      false
+    ],
+    "thunder": [
+      1,
+      6,
+      false
+    ],
+    "poison": [
+      1,
+      7,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1106": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      3,
+      2,
+      false
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "slicing": [
+      1,
+      2,
+      false
+    ],
+    "freeze": [
+      1,
+      7,
+      false
+    ],
+    "poison": [
+      1,
+      3,
+      false
+    ],
+    "sleep": [
+      2,
+      4,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1107": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      2,
+      3,
+      false
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "cluster": [
+      2,
+      2,
+      false
+    ],
+    "flaming": [
+      1,
+      5,
+      false
+    ],
+    "paralysis": [
+      2,
+      4,
+      false
+    ],
+    "recover": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1108": {
+    "normal": [
+      1,
+      4,
+      false
+    ],
+    "pierce": [
+      1,
+      6,
+      false
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "slicing": [
+      1,
+      3,
+      false
+    ],
+    "freeze": [
+      1,
+      6,
+      false
+    ],
+    "armor": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1109": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      2,
+      4,
+      false
+    ],
+    "cluster": [
+      1,
+      2,
+      false
+    ],
+    "flaming": [
+      1,
+      6,
+      false
+    ],
+    "demon": [
+      1,
+      1,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1110": {
+    "normal": [
+      2,
+      4,
+      false
+    ],
+    "pierce": [
+      1,
+      5,
+      false
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "sticky": [
+      1,
+      2,
+      false
+    ],
+    "thunder": [
+      1,
+      6,
+      false
+    ],
+    "poison": [
+      1,
+      4,
+      false
+    ],
+    "demon": [
+      1,
+      2,
+      false
+    ],
+    "recover": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1111": {
+    "normal": [
+      2,
+      4,
+      false
+    ],
+    "pierce": [
+      1,
+      5,
+      false
+    ],
+    "spread": [
+      1,
+      4,
+      false
+    ],
+    "sticky": [
+      1,
+      2,
+      false
+    ],
+    "thunder": [
+      1,
+      6,
+      false
+    ],
+    "poison": [
+      1,
+      4,
+      false
+    ],
+    "demon": [
+      1,
+      2,
+      false
+    ],
+    "recover": [
+      1,
+      2,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1112": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      1,
+      3,
+      false
+    ],
+    "spread": [
+      1,
+      3,
+      false
+    ],
+    "wyvern": [
+      1,
+      2,
+      false
+    ],
+    "water": [
+      1,
+      5,
+      false
+    ],
+    "armor": [
+      1,
+      2,
+      false
+    ],
+    "exhaust": [
+      1,
+      4,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  },
+  "1113": {
+    "normal": [
+      1,
+      5,
+      false
+    ],
+    "pierce": [
+      1,
+      4,
+      false
+    ],
+    "spread": [
+      2,
+      4,
+      false
+    ],
+    "cluster": [
+      1,
+      2,
+      false
+    ],
+    "flaming": [
+      1,
+      6,
+      false
+    ],
+    "demon": [
+      1,
+      1,
+      false
+    ],
+    "tranq": [
+      1,
+      4,
+      false
+    ]
+  }
+}

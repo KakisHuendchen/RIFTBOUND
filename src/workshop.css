@@ -1,0 +1,105 @@
+/* Use the same paper, typography, rules and red accent as the main board. */
+body #labDrawer,body.showLab dialog#modal{
+ --sub:#655f55;--line:#d1cbbf;--mint:var(--red);--gold:#873321;
+ background:var(--paper);color:var(--ink);border:0;border-radius:0;
+ color-scheme:light;box-shadow:12px 0 56px #16141030;isolation:isolate
+}
+body #labDrawer{width:min(466px,100vw);font-size:14px}
+body #labDrawer :is(input,select,button:not(.switch,.gear,.primary,.flat,#trio)),body.showLab dialog#modal :is(input,select,button:not(.flat,.primary)){
+ background:#f7f5ee;color:var(--ink);border:1px solid #bdb7aa;border-radius:2px;box-shadow:none;min-width:0;max-width:100%
+}
+body #labDrawer :is(input,select),body.showLab dialog#modal :is(input,select){min-height:39px;accent-color:var(--red);font-size:14px;padding-inline:10px;appearance:auto}
+body #labDrawer option,body.showLab dialog#modal option{color:var(--ink);background:#faf8ef}
+body #labDrawer :is(input,select,button):focus-visible,body.showLab #modal :focus-visible{outline:2px solid var(--red);outline-offset:2px}
+body #labDrawer .flat,body #labDrawer a,body.showLab #modal :is(a,.flat,em){color:var(--red)}
+body #labDrawer .primary,body.showLab dialog#modal .primary{background:var(--red);color:white;border:0;border-radius:2px}
+body #labDrawer button:hover:not(:disabled,.switch,.primary,.flat),body.showLab dialog#modal button:hover:not(.primary){color:var(--red);background:#fffaf0;border-color:var(--red)}
+body #labDrawer button.primary:hover{background:#a42a14}
+body #labDrawer .drawerHead{position:relative;isolation:isolate;padding:17px 23px;gap:10px;overflow:hidden}
+body #labDrawer .drawerHead:before{content:"";position:absolute;inset:0 0 0 65%;background:var(--red);z-index:-1;transform:skewX(-18deg) translateX(20px)}
+body #labDrawer .drawerHead small{color:var(--red);font:900 10px/1.4 Arial,sans-serif;letter-spacing:1.8px}
+body #labDrawer .drawerHead h2{font-size:24px;letter-spacing:.03em;font-weight:900;color:var(--ink);margin:2px 0 0}
+body #labDrawer h2:before{display:none}
+body #labDrawer .drawerHead:after{content:attr(data-page);position:absolute;right:71px;color:#ffffff4a;z-index:-1;font:italic 72px/1 Impact,sans-serif;top:8px}
+body #labDrawer .drawerHead #closeLab{font:24px/1 Arial;color:white;background:transparent;border:1px solid #ffffffa1;width:32px;height:32px}
+body #labDrawer .drawerHead #closeLab:hover{color:var(--red);background:var(--paper)}
+body #labDrawer #liveBoard{background:var(--ink);border:0;color:var(--paper);padding:14px 23px;gap:10px;font-variant-numeric:tabular-nums}
+body #labDrawer #liveBoard small{color:#d4cfc5;font-size:11px}
+body #labDrawer #liveBoard strong{color:#ff6949;line-height:1.12}
+body #labDrawer #liveBoard>div+div{padding-left:4.5%;border-left:1px solid #ffffff33}
+body #labDrawer #drawerTabs{padding:0 18px;border-bottom:1px solid var(--rim);gap:0}
+body #labDrawer #drawerTabs button{border:none;background:none;position:relative;border-radius:0;padding:14px 0;color:#6a6359;font-size:15px;font-weight:750}
+body #labDrawer #drawerTabs button:after{content:"";position:absolute;bottom:-1px;left:5%;right:5%;height:3px;background:currentColor;transform:scaleX(0);transition:transform .22s}
+body #labDrawer #drawerTabs button[aria-pressed=true]{color:var(--red)}
+body #labDrawer #drawerTabs button[aria-pressed=true]:after{transform:scaleX(1)}
+body #labDrawer #drawerBody{scrollbar-width:thin;scrollbar-color:#bfb9ac transparent;padding:16px 22px 24px}
+body #labDrawer #drawerBody>section:not([hidden]){animation:labSlide .22s ease-out}
+@keyframes labSlide{from{opacity:.45;translate:-7px 0}}
+body #labDrawer #drawerBody :is(.panel,#equip,.section,.preset,#shoot,.supplyTabs){background:none;border-radius:0;box-shadow:none;color:var(--ink);border-color:var(--line)}
+body #labDrawer #drawerBody :is(h2,h3,b,.field>span,.supplyChoice>span,.info b){color:var(--ink)}
+body #labDrawer #drawerBody :is(small,.kitnote,#forgeInfo,.condition small,.supplyLine small,#stats,#typeLabel){color:var(--sub);font-size:12px;line-height:1.55}
+body #labDrawer #drawerBody h2{font-size:16px;font-weight:900}
+body #labDrawer #drawerBody :is(.preset,#shoot,.supplyTabs){padding:0;border:0;margin:10px 0}
+body #labDrawer #drawerBody :is(#forgeOpen,#trialBtn,#trio){background:transparent;border:1px solid var(--red);color:var(--red);border-radius:2px;padding:10px 12px}
+body #labDrawer #drawerBody :is(#forgeOpen,#trialBtn,#trio):hover{background:#fff8ee}
+body #labDrawer #drawerBody :is(#forgeOpen,#trio) span{color:inherit}
+body #labDrawer #drawerBody .gear{border:0;border-bottom:1px solid #ccc7ba;padding:11px 3px;color:var(--ink);background:none}
+body #labDrawer #drawerBody .gear:hover{background:#fff9ee}
+body #labDrawer #drawerBody .gear:hover .info b{color:var(--red)}
+body #labDrawer #drawerBody .gear svg{background:#e0dbcf;color:var(--ink);border-radius:2px}
+body #labDrawer #drawerBody .gear:first-child svg{background:var(--ink);color:var(--paper)}
+body #labDrawer #drawerBody .gem{background:var(--ink);color:var(--paper)}
+body #labDrawer #drawerBody .gem.empty{background:#d4cfc2;color:#5d564a}
+body #labDrawer #drawerBody .chip,body.showLab #modal .chip{color:var(--ink);background:#ddd8ca;border:0;border-radius:2px}
+body #labDrawer #drawerBody :is(.chip b,.setCard summary,em,.moveMeta span,.stateLine b,.manualWarning,.omitted){color:var(--red)}
+body #labDrawer #drawerBody .setCard{padding:12px 13px;margin:10px 0;background:#f6f3ea;border:1px solid var(--line);border-left:3px solid #a59e90}
+body #labDrawer #drawerBody .setCard.litSet{border-left-color:var(--red);background:#fff9ef}
+body #labDrawer #drawerBody .setCard p,body #labDrawer #drawerBody .setCard details{color:#544b41}
+body #labDrawer #drawerBody .setSteps span{border-color:#beb7aa;color:var(--sub)}
+body #labDrawer #drawerBody .setSteps .earned,body #labDrawer #drawerBody .supplyTabs button.on{background:var(--red);border-color:var(--red);color:white}
+body #labDrawer #drawerBody :is(.triggerDiff,.supplyTotal,.moveMeta,.stateLine){background:#dfdacd;border:0;border-radius:2px;color:var(--ink);padding:12px;margin:12px 0}
+body #labDrawer #drawerBody .stateLine{display:flex;justify-content:space-between}
+body #labDrawer #drawerBody :is(.condition,.supplyLine){background:none;border-bottom:1px solid var(--line);border-radius:0;padding:12px 4px}
+body #labDrawer #drawerBody :is(.condition,.supplyLine):has(.switch[aria-checked=true]:enabled) b{color:var(--red)}
+body #labDrawer #drawerBody .switch{background:#88847c;border:0;box-shadow:none;flex-shrink:0}
+body #labDrawer #drawerBody .switch:before{background:white}
+body #labDrawer #drawerBody .switch[aria-checked=true]{background:var(--red)}
+body #labDrawer #drawerBody .switch:disabled{background:#a7a397}
+body #labDrawer #drawerBody .switch:disabled[aria-checked=false]{background:#cbc5b8}
+body #labDrawer .drawerFoot{border-top:1px solid var(--rim);padding-top:12px;background:var(--paper)}
+body #labDrawer #d3 .field{margin-bottom:12px}
+#moveMatches{display:grid;gap:4px;max-height:210px;overflow:auto}
+#moveMatches:not(:empty){padding:6px 0 12px}
+#moveMatches button{text-align:left}
+body #labDrawer #drawerBody #moveMatches button:after{content:"";float:right;width:.45em;height:.45em;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg);margin:.4em .35em 0 0;color:var(--red)}
+body #labDrawer #drawerBody #moveMatches button[aria-pressed=true]{border-color:var(--red);color:var(--red)}
+body.showLab #modal :is(small,p,.field>span,summary,td,th){color:#554e44}
+body.showLab #modal :is(.forge,.preset,.pair,.sub,.section,details){background:transparent;color:var(--ink)}
+body.showLab #modal input::placeholder,body #labDrawer input::placeholder{color:#787368}
+body.showLab #modal :is(.forgeNote,.moveMeta,.supplyTotal,.auditGrid>div,.forgeStats){color:var(--ink);background:#dedace}
+body.showLab #modal .row h2{color:var(--ink)}
+body.showLab #modal .row h2:before{display:none}
+#heroBoard #quickCharge{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--rim);font-size:14px;padding:7px 0;gap:5px}
+#heroBoard #quickCharge span{margin-right:auto;color:#655e54}
+#heroBoard #quickCharge button{border:1px solid #aca798;color:var(--ink);background:none;padding:5px 12px;border-radius:2px}
+#heroBoard #quickCharge button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+#heroBoard #quickCharge[hidden]{display:none}
+@media(max-width:500px),(max-height:770px){
+ body #labDrawer .drawerHead,body #labDrawer #liveBoard,body #labDrawer .drawerFoot{padding:10px 16px}
+ body #labDrawer .drawerFoot{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+ body #labDrawer #drawerBody{padding:11px 15px 25px}
+ body #labDrawer .drawerHead h2{font-size:21px}
+ body #labDrawer .drawerHead:after{font-size:50px}
+ body #labDrawer #liveBoard strong{font-size:29px}
+ body #labDrawer #drawerTabs button{padding:10px 0}
+}
+@media(prefers-reduced-motion:reduce){body #labDrawer #drawerBody>section:not([hidden]){animation:none}}
+body #labDrawer #drawerTabs button[aria-pressed=true]{background:transparent;border:0;outline-offset:-4px}
+body #labDrawer #drawerTabs button:focus-visible{outline:1px dashed var(--red);outline-offset:-5px}
+body #labDrawer #moveQuery{width:100%;margin-bottom:8px}
+body #labDrawer #drawerBody #shoot small{display:block;margin:6px 0}
+body #labDrawer #drawerBody .moveMeta{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-weight:700}
+body #labDrawer #drawerBody #d3 .kitnote:empty{display:none}
+body #toast{background:var(--ink);color:var(--paper);border-radius:2px;border:0;border-left:4px solid var(--red);box-shadow:0 6px 22px #12120e25}
+body #labDrawer #drawerTabs button:focus:not(:focus-visible){outline:0}
+body #labDrawer #drawerBody #shoot .moveMeta span{background:none}

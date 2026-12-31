@@ -1,0 +1,22 @@
+<style>
+#opening~.wrap,body:has(#opening)>header :is(nav,.actions){visibility:hidden}
+#opening{padding:0 var(--margin);display:grid;align-items:center;grid-template-columns:30% 70%;height:clamp(560px,44vw,760px);color:var(--ink);position:relative}
+#opening article{z-index:1}
+#opening b{display:block;font-size:clamp(42px,5vw,92px);letter-spacing:-.05em;margin:12px 0}
+#opening em{font:italic 900 15px Arial;letter-spacing:.18em;color:var(--red)}
+#opening small{color:#58564f;font-size:14px}
+#opening figure{position:relative;height:100%;margin:0}
+#opening figure:before{content:'';position:absolute;inset:5% 2% 6% 24%;background:repeating-linear-gradient(109deg,#c5351c 0 16px,#c0341d 16px 18px);clip-path:polygon(30% 0,100% 0,70% 100%,0 100%)}
+#opening figure div{position:absolute;inset:0 0 0 -4%;width:105%;container-type:inline-size}
+#opening img{position:absolute;object-fit:contain;top:26px;height:calc(100% - 74px);left:89px;width:calc(100% - 178px);filter:drop-shadow(0 14px 9px #301a1445) contrast(1.035)}
+#opening img:first-child{filter:drop-shadow(0 14px 9px #301a1445)}
+@container(max-width:524px){#opening img{top:19px;height:calc(100% - 56px);left:39px;width:calc(100% - 78px)}}
+@media(max-width:850px){#opening{height:auto;display:block;padding-top:18px}#opening figure{height:clamp(248px,66vw,410px)}#opening figure div{width:100%;left:0}#opening b{margin:1px 0}}
+</style>
+<section id="opening" role="status"><article><em>RIFTBOUND</em><b>猎人配装室</b><small>正在载入配装和部位数据…</small> <button hidden onclick="location.reload()">重新加载</button></article><figure><div></div></figure></section>
+<script>
+document.getElementById('mainData').addEventListener('error',()=>{
+ document.querySelector('#opening small').textContent='载入失败，请重新解压网页包并保留文件结构。'
+ document.querySelector('#opening button').hidden=false
+})
+</script>
