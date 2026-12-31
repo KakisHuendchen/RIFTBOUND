@@ -13,6 +13,21 @@
  $('reportTab0').insertAdjacentHTML('beforeend','<div class="rbShort">'+link('compare','<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4h7v16H3zM14 9h7v11h-7z"/></svg>与其他配装对比')+'</div>')
  $('rbMore').onclick=()=>modal('更多功能','<div class="rbShort">'+more.map(el=>el.outerHTML).join('')+'</div>')
  let js=null,requestNo=0
+ function loadStudio(){
+  if(window.RBStudio)return Promise.resolve(window.RBStudio)
+  if(!js)js=new Promise((ok,fail)=>{
+   const tag=document.createElement('script')
+   const retry=()=>{tag.remove();fail(Error('配装组件载入失败，请重试'))}
+   tag.src='STUDIO_URL'
+   tag.onload=()=>typeof window.RBStudio==='function'?ok(window.RBStudio):retry()
+   tag.onerror=retry
+   document.head.appendChild(tag)
+  }).catch(e=>{js=null;throw e})
+  return js
+ }
+ // Journal previews share the lazy calculator without opening the library.
+ window.riftTrial=async(...args)=>(await loadStudio()).trial(...args)
+ window.riftTrial.importBuild=async raw=>(await loadStudio()).importBuild(raw)
  // A dialog owns its snapshots. Another open tab (or a delayed confirmation
  // from a closed dialog) must not replace a newer local library.
  function libraryIO(){
@@ -59,13 +74,10 @@
   if(dlg.open)dlg.close()
   rift.close();reportUI.close()
   try{
-   if(!window.RBStudio){
-    toast('正在打开猎人档案…')
-    if(!js)js=new Promise((ok,fail)=>{let tag=document.createElement('script');tag.src='STUDIO_URL';tag.onload=ok;tag.onerror=fail;document.head.appendChild(tag)})
-    await js
-   }
-   if(request===requestNo)window.RBStudio({...api,...libraryIO()},k,raw)
-  }catch(e){js=null;console.error(e);toast(e.message||'载入失败，请刷新重试')}
+   if(!window.RBStudio)toast('正在打开猎人档案…')
+   const studio=await loadStudio()
+   if(request===requestNo)studio({...api,...libraryIO()},k,raw)
+  }catch(e){console.error(e);toast(e.message||'载入失败，请刷新重试')}
  }
  share=()=>openStudio('share')
  library=()=>openStudio('vault')

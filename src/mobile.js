@@ -31,7 +31,7 @@ icon.dragon='<path d="m2 4 8 4 2-6 2 6 8-4-4 9-6 9-6-9ZM7 11l5 3 5-3m-5 3v7" str
 let mounted=false
 const header=document.querySelector('header')
 function menu(){
- const actions=[['分享配装',share],['导入配装',showImport],['保存配装',saveBuild],['我的装备',library],['配装对比',()=>openStudio('compare')],['捏脸码库',()=>openStudio('faces')],['模型图鉴',models],['技能库',showSkills],['模拟一轮攻击',strike],['逐段核算',showAudit],['计算说明',about],['模型设置',chooseModel]]
+ const actions=[['狩猎档案',()=>huntUI.open()],['分享配装',share],['导入配装',showImport],['保存配装',saveBuild],['我的装备',library],['配装对比',()=>openStudio('compare')],['捏脸码库',()=>openStudio('faces')],['模型图鉴',models],['技能库',showSkills],['模拟一轮攻击',strike],['逐段核算',showAudit],['计算说明',about],['模型设置',chooseModel]]
  modal('更多功能','<div id="handMenu">'+actions.map(([n],i)=>'<button type="button" data-fn="'+i+'">'+n+'</button>').join('')+'</div>')
  $('handMenu').onclick=e=>{let b=e.target.closest('button');if(!b)return;dlg.close();actions[+b.dataset.fn][1]()}
 }

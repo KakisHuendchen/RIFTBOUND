@@ -1,0 +1,262 @@
+/* Archive is scoped to its own full-screen page. */
+body:has(#rbJournal[open]){overflow:hidden}
+body #rbJournal{position:fixed;inset:0;margin:0;width:100%;height:100%;max-height:none;max-width:none;border:none;border-radius:0;padding:0;background:#f2efe7;color:#252521;color-scheme:light;font:15px/1.6 -apple-system,"PingFang SC","Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums;overflow:auto;overscroll-behavior:contain}
+#rbJournal::backdrop{background:#f2efe7}
+#rbJournal .jrWrap{margin:auto;width:min(1180px,92%);padding:34px 0 100px}
+#rbJournal :is(h1,h2,h3,b,strong){letter-spacing:0;margin:0;color:inherit;line-height:1.25;font-weight:780}
+#rbJournal h1{font-size:36px;margin-top:5px}
+#rbJournal h3{font-size:19px}
+#rbJournal small{color:#716e65;font-size:12px;line-height:1.55;display:block}
+#rbJournal p{font-size:14px;color:#57564e;overflow-wrap:anywhere;line-height:1.8;margin:14px 0}
+#rbJournal :is(button,select){background:transparent;box-shadow:none;min-width:0;min-height:36px;height:auto;border:1px solid #cdc8bb;border-radius:5px;padding:7px 14px;font:600 14px/1.5 inherit;font-family:inherit;font-weight:600;font-size:14px;color:inherit;cursor:pointer;letter-spacing:0;white-space:normal}
+#rbJournal :is(button:hover,select:hover){border-color:#bb3b21;color:#b2351d}
+#rbJournal .accent{background:#bc351c;color:white;border-color:#bc351c}
+#rbJournal .accent:hover{color:white;background:#a22a16}
+#rbJournal .textBtn{border:0;color:#9d341f;padding-inline:4px;font-size:13px}
+#rbJournal .danger{color:#a22913}
+#rbJournal .jrLine,#rbJournal .jrTools,#rbJournal .jrNav,#rbJournal .jrQR{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#rbJournal .jrTools{justify-content:flex-start;flex-wrap:wrap;margin:12px 0}
+#rbJournal .jrTools small{margin-left:auto}
+#rbJournal .jrTop>div>small:first-child{font:750 11px Arial;color:#b93920;letter-spacing:2px}
+#rbJournal .jrTop .jrTools small{font:600 13px inherit;letter-spacing:0}
+#rbJournal .jrNav{margin:14px 0;gap:30px;justify-content:flex-start;border-bottom:1px solid #c8c4ba}
+#rbJournal .jrNav button{font-size:16px;padding:12px 0;border:0;border-radius:0;border-bottom:3px solid transparent}
+#rbJournal .jrNav .on{color:#bc351c;border-bottom-color:currentColor}
+#rbJournal .jrDemo{border-bottom:1px dashed #ccc5b5;margin:-10px 0 12px}
+#rbJournal .jrDemo small{color:#a34126}
+#rbJournal .jrNotice{padding:10px 16px;background:#fcdfcd;font-weight:650;color:#85321e;position:sticky;top:4px;z-index:3}
+#rbJournal .jrEnd{margin:16px 0;padding:12px 18px;border-left:3px solid #bb381c;background:#fff6e8;color:#95321d}
+#rbJournal .jrEnd small{margin-top:3px;color:#6c5449}
+#rbJournal .jrEnd button{flex-shrink:0}
+#rbJournal .jrTemporary{max-width:900px;margin:auto}
+#rbJournal .jrWrap:has(.jrTemporary) .jrEnd{max-width:900px;margin-inline:auto}
+@media(max-width:600px){
+ #rbJournal .jrEnd{padding:10px 12px;gap:8px}
+ #rbJournal .jrEnd small{font-size:11px}
+ #rbJournal .jrEnd button{padding:4px 0}
+}
+#rbJournal .jrGrid,#rbJournal .jrCols{display:grid;grid-template-columns: minmax(290px,30%) minmax(0,1fr);gap:24px;margin-top:20px}
+#rbJournal .jrCols{grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+#rbJournal .jrGrid aside{position:static;display:block;box-shadow:none;width:auto;height:auto;background:none;color:inherit;transform:none;padding:0;min-width:0;z-index:auto;border:0}
+#rbJournal .jrScroll{max-height:720px;overflow:auto;scrollbar-width:thin;margin-top:12px}
+#rbJournal .jrEntry{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:15px 10px;border:0;border-bottom:1px solid #dcd7cb;border-radius:0}
+#rbJournal .jrEntry:hover{background:#faf8f1}
+#rbJournal .jrEntry.chosen{background:#fffbf3;box-shadow:inset 3px 0 #c63719}
+#rbJournal .jrEntry strong{font-size:16px}
+#rbJournal .jrEntry strong small{display:inline;color:#a94229;font-weight:600}
+#rbJournal .jrEntry span>small{margin-top:4px;font-weight:450}
+#rbJournal .jrEntry b{margin-left:auto;text-align:right;font-size:19px}
+#rbJournal .jrEntry b small{font-size:10px;letter-spacing:1px}
+#rbJournal .huntLogo{font-size:38px}
+#rbJournal .jrHero{position:relative;isolation:isolate;border-radius:10px;background:linear-gradient(118deg,#20211f 30%,#443b32 68%,#80715f);color:white;overflow:hidden;padding:28px 32px}
+#rbJournal .jrHero img{position:absolute;right:-4%;height:125%;width:59%;object-fit:contain;top:-11%;z-index:-2;filter:drop-shadow(0 15px 12px #0006)}
+#rbJournal .jrHero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#20211f 4%,#20211ff2 32%,transparent 68%)}
+#rbJournal .jrHero h2{font-size:clamp(30px,3.4vw,46px);margin:12px 0 6px}
+#rbJournal .jrHero p{font-size:15px;color:#eee9de;margin:0 0 24px}
+#rbJournal .jrHero small{font-size:12px;letter-spacing:1px;color:#d4ccbd}
+#rbJournal .jrKPI,#rbJournal .jrSummary{display:flex;align-items:center;gap:clamp(18px,3vw,54px)}
+#rbJournal .jrKPI b,#rbJournal .jrSummary b{font-size:clamp(24px,2.3vw,36px);display:block;margin-top:4px;font-family:Arial,sans-serif;letter-spacing:-.7px}
+#rbJournal .jrKPI div:first-child b{color:#ff956e}
+#rbJournal .jrSummary{padding:22px 0;justify-content:space-around;border-bottom:1px solid #dfdbce}
+#rbJournal .jrSummary b{color:#ad321d}
+#rbJournal .jrBlock{background:#fffcf6;border:1px solid #ded9ce;padding:22px 28px;margin:16px 0;border-radius:9px;min-width:0}
+#rbJournal .jrSkill,#rbJournal .jrRank{display:flex;align-items:center;gap:15px;margin:16px 0}
+#rbJournal .jrSkill strong,#rbJournal .jrRank strong{width:92px}
+#rbJournal .jrSkill b,#rbJournal .jrSkill small,#rbJournal .jrRank b{width:60px;text-align:right}
+#rbJournal .jrTrack{flex:1;min-width:0;position:relative;background:#e9e5db;height:9px;border-radius:2px;overflow:hidden}
+#rbJournal .jrTrack i{position:absolute;inset:0 auto 0 0;background:#c74024}
+#rbJournal .jrAxis{display:flex;justify-content:space-between;padding:0 150px 10px 107px;font-size:11px}
+#rbJournal .jrRank,#rbJournal .jrPoint{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;border:0;border-bottom:1px solid #e7e2d8;padding:10px 0;margin:0;text-align:left}
+#rbJournal .jrRank b{width:36px}
+#rbJournal .jrRank .huntLogo{font-size:27px}
+#rbJournal .jrPoint b{margin-left:auto}
+#rbJournal .jrChart svg{display:block;width:100%;max-height:300px}
+#rbJournal .jrChart circle{cursor:pointer}
+#rbJournal .jrChart{max-width:940px;margin:18px auto}
+#rbJournal .jrQR{justify-content:flex-start;flex-wrap:wrap}
+#rbJournal .jrQR svg{width:235px;height:auto}
+#rbJournal .jrIntro{padding:60px 36px;margin-top:20px}
+@media(max-width:1250px) and (min-width:851px){body>header{height:auto;flex-wrap:wrap;gap:6px;padding:12px 0}body>header nav{order:4;flex-basis:100%;justify-content:space-between;white-space:nowrap}}
+@media(max-width:850px){
+ #handNav #mJournal{width:43px}body #handNav{gap:4px}
+ body #handNav :is(#mLoad,#mReport){width:47px}body #handNav button svg:not(#mMenu svg){display:none}
+ body #handNav #mMenu{width:32px}body header .brand{font-size:18px}
+ #rbJournal .jrWrap{padding:19px 0 70px}
+ #rbJournal .jrTop .jrTools{align-items:flex-end;flex-direction:column-reverse;gap:4px;margin:0}
+ #rbJournal h1{font-size:27px}#rbJournal h3{font-size:17px}
+ #rbJournal .jrNav{justify-content:space-between;gap:3px;margin:8px 0 14px}
+ #rbJournal .jrNav button{font-size:14px}
+ #rbJournal .jrGrid,#rbJournal .jrCols{display:block;margin-top:8px}
+ #rbJournal .jrHero{padding:18px}
+ #rbJournal .jrHero img{top:-8%;height:92%;width:64%;right:-8%}
+ #rbJournal .jrHero:after{background:linear-gradient(0deg,#20211f 16%,transparent 58%),linear-gradient(90deg,#20211f 12%,transparent 90%)}
+ #rbJournal .jrHero h2{margin:6px 0;font-size:30px}
+ #rbJournal .jrHero p{font-size:13px}
+ #rbJournal .jrHero small{font-size:11px}
+ #rbJournal .jrBlock{padding:14px;margin:12px 0}
+ #rbJournal .jrScroll{display:flex;gap:10px;margin:4px 0 14px;padding-bottom:5px;overflow:auto}
+ #rbJournal .jrEntry{min-width:224px;gap:6px;padding:9px;font-size:13px}
+ #rbJournal .jrEntry strong{font-size:14px}
+ #rbJournal .jrEntry b{font-size:16px}
+ #rbJournal .jrEntry span>small{font-size:10px}
+ #rbJournal .jrSkill{gap:8px;font-size:13px;margin:13px 0}
+ #rbJournal .jrSkill strong{width:66px}
+ #rbJournal .jrSkill b,#rbJournal .jrSkill small{width:46px}
+ #rbJournal .jrAxis{padding:0 108px 10px 74px}
+ #rbJournal .jrTools{gap:6px;margin:6px 0}
+ #rbJournal .jrTools small{display:none}
+ #rbJournal .jrTop .jrTools small{display:block}
+ #rbJournal :is(button,select){padding:6px 8px;font-size:12px}
+ #rbJournal .jrDemo .textBtn{font-size:11px}
+ #rbJournal .jrDemo small{font-size:10px}
+ #rbJournal .jrKPI,#rbJournal .jrSummary{gap:8px;justify-content:space-between}
+ #rbJournal .jrKPI b,#rbJournal .jrSummary b{font-size:22px}
+ #rbJournal .jrPoint{font-size:11px;gap:5px}
+ #rbJournal .jrPoint small{font-size:10px}
+}
+@media(max-width:376px){body header .brand svg{display:none}body header .brand{font-size:15px}body #handNav :is(#mLoad,#mReport){width:39px}#rbJournal .jrTools select{padding:5px 2px}}
+
+#rbJournal[open]{animation:none!important;transition:none!important;transform:none!important;opacity:1}
+#rbJournal select{width:auto;appearance:auto;background-image:none;color:#252521}
+#rbJournal .jrTop button:focus:not(:focus-visible){outline:none}
+#rbJournal .jrHero img{right:-1%;height:113%;top:-5%}
+#rbJournal .jrHero h2{max-width:68%}
+@media(max-width:850px){
+ #rbJournal .jrHero img{right:-5%;height:98%;top:-8%}
+ #rbJournal .jrWrap>.jrTools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto}
+ #rbJournal .jrWrap>.jrTools select{width:100%;padding-inline:4px}
+ #rbJournal .jrTop button{outline:none}
+}
+#rbJournal select{background-image:none!important}
+#rbJournal select{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;padding-right:5px!important}
+@media(max-width:850px){
+ #rbJournal .jrScroll{height:82px;align-items:center}
+ #rbJournal .jrEntry{height:74px}
+ #rbJournal .jrWrap>.jrTools select{padding:5px 2px!important;font-size:12px}
+ #rbJournal .jrScroll .textBtn{min-width:100px}
+}
+@media(max-width:359px){
+ #rbJournal .jrWrap>.jrTools{gap:4px}
+ #rbJournal .jrWrap>.jrTools select{font-size:11px;padding:4px 0!important}
+}
+
+#rbJournal .jrMonsterState{border-top:1px solid #e4ded1;margin-top:18px;padding-top:12px}
+#rbJournal .jrMonsterState .jrTrack i{background:#576b63}
+#rbJournal .jrSupported{margin-top:10px;color:#85321e;font-size:13px}
+#rbJournal .jrSupported summary{cursor:pointer;width:fit-content}
+#rbJournal .jrSkill strong{overflow-wrap:anywhere;flex-shrink:0}
+#rbJournal .jrSkill :is(small,b){white-space:nowrap}
+@media(max-width:850px){#rbJournal .jrSkill strong{width:80px;font-size:12px}#rbJournal .jrAxis{padding-left:88px}}
+#rbJournal .jrTools a{color:#9d341f;font-size:14px;font-weight:650;text-decoration:underline;text-underline-offset:4px}
+#rbJournal .jrTools a:hover{color:#702411}
+#rbJournal .jrBlock .jrTools small:first-child{display:block;margin-left:0;margin-right:10px}
+
+/* Keep the selected build and the estimate beside their source report. */
+#rbJournal .jrTrial{overflow-wrap:anywhere}
+#rbJournal .jrTrial label{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:16px;margin:16px 0 9px;font-weight:650;font-size:14px}
+#rbJournal .jrTrial label select{width:100%;background:#fffefb}
+#rbJournal .jrTrial summary{cursor:pointer;color:#90321e;font-size:13px;font-weight:600;padding:5px 0}
+#rbJournal .jrGear>div{display:grid;grid-template-columns:54px minmax(0,1fr);font-size:14px;padding:7px 0;border-top:1px solid #e9e3d8}
+#rbJournal .jrCode textarea{display:block;width:100%;font:inherit;font-size:14px;resize:vertical;background:white;border:1px solid #cec7b9;padding:9px;border-radius:6px;margin:8px 0;color:#27261e;box-sizing:border-box}
+#rbJournal .jrTrial .jrContext{margin:10px 0;font-size:13px;color:#696454}
+#rbJournal .jrTrial [role=alert]{color:#9b2a12;font-weight:600}
+#rbJournal .jrResult{margin:15px 0;background:#f3efe5;padding:16px 20px;border-radius:7px}
+#rbJournal .jrResult p{margin:12px 0 5px;padding-top:10px;border-top:1px solid #d9d3c6;font-weight:650}
+#rbJournal .jrScores{display:flex;align-items:center;gap:24px;margin:12px 0 8px;font-variant-numeric:tabular-nums}
+#rbJournal .jrScores b{font-size:28px}
+#rbJournal .jrScores div:last-child b{color:#b03219}
+#rbJournal .jrScores span{font-size:22px;color:#897b6e}
+#rbJournal .jrUndo{background:#fffbf3;padding:10px 16px;margin-top:12px;border-left:3px solid #c63719;font-size:14px;overflow-wrap:anywhere}
+#rbJournal .jrUndo button{flex:none}
+@media(max-width:600px){
+ #rbJournal .jrTrial label{grid-template-columns:minmax(0,1fr);gap:5px;margin-top:12px}
+ #rbJournal .jrTrial h3{font-size:17px}
+ #rbJournal .jrResult{padding:12px}
+ #rbJournal .jrScores{gap:7px;justify-content:space-between}
+ #rbJournal .jrScores small{font-size:11px}
+ #rbJournal .jrScores b{font-size:22px}
+}
+#rbJournal .jrTime{margin-top:4px}
+#rbJournal .jrTime input{border-radius:5px;border:1px solid #c7beac;color:#26251c;background:white;padding:7px 9px;font:inherit;width:104px;box-sizing:border-box}
+#rbJournal .jrTime button{background:#fffaf2}
+#rbJournal .jrScores div{min-width:0}
+#rbJournal .jrResult p span{display:inline-block}
+#rbJournal .jrFirst{max-width:1060px}
+#rbJournal .jrLocalPair{margin-top:25px;padding:clamp(28px,4vw,58px)}
+#rbJournal .jrLocalPair h2{font-size:clamp(23px,3vw,38px);margin:16px 0}
+#rbJournal .jrLocalPair p,#rbJournal .jrReady p{margin:16px 0 0;max-width:55%;line-height:1.75}
+#rbJournal .jrLocalPair .jrLocalCode{display:block;width:fit-content;font:700 clamp(45px,7vw,84px)/1.17 ui-monospace,Consolas,monospace;letter-spacing:.09em;color:#ff996f;user-select:all;font-variant-numeric:tabular-nums}
+#rbJournal .jrFirst .jrBlock p:last-child{margin-bottom:0}
+@media(max-width:760px){
+ #rbJournal .jrLocalPair,#rbJournal .jrReady{padding:25px 17px}
+ #rbJournal .jrLocalPair h2,#rbJournal .jrReady h2{max-width:100%;font-size:22px}
+ #rbJournal .jrLocalPair p,#rbJournal .jrReady p{max-width:100%}
+ #rbJournal .jrLocalPair img,#rbJournal .jrReady img{opacity:.42;right:-12%;top:-20%}
+ #rbJournal .jrLocalPair .jrLocalCode{font-size:clamp(38px,12vw,64px)}
+}
+
+/* Public Beta entry and download. No public page connects to the private hub. */
+:is(#rbArchive,#mJournal,#rbJournal h1) .jrBeta{
+ display:inline-block;vertical-align:middle;margin-left:6px;padding:3px 5px;
+ background:#fbe3d3;color:#942b11;border-radius:4px;font:700 11px/1 Arial,sans-serif;letter-spacing:.25px;text-transform:none
+}
+#rbArchive{white-space:nowrap}
+#rbJournal h1 .jrBeta{font-size:14px;padding:5px 8px;margin:-4px 0 0 12px}
+#rbJournal .jrWelcome{padding:34px 38px;margin-top:22px}
+#rbJournal .jrWelcome p{margin:10px 0 20px}
+#rbJournal .jrWelcome img{height:124%;top:-11%;right:-2%}
+#rbJournal .jrWelcome .jrStart{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+#rbJournal .jrStart button{min-height:43px;padding:9px 19px}
+#rbJournal .jrStart .accent{background:#cf4526;border-color:#cf4526}
+#rbJournal .jrStart .accent:hover{background:#b53318}
+#rbJournal .jrStart button:not(.accent){color:#fff;border-color:#ffffff80;background:#20211f99}
+#rbJournal .jrStart button:not(.accent):hover{border-color:white}
+#rbJournal .jrWelcome small:last-child{letter-spacing:0}
+#rbJournal .jrPackage{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#rbJournal .jrPackage h3{font-size:23px}
+#rbJournal .jrPackage p{margin:5px 0 0}
+#rbJournal .jrPackage small{text-align:center;margin-top:5px}
+#rbJournal .jrSetup a{color:#a93216;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+#rbJournal .jrSetup a.jrGet{display:block;background:#282722;color:#fff;font-size:15px;text-align:center;text-decoration:none;padding:10px 22px;border-radius:5px}
+#rbJournal .jrSetup .jrGet:hover{background:#a93216}
+#rbJournal .jrSetup .jrWarning{background:#f8efe4;color:#7d401e;padding:8px 13px;border-left:3px solid #be6d30;font-size:13px;margin:16px 0 22px}
+#rbJournal .jrSetup ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none;margin:0;padding:0;gap:28px}
+#rbJournal .jrSetup li{position:relative;counter-increment:step;padding-left:34px}
+#rbJournal .jrSetup li:before{content:counter(step,decimal-leading-zero);color:#ae3518;position:absolute;left:0;top:2px;font:bold 17px/1.25 Arial,sans-serif}
+#rbJournal .jrSetup li strong{font-size:16px}
+#rbJournal .jrSetup li p{margin:6px 0 0;line-height:1.7}
+#rbJournal .jrSetup li a{display:inline-block}
+#rbJournal .jrPrivacy{padding-block:15px}
+#rbJournal .jrPrivacy summary{font-weight:700;cursor:pointer;color:#923019}
+#rbJournal .jrPrivacy p:last-child{margin-bottom:0}
+@media(max-width:850px){
+ #handNav #mJournal:has(.jrBeta){display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;gap:2px;padding-block:0}
+ #mJournal .jrBeta{font-size:9px;margin:0;padding:2px 4px}
+ #rbJournal h1 .jrBeta{font-size:12px;margin-left:7px;padding:4px 6px}
+ #rbJournal .jrTop>div>small:first-child{font-size:10px;letter-spacing:1px}
+ #rbJournal .jrWelcome{padding:20px;margin-top:14px}
+ #rbJournal .jrWelcome img{width:56%;height:90%;right:-8%;top:-13%}
+ #rbJournal .jrWelcome h2{max-width:none}
+ #rbJournal .jrWelcome p{max-width:65%;margin:8px 0 15px}
+ #rbJournal .jrWelcome .jrStart{gap:8px;margin-bottom:9px}
+ #rbJournal .jrStart button{padding:7px 10px;min-height:40px;font-size:13px}
+ #rbJournal .jrPackage h3{font-size:19px}
+ #rbJournal .jrPackage p,#rbJournal .jrSetup li p{font-size:13px}
+ #rbJournal .jrSetup ol{grid-template-columns:auto;gap:16px}
+ #rbJournal .jrSetup li p{margin:2px 0 0}
+ #rbJournal .jrSetup .jrWarning{margin:12px 0 16px}
+}
+@media(max-width:600px){
+ #rbJournal .jrPackage{display:grid;grid-template-columns:1fr}
+ #rbJournal .jrWelcome{padding:17px 14px}
+ #rbJournal .jrWelcome h2{font-size:25px}
+ #rbJournal .jrWelcome p{max-width:80%;text-shadow:0 1px 3px #000}
+ #rbJournal .jrWelcome:after{background:linear-gradient(0deg,#20211f 27%,transparent 75%),linear-gradient(90deg,#20211f 15%,#20211fcc 47%,transparent 98%)}
+ #rbJournal .jrWelcome img{top:-10%;right:-8%;height:86%;width:65%}
+}
+@media(max-width:359px){
+ #rbJournal .jrTop button{padding-inline:7px;font-size:12px}
+ #rbJournal .jrTop h1{font-size:23px}
+ #rbJournal .jrTop>div>small:first-child{letter-spacing:0}
+ #rbJournal .jrStart button{font-size:12px;padding-inline:8px}
+}

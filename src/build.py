@@ -19,7 +19,7 @@ def page(s, offline=False):
  s=s.replace('示例计时与体型示意仅供试算','示例计时和部位标注仅供试算').replace('点击模型或选择下方部位','点击图上标记或选择下方部位')
  s=s.replace('荒野研习所','RIFTBOUND').replace('WILDS LAB','FIELD LAB')
  s=once(s,'<button onclick="share()">分享配装</button>','''<button onclick="share()" aria-label="分享配装">分享<span class="actionSuffix">配装</span></button><button type="button" id="openImport" aria-label="导入配装" onclick="showImport()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>导入<span class="actionSuffix">配装</span></span></button>''')
- s=once(s,'</style>',(src/'new.css').read_text()+(src/'rift.css').read_text()+(src/'report.css').read_text()+(src/'workshop.css').read_text()+(src/'mobile.css').read_text()+(src/'impact.css').read_text()+(src/'status.css').read_text()+(src/'latent.css').read_text()+'</style>')
+ s=once(s,'</style>',(src/'new.css').read_text()+(src/'rift.css').read_text()+(src/'report.css').read_text()+(src/'workshop.css').read_text()+(src/'mobile.css').read_text()+(src/'impact.css').read_text()+(src/'status.css').read_text()+(src/'latent.css').read_text()+(src/'journal/journal.css').read_text()+'</style>')
  s=once(s,'<label class="field" style="order:-2"><span>狩猎目标</span><select id="monster"></select></label>',
   '<div class="field" style="order:-2"><span id="targetLabel">狩猎目标</span><button type="button" id="selectHunt" aria-haspopup="dialog" aria-labelledby="targetLabel selectHunt"></button><select hidden id="monster" aria-label="狩猎目标"></select></div>')
  s=once(s,'<h2>输出循环</h2>','<h2 id="moveHeading">输出循环</h2>')
@@ -94,6 +94,10 @@ function loadGear(){config=work[w]??=graduation(w);stats=calcStats();forge.bar()
  s=once(s,"i==0?'　攻 '+e[5]:''","i==0?'　攻 '+e[5]+ailments.hint(j,e):''")
  from status_build import status_code
  s=once(s,'try{restore(location.hash',status_code()+'\n'+(src/'status-web.js').read_text()+'\ntry{restore(location.hash')
+ # Keep the comparison engine's line anchors intact and share the same archive
+ # code across the static build, offline build and optional local companion.
+ journal='\n;\n'.join((src/'journal'/f).read_text().rstrip() for f in ['archive.js','client.js','trial.js','ui.js'])
+ s=once(s,'try{restore(location.hash',journal+'\n;\ntry{restore(location.hash')
  s=once(s,"phoneUI.sync();store('last',pack())","phoneUI.sync();webActions.saveSoon()")
  s=once(s,"$('rate').oninput=e=>{rate=+e.target.value;update()}","$('rate').oninput=e=>webActions.weight(+e.target.value)")
  s=once(s,'zone=prior.slice();update();strike(true)','if(zone[0]!==prior[0]||zone[1]!==prior[1]){zone=prior.slice();update(\'aim\')}strike(true)')

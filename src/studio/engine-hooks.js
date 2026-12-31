@@ -16,12 +16,44 @@ function rbSkillNames(b){
 function rbNativeStatus(id){
  return typeof ailments!=='undefined'&&ailments.native(id)||null
 }
-function rbProbe(b){
- const prev=pack(),prior=work,paths=Array.from(shotRoutes),prevMode=lastBattleMode
+function rbEvaluate(b,read){
+ const rollback=rollbackPoint()
  try{
   work={}
   restore(b,true);restore(b)
   if(!cur.every(c=>Number.isFinite(c.all))||combo.sec&&!cur.every(c=>Number.isFinite(c.dps)))throw Error('参数超出范围')
+  return read()
+ }finally{rollback()}
+}
+function rbTrial(b,targetId,apply,seconds){
+ if(!Number.isInteger(targetId)||targetId<0||targetId>=groups.length)throw Error('无法识别试算目标')
+ return rbEvaluate(b,()=>{
+  // Restore first so legacy builds are upgraded before any target changes.
+  if(targetId!==target){
+   target=targetId
+   delete config.partsByHit
+   hpPanel.load()
+   setup()
+  }
+  if(seconds!=null){
+   if(!Number.isFinite(seconds)||seconds<0.01||seconds>3600)throw Error('无效的每轮用时')
+   safeChange('time',seconds)
+  }
+  const k=config.move===2?'':kit.timeKey(combo.k)
+  const hasTime=!!(k?config.durations?.[k]:config.time[config.move])
+  const score=()=>latentReport()?.mean??((cur[0].all*(1-rate/100)+cur[1].all*(rate/100))/(combo.sec||1))
+  const before=score()
+  rate=apply(stats.sk,config,rate)
+  if(!Number.isFinite(rate)||rate<0||rate>100)throw Error('怒态占比超出范围')
+  loadGear()
+  const after=score(),build=pack()
+  if(!Number.isFinite(before)||!Number.isFinite(after))throw Error('参数超出范围')
+  restore(build,true)
+  return {before,after,hasTime,sec:combo.sec||0,move:combo.name,build,parts:zone.map(i=>rows[i][1])}
+ })
+}
+function rbProbe(b){
+ return rbEvaluate(b,()=>{
   const ranged=w===11||w===12
   const h=home(),gun=stats.gun,result=pack()
   const status=rbNativeStatus(config.gear[0])
@@ -41,10 +73,7 @@ function rbProbe(b){
   const statusName=status?.[0]||(applied&&/^(毒|麻痹|睡眠|爆破)[瓶弹]/.exec(coating)?.[1])||''
   const attackLabel=status?'基础'+status.join(' '):gun[7]!=='无'?gun[7]+'属性':statusName?'':'物理'
   return {h,b:result,act,bonus,detail,element:gun[7],raw:gun[5],elem:gun[8],status,statusName,attackLabel,coating,ammoFallback,scores:cur.map(c=>c.all),affinity:affinity.length?[...new Set([Math.min(...affinity),Math.max(...affinity)])].join('–')+'%':'—',route:cur.map(c=>c.path.map(v=>v[1])),routeIds:cur.map(c=>c.path.map(v=>rows.indexOf(v))),pierce:!!combo.k}
- }finally{
-  work=prior;restore(prev);lastBattleMode=prevMode
-  shotRoutes.clear();for(const [k,v] of paths)shotRoutes.set(k,v)
- }
+ })
 }
 function rbWeakness(wp,el,statusName){
  // The poster prefers lower first-proc thresholds. These are never damage multipliers.
@@ -65,5 +94,5 @@ function rbWeakness(wp,el,statusName){
  }
  return Object.entries(byName).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1])
 }
-module.exports.studio={probe:rbProbe,skillNames:rbSkillNames,nativeStatus:rbNativeStatus,weakness:rbWeakness,gearType,gemType,forge,skills,catalog,slotNames,weaponNames,attr,
+module.exports.studio={probe:rbProbe,trial:rbTrial,skillNames:rbSkillNames,nativeStatus:rbNativeStatus,weakness:rbWeakness,gearType,gemType,forge,skills,catalog,slotNames,weaponNames,attr,
  validate:b=>restore(b,true),label:b=>[base(b.target),groups[b.target][0].split(' / ')[1],weaponNames[b.w]],base,make:graduation}

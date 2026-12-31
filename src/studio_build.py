@@ -51,6 +51,8 @@ def web(dist,offline):
     function grab(k){if(!cache[k]){const m={exports:{}};cache[k]=m;modules[k](m,m.exports,grab)}return cache[k].exports}
     const boot=grab('web')
     window.RBStudio=(api,k,raw)=>boot(api,k,raw,grab('engine'))
+    window.RBStudio.trial=(...args)=>grab('engine').studio.trial(...args)
+    window.RBStudio.importBuild=raw=>grab('model').create(grab('engine'),{read:()=>null,builds:()=>[]},grab('pako')).parse(raw)
     })();
     """
     chunk=dist/'studio.js'

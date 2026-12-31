@@ -2,7 +2,7 @@
 
 **同一套配装，换成你自己的打法，还能打出多少伤害？**
 
-[在线使用](https://jolly-oasis-9ppt.here.now/) · [下载离线版和建站包](https://github.com/KakisHuendchen/RIFTBOUND/releases/latest) · [自己部署](#自己建站) · [数据来源](NOTICE.md)
+[在线使用](https://jolly-oasis-9ppt.here.now/) · [狩猎档案 Beta](https://jolly-oasis-9ppt.here.now/?hunts) · [下载离线版和建站包](https://github.com/KakisHuendchen/RIFTBOUND/releases/latest) · [自己部署](#自己建站) · [数据来源](NOTICE.md)
 
 RIFTBOUND 是一款《怪物猎人：荒野》配装与伤害计算器。选好武器、怪物和招式，把平时能打中的部位、技能覆盖率和一轮耗时填进去，就能比较两套配装差在哪里。
 
@@ -13,9 +13,31 @@ RIFTBOUND 是一款《怪物猎人：荒野》配装与伤害计算器。选好�
 | 电脑网页 | [打开猎人配装室](https://jolly-oasis-9ppt.here.now/) |
 | 手机网页 | 已针对小屏和触控优化，与电脑共用同一网址 |
 | 本地离线版 | 解压后双击 `RIFTBOUND.html` |
-| 微信小程序 | 备案中，当前仓库收录网页版源码 |
+| 微信小程序 | 备案中，暂未上线 |
 
 ![开源版电脑界面，选中历战王锁刃龙的锁翼刃，查看怒后理论 DPS、肉质和单轮伤害](docs/desktop.png)
+
+## 狩猎档案 Beta
+
+**这套配装里的逆袭，这一场到底亮了多久？** 打开[示例战报](https://jolly-oasis-9ppt.here.now/?hunts)，点「体验示例战报」，就能试用全部复盘步骤。原有配装功能无需下载程序。
+
+- 查看本人的伤害、DPS、任务用时和技能时间轴。没有读数的技能不会按 0% 处理。
+- 选一套同武器的自存配装，也可粘贴配装码。对比代入覆盖率前后的理论 DPS，确认后再载入工坊。试算不会覆盖已保存的装备。
+- 按武器和怪物查看成功场次、狩猎数量和成长曲线。失败和中途退出只显示临时结果。
+
+### 在游戏电脑上自动记录
+
+[下载 GitHub 开源示意图版](https://github.com/KakisHuendchen/RIFTBOUND/releases) · [详细使用与停用步骤](src/journal/portable/README.md) · [自行构建](src/journal/README.md)
+
+适用于 Windows 10 / 11 x64，需 .NET 10 桌面运行时 x64。06 是未签名测试版，尚待 Windows 游戏内验证。如遇安全拦截请停止运行，保留系统防护。
+
+1. 完全退出原版 HunterPie 和旧版档案，包括托盘。下载 06 开源版，若是压缩包请先解压。把 `RIFTBOUND.exe` 放在 `HunterPie.exe` 旁，双击 `RIFTBOUND.exe`。
+2. 首次启动会打开本机网页。将上面的六位码输入启动器，确认允许记录个人战报。
+3. 以后只启动 `RIFTBOUND.exe`。网页关掉也能记录，结算后双击托盘图标查看。仅启动原版 HunterPie 不会记录。
+
+**战报保存在游戏电脑。** HunterPie 面板仍可显示队友，档案只接收本人结算。若想在常用的公网配装站复盘，从本机「数据与设备」导出 JSON，再在网站选择「导入战报备份」。文件只在当前页面预览，刷新后清除。备份是明文，请妥善保管。06 暂无公网自动同步。
+
+> 感谢 [HunterPie](https://github.com/HunterPie/HunterPie) 作者 [Haato](https://github.com/haato3o) 和全体贡献者提供伤害统计及任务事件。06 使用独立的非官方 HunterPie 副本，不覆盖原版。相关问题请联系 RIFTBOUND 项目，详见[修改说明与许可](src/journal/bridge/README.md)。
 
 ## 一套弓装，三个结果
 
@@ -121,6 +143,11 @@ py -3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 
 ## 致谢与许可
 
-起点是[战羽鹰分享的弓箭伤害表](https://www.bilibili.com/video/BV1DvvfBTED5/)。感谢持续校对动作值、技能和肉质数据的猎人们。
+特别感谢两份帮助这个项目走到今天的工作。
 
-RIFTBOUND 是玩家制作的非官方工具，与 CAPCOM 无隶属关系。原创代码使用 [GPL-3.0-only](LICENSE) 许可。第三方代码、游戏内容和商标的权利归各自权利人所有。
+- **[战羽鹰的弓箭 DPS 表格](https://www.bilibili.com/video/BV1DvvfBTED5/)** 是 RIFTBOUND 的起点。把每支箭、每一跳的伤害逐项摊开，才有了今天可以反复核对的配装试算。
+- **[HunterPie](https://github.com/HunterPie/HunterPie) 作者 [Haato](https://github.com/haato3o) 与所有贡献者** 提供了狩猎档案所依赖的伤害统计、状态和任务事件。
+
+感谢持续校对动作值、技能和肉质数据的猎人们。
+
+RIFTBOUND 是玩家制作的非官方工具，与 CAPCOM 无隶属关系。原有代码使用 [GPL-3.0-only](LICENSE) 许可。新增文件如有 SPDX 声明，以文件标注为准。第三方代码、游戏内容和商标的权利归各自权利人所有。

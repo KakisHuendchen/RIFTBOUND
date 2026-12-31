@@ -41,7 +41,7 @@ function triggersPanel(){
   if(id===23){const p=latentInfo(config,sk[id]);manual.push({id,html:toggle(id,p.name,p.note+'<span id="latentWindow"></span>',p.on)});continue}
   let name=({14:'苍雷',15:'黑蚀克服',22:'霸主之魂'})[id]||skills[id]
   let v=id===19?co.burst??2:id===22?+(co.guts!==false):co.boost[coverIndex[id]]
-  let label=id===19?['未发动','首击后','五击后'][v]:id===22?(v?'未消耗':'已消耗'):v+'% 覆盖'
+  let label=id===19?['未发动','首击后','五击后'][v]:id===22?(v?'未消耗':'已消耗'):+v.toFixed(1)+'% 覆盖'
   if(id===15&&sk[16])label+=' · 含无我之境'
   if(id===8&&fireMode){automatic.push(toggle(id,name,'开火时不可用',false,true));continue}
   manual.push({id,html:toggle(id,name,label,!!v)})

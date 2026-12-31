@@ -30,3 +30,9 @@
 - [qrcode-terminal 0.12.0](https://github.com/gtanner/qrcode-terminal) 中的 QRCode 模块用于海报。保留包内 Apache-2.0 声明和 Kazuhiko Arase 的 MIT 署名。
 
 随附的库取自上述版本。构建时会把本地模块引用改写为浏览器包内的调用，许可文本见 [THIRD_PARTY.txt](vendor/THIRD_PARTY.txt)。
+
+## 狩猎档案与 06 开源便携版
+
+感谢 [HunterPie](https://github.com/HunterPie/HunterPie) 作者 Haato 与贡献者。06 包含从锁定版本重建的非官方副本。上游采用 [Apache-2.0](src/journal/bridge/Apache-2.0.txt)，改动及其余组件许可见 [HunterPie 接入与修改说明](src/journal/bridge/README.md)。Node.js 许可和依赖声明保留在运行时目录。带 SPDX 标注的新增源码遵循各文件标注的许可。
+
+开源便携版的配装网页使用本项目的示意图，没有另行加入网站的怪物立绘、图标集、捏脸照片或游戏模型。RIFTBOUND 与 HunterPie、CAPCOM 均无官方隶属关系。

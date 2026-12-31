@@ -9,3 +9,15 @@ node_modules/
 *.key
 *.pem
 *.log
+
+# Local journal data, staging and Windows build output
+**/bin/
+**/obj/
+*.sqlite*
+*.db*
+*.pfx
+*.exe
+*.dll
+*.pdb
+*.zip
+*-session.json
