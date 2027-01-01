@@ -64,6 +64,7 @@ src/journal/bridge/skills.txt
 src/journal/bridge/verify_dropin.py
 src/journal/build.py
 src/journal/client.js
+src/journal/cloud.js
 src/journal/flow.cjs
 src/journal/installer/brand.cjs
 src/journal/journal.css

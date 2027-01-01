@@ -21,3 +21,7 @@ node_modules/
 *.pdb
 *.zip
 *-session.json
+*.pending
+*.rejected
+writer.dat
+relay.sqlite*

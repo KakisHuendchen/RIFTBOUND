@@ -1,6 +1,7 @@
 // One event stream per page. No interval, automatic retry or periodic read.
 const archiveLink=(()=>{
  const host=document.querySelector('meta[name="rb-host"]')?.content||''
+ if(!host&&document.querySelector('meta[name="rb-relay"]'))return createJournalSync()
  const portable=!!document.querySelector('meta[name="rb-portable"]')
  const mobile=host.startsWith('mobile-'),admin=!!host&&!mobile
  const key=location.hash.match(/^#pair=([a-f0-9]{64})$/)?.[1]

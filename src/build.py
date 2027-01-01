@@ -96,7 +96,7 @@ function loadGear(){config=work[w]??=graduation(w);stats=calcStats();forge.bar()
  s=once(s,'try{restore(location.hash',status_code()+'\n'+(src/'status-web.js').read_text()+'\ntry{restore(location.hash')
  # Keep the comparison engine's line anchors intact and share the same archive
  # code across the static build, offline build and optional local companion.
- journal='\n;\n'.join((src/'journal'/f).read_text().rstrip() for f in ['archive.js','client.js','trial.js','ui.js'])
+ journal='\n;\n'.join((src/'journal'/f).read_text().rstrip() for f in ['archive.js','cloud.js','client.js','trial.js','ui.js'])
  s=once(s,'try{restore(location.hash',journal+'\n;\ntry{restore(location.hash')
  s=once(s,"phoneUI.sync();store('last',pack())","phoneUI.sync();webActions.saveSoon()")
  s=once(s,"$('rate').oninput=e=>{rate=+e.target.value;update()}","$('rate').oninput=e=>webActions.weight(+e.target.value)")

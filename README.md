@@ -2,7 +2,7 @@
 
 **同一套配装，换成你自己的打法，还能打出多少伤害？**
 
-[在线使用](https://jolly-oasis-9ppt.here.now/) · [狩猎档案 Beta](https://jolly-oasis-9ppt.here.now/?hunts) · [下载离线版和建站包](https://github.com/KakisHuendchen/RIFTBOUND/releases/latest) · [自己部署](#自己建站) · [数据来源](NOTICE.md)
+[在线使用](https://jolly-oasis-9ppt.here.now/) · [狩猎档案 Beta](https://jolly-oasis-9ppt.here.now/?hunts) · [下载离线版和建站包](https://github.com/KakisHuendchen/RIFTBOUND/releases/tag/v0.3.0-beta.7) · [自己部署](#自己建站) · [数据来源](NOTICE.md)
 
 RIFTBOUND 是一款《怪物猎人：荒野》配装与伤害计算器。选好武器、怪物和招式，把平时能打中的部位、技能覆盖率和一轮耗时填进去，就能比较两套配装差在哪里。
 
@@ -13,7 +13,7 @@ RIFTBOUND 是一款《怪物猎人：荒野》配装与伤害计算器。选好�
 | 电脑网页 | [打开猎人配装室](https://jolly-oasis-9ppt.here.now/) |
 | 手机网页 | 已针对小屏和触控优化，与电脑共用同一网址 |
 | 本地离线版 | 解压后双击 `RIFTBOUND.html` |
-| 微信小程序 | 备案中，暂未上线 |
+| 微信小程序 | 已开发完成，备案中，测试名额已满 |
 
 ![开源版电脑界面，选中历战王锁刃龙的锁翼刃，查看怒后理论 DPS、肉质和单轮伤害](docs/desktop.png)
 
@@ -25,19 +25,23 @@ RIFTBOUND 是一款《怪物猎人：荒野》配装与伤害计算器。选好�
 - 选一套同武器的自存配装，也可粘贴配装码。对比代入覆盖率前后的理论 DPS，确认后再载入工坊。试算不会覆盖已保存的装备。
 - 按武器和怪物查看成功场次、狩猎数量和成长曲线。失败和中途退出只显示临时结果。
 
-### 在游戏电脑上自动记录
+### 07 同步版 · 打完就能在官网看战报
 
-[下载 GitHub 开源示意图版](https://github.com/KakisHuendchen/RIFTBOUND/releases) · [详细使用与停用步骤](src/journal/portable/README.md) · [自行构建](src/journal/README.md)
+[下载 Windows 同步版 ZIP](https://github.com/KakisHuendchen/RIFTBOUND/releases/download/v0.3.0-beta.7/RIFTBOUND-07-HunterPie-win-x64.zip) · [下载与校验值](https://github.com/KakisHuendchen/RIFTBOUND/releases/tag/v0.3.0-beta.7) · [使用说明](src/journal/component07/README.md) · [构建与测试](src/journal/README.md)
 
-适用于 Windows 10 / 11 x64，需 .NET 10 桌面运行时 x64。06 是未签名测试版，尚待 Windows 游戏内验证。如遇安全拦截请停止运行，保留系统防护。
+Windows 10 / 11 x64，需要 .NET 10 桌面运行时 x64。07 是未签名的非官方测试版，尚待 Windows 游戏实测。遇到安全拦截请停止运行，保留系统防护。
 
-1. 完全退出原版 HunterPie 和旧版档案，包括托盘。下载 06 开源版，若是压缩包请先解压。把 `RIFTBOUND.exe` 放在 `HunterPie.exe` 旁，双击 `RIFTBOUND.exe`。
-2. 首次启动会打开本机网页。将上面的六位码输入启动器，确认允许记录个人战报。
-3. 以后只启动 `RIFTBOUND.exe`。网页关掉也能记录，结算后双击托盘图标查看。仅启动原版 HunterPie 不会记录。
+1. 完全退出旧版档案和原有 HunterPie，包括系统托盘。**解压到新文件夹**，打开 `HunterPie-RIFTBOUND-07` 里的 `HunterPie.exe`。请保留原安装。
+2. 首次启动会打开[配装官网](https://jolly-oasis-9ppt.here.now/?hunts)。在 HunterPie 同步窗口输入网页显示的六位配对码。请使用平时配装的浏览器，配对码和链接不要转发。
+3. 以后直接启动这份 `HunterPie.exe`，网页关着也可以打猎。结算后，用同一浏览器用户资料打开官网，战报会自动收取。点「狩猎档案」，选一套已保存的同武器配装，再看实战覆盖率对估算 DPS 的影响。
 
-**战报保存在游戏电脑。** HunterPie 面板仍可显示队友，档案只接收本人结算。若想在常用的公网配装站复盘，从本机「数据与设备」导出 JSON，再在网站选择「导入战报备份」。文件只在当前页面预览，刷新后清除。备份是明文，请妥善保管。06 暂无公网自动同步。
+**个人数据怎么处理？** 输入配对码表示同意在每次结算后发送自己的结果、武器、目标、用时、伤害、DPS 和可测的技能时段。面板可以显示队友，个人战报只记录自己。成功战报在中转服务最多保留 7 天，浏览器保存并确认后删除服务器上的对应内容。配对信息和短期去重摘要单独保留。失败和退出只临时显示。断网期间的成功战报会在下场结算或下次启动时补发。详见[数据处理与接口](src/journal/relay07/README.md)。
 
-> 感谢 [HunterPie](https://github.com/HunterPie/HunterPie) 作者 [Haato](https://github.com/haato3o) 和全体贡献者提供伤害统计及任务事件。06 使用独立的非官方 HunterPie 副本，不覆盖原版。相关问题请联系 RIFTBOUND 项目，详见[修改说明与许可](src/journal/bridge/README.md)。
+**停止同步**　在 HunterPie 主窗口按 `Ctrl + Shift + J`，或在官网「狩猎档案 → 数据与设备」解除配对。已存入此浏览器的历史会留下。清除网站数据、换浏览器或换机器前，请先导出备份并妥善保管。
+
+**从 06 升级**　06 的旧记录不会自动上传，原本机记录可导出后在官网预览。07 自带集成同步组件的独立 HunterPie 副本，无须另开 `RIFTBOUND.exe`。请勿把两个模块直接装进原版目录。07 暂未接入微信小程序。
+
+> 感谢 [HunterPie](https://github.com/HunterPie/HunterPie) 作者 [Haato](https://github.com/haato3o) 和全体贡献者提供伤害统计及任务事件。此独立副本由 RIFTBOUND 维护，详见[修改说明与许可](src/journal/bridge/README.md)。
 
 ## 一套弓装，三个结果
 
@@ -89,7 +93,7 @@ RIFTBOUND 是一款《怪物猎人：荒野》配装与伤害计算器。选好�
 
 ## 下载和离线使用
 
-1. 在 [Releases](https://github.com/KakisHuendchen/RIFTBOUND/releases/latest) 的 Assets 中下载 `RIFTBOUND-offline.zip`。
+1. 在 [Releases](https://github.com/KakisHuendchen/RIFTBOUND/releases/tag/v0.3.0-beta.7) 的 Assets 中下载 `RIFTBOUND-offline.zip`。
 2. 解压，双击 `RIFTBOUND.html`，用近期版本的 Chrome、Edge 或 Safari 打开。计算不需要登录或安装运行环境。
 3. 手机日常使用建议直接打开[网页版](https://jolly-oasis-9ppt.here.now/)。离线打开时，如果浏览器限制剪贴板或存储，可以手动复制配装码，或按下方说明启动本机服务。
 
@@ -99,9 +103,11 @@ RIFTBOUND 是一款《怪物猎人：荒野》配装与伤害计算器。选好�
 
 ## 自己建站
 
+开源网页包默认提供配装、示例与备份预览。07 个人自动同步需要配对时打开的官网。自建环境需单独配置网页、中转和配套客户端，详见[档案开发说明](src/journal/README.md)。
+
 ### 用已构建的静态文件
 
-下载 [`RIFTBOUND-web.zip`](https://github.com/KakisHuendchen/RIFTBOUND/releases/latest/download/RIFTBOUND-web.zip) 并解压。把 `index.html` 所在目录的内容一起上传到静态托管平台或自己的站点目录。保留原文件名和许可证文件，确保服务器正确提供 HTML 和 JavaScript 文件。不需要数据库或后端服务。
+下载 [`RIFTBOUND-web.zip`](https://github.com/KakisHuendchen/RIFTBOUND/releases/download/v0.3.0-beta.7/RIFTBOUND-web.zip) 并解压。把 `index.html` 所在目录的内容一起上传到静态托管平台或自己的站点目录。保留原文件名和许可证文件，确保服务器正确提供 HTML 和 JavaScript 文件。不需要数据库或后端服务。
 
 在托管平台绑定自己的域名，按平台提示添加 DNS 记录并启用 HTTPS。部署在子目录也可以，例如 `https://example.org/riftbound/`。打开首页，试一次「配装对比」和「导入配装」，确认按需加载的脚本也能访问。
 

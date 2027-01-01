@@ -1,8 +1,51 @@
-# 狩猎档案 Beta 开发说明
+# 狩猎档案 07 开发说明
+
+[Windows 使用与停用](component07/README.md) · [中转接口与数据保留](relay07/README.md) · [第三方许可](bridge/README.md)
+
+07 在独立的 HunterPie 里接入既有任务事件。配对码在官网出现，玩家只在客户端输入一次。成功战报先作本地断网保护，交给中转后由配对浏览器自动收取。网页仅在 IndexedDB 事务提交成功后确认删除。未配对的普通静态页和离线版不会发起同步请求。
+
+## 构建与验证网页
+
+Python 3.9+，Node.js 24+，在仓库根目录运行。
+
+```sh
+python3 -B -X utf8 src/build.py
+node --test src/journal/test.cjs src/journal/portable/host-test.cjs src/journal/relay07/test.cjs
+```
+
+已安装 Playwright 和 Chromium 时，下列命令使用临时回环地址、合成战报与一次性浏览器环境。按需设置 `NODE_PATH` 和指向 Chromium 的 `CHROME`。检验本地写入失败、重复投递、分页、在线推送、断开、撤销和原配装保留。将测试输出目录放在公开站点之外。
+
+```sh
+mkdir -p build/browser-check
+node src/journal/relay07/web-test.cjs dist build/browser-check
+```
+
+## 从源码构建 Windows 07 独立副本
+
+准备 .NET 10 SDK、Python 3、Node.js 和 POSIX shell。使用官方输入的本地路径，不在玩家安装目录编译。`HP_SOURCE` 对应 [HunterPie 1fa919b 源码 ZIP](https://github.com/HunterPie/HunterPie/archive/1fa919b7706624dc1a956e9e6e113183b001ce1f.zip)，`HP_RELEASE` 对应 [2.14.0.475 发布 ZIP](https://github.com/HunterPie/HunterPie/releases/tag/v2.14.0.475)。脚本检查两个 SHA-256，见 `integrate.py` 和 `package.py`。`PACKAGES` 指向本地 NuGet 包源。本次使用 SDK 10.0.405，Microsoft.WindowsDesktop.App.Ref 10.0.16、LiveCharts 和 LiveCharts.Wpf 0.9.7、Newtonsoft.Json 13.0.1。命令中的绝对路径请替换为自己的目录。
+
+```sh
+export HP_SOURCE=/path/to/hunterpie-source.zip
+export HP_RELEASE=/path/to/official.zip
+export PACKAGES=/path/to/nuget
+export STAGE="$PWD/build/windows07"
+export OUTPUT="$PWD/build/release07"
+sh src/journal/component07/build.sh
+```
+
+使用空的 `STAGE` 和 `OUTPUT`。默认未配置中转，开发构建不会自动配对。要复现公开版连接方式，可在构建前设置 `RB_RELAY=https://api.mykaki.com.cn/riftbound`。该端点用于官方站，勿用于测试或压力模拟。GitHub 包采用去除本机调试路径的编译选项，附第三方许可，与官网 ZIP 的摘要不同。两个版本均未签名。回放验证代替不了实际 Windows 游戏验收。
+
+## 自建环境
+
+先按[中转部署说明](relay07/README.md)部署独立 HTTPS 服务并限制允许的精确来源。将受信任的中转基址放在自建 Web 包 `index.html` 的 `<head>` 中，例如 `<meta name="rb-relay" content="https://sync.example.org/riftbound">`。地址末尾不加斜杠。保持与公网配装站独立，不复用正式站的授权或凭据。
+
+自建站需同时在 `component07/configure.py` 的 `SITE`、`component07/Relay07.cs` 和 `Check.cs` 的站点检查样例及使用说明中设置自己的官网来源，再编译。网页要提供配套下载时，设置 `rb-component` 元数据为 `./downloads/07/RIFTBOUND-07-HunterPie-win-x64.zip` 并部署该 ZIP 和同名 `.sha256` 文件。不要将数据库或服务端工作目录放进静态站。
+
+## 06 本地档案与旧版构建
 
 [玩家使用说明](portable/README.md) · [上游版本、修改和致谢](bridge/README.md)
 
-公共站和离线版只在当前标签页展示示例或导入的个人战报。无需登录，也不会主动连接游戏电脑。关闭标签页或刷新会清除预览。备份格式是 `riftbound-2`，只接受成功记录，按编号去重。请勿将玩家备份提交到仓库。
+06 的公共站和离线版只在当前标签页展示示例或导入的个人战报。无需登录，也不会主动连接游戏电脑。关闭标签页或刷新会清除预览。备份格式是 `riftbound-2`，只接受成功记录，按编号去重。请勿将玩家备份提交到仓库。
 
 本机接收端使用 Node 内置 SQLite。只有首次输入本机页面的配对码后才会建立持续授权，重启不必重复确认。HunterPie 的结算事件触发一次发送，页面使用事件流接收。失败和退出不上历史。局域网功能默认关闭，在可信网络中手动开启后才可为设备配对。
 

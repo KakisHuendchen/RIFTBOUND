@@ -30,7 +30,7 @@ const huntUI=(()=>{
   }
  }
  const trial=createJournalTrial({core,root,list,filters,button,select,h,pct,number,draw})
- function open(){reportUI.close();rift.close();trial.reset();draw();if(!root.open){root.showModal();root.querySelector('button')?.blur()};root.scrollTop=0}
+ function open(){link.focus?.(true);reportUI.close();rift.close();trial.reset();draw();if(!root.open){root.showModal();root.querySelector('button')?.blur()};root.scrollTop=0}
  function clearFilters(){trial.reset();Object.assign(filters,{species:'',tier:'',weapon:''});limit=16}
  function options(values,all){return [['',all],...[...new Set(values)].map(v=>[v,v])]}
  function filtered(data){return data.filter(r=>(!filters.weapon||r.weapons.includes(filters.weapon))&&r.targets.some(t=>(!filters.species||core.species(t)===filters.species)&&(!filters.tier||t.split(' / ')[1]===filters.tier)))}
@@ -77,7 +77,7 @@ const huntUI=(()=>{
    return button('select',`${portraits.logo(m,t)}<span><strong>${h(m)} <small>${h(t)}</small></strong><small>${date(x.at)} · ${h(x.weapons.join(' / ')||'未知')}</small></span><b>${number(x.dps)}<small>DPS</small></b>`,'jrEntry'+(x===r?' chosen':''),x.id)
   }).join('')}${subset.length>limit?button('more','更多记录 ↓','textBtn'):''}</div></aside>
   <article>${overview(r)}${timeline(r)}${trial.render(r)}
-  ${link.admin||demo?button('delete',demo?'从预览移除':'删除这场记录','textBtn',r.id):''}</article></div>`
+  ${link.admin||link.cloud||demo?button('delete',demo?'从预览移除':'删除这场记录','textBtn',r.id):''}</article></div>`
  }
  function counts(data){
   const {arms,monsters}=core.stats(data)
@@ -129,11 +129,30 @@ const huntUI=(()=>{
   if(link.mobile)return '<section class="jrBlock"><h3>等待电脑同步</h3><p>配对后可以查看自己的战报。请在电脑上开启本机接收，再开始狩猎。</p></section>'
   return ''
  }
+ const cloudPrivacy=`<p>输入配对码即同意在每场结算后发送本人的武器、目标、用时、伤害、DPS 和技能生效区间。不会发送队友数据、角色名、账号或游戏存档。HunterPie 本身的联网选项独立管理。</p>
+  <p>成功战报由中转服务暂存，最多 7 天。此浏览器保存成功后，服务器删除战报，短期保留去重摘要。失败和退出仅在内存临时保留最新一场，最长 24 小时，不计入历史。解除配对会删除待收战报。</p>
+  <p>请使用自己的常用浏览器。更换浏览器或清除网站数据可能丢失记录和配对信息。可从「数据与设备」导出明文备份，请妥善保管。</p>`
+ function syncGuide(){
+  const file=document.querySelector('meta[name="rb-component"]')?.content
+  const download=file==='./downloads/07/RIFTBOUND-07-HunterPie-win-x64.zip'?`<div><a class="jrGet" href="${file}" download>下载 07 同步版 ↓</a><small><a href="${file}.sha256" download>校验 SHA-256</a></small></div>`:'<a class="jrGet" href="https://jolly-oasis-9ppt.here.now/?hunts" target="_blank" rel="noopener noreferrer">到官网获取 07 ↗</a>'
+  return `<section class="jrBlock jrSetup">
+   <div class="jrPackage"><div><h3>用 HunterPie 自动记录</h3><p>Windows 10 / 11 x64　·　.NET 10 桌面运行时 x64</p></div>${download}</div>
+   <p class="jrWarning">07 是集成同步组件的独立 HunterPie 副本，非官方、未签名，尚待 Windows 游戏内验证。遇到安全拦截请停止运行，保留系统防护。</p>
+   <ol>
+   <li><strong>解压到新文件夹</strong><p>完全退出旧版和原版 HunterPie，包括托盘。解压 07，打开新文件夹里的 HunterPie.exe。请勿覆盖原版目录。</p></li>
+   <li><strong>首次输入一次配对码</strong><p>官网会自动打开。在 HunterPie 输入官网显示的六位码，确认授权。以后直接开这份 HunterPie，打猎时网页可以关闭。</p></li>
+   <li><strong>回到官网看战报</strong><p>结算后用配对时的浏览器打开官网，战报会自动保存到该浏览器。打开「狩猎档案」，选择自己的配装试算。</p></li>
+   </ol>
+   <p>06 只在游戏电脑记录。旧战报可导出后在本页预览。配装和示例无需下载。</p>
+  </section><details class="jrBlock jrPrivacy"><summary>上传哪些内容？什么时候删除？</summary>${cloudPrivacy}</details>`
+ }
+ function syncSettings(data){
+  return `<section class="jrBlock"><h3>HunterPie 07　·　${link.state.info.paired?'已配对':'已解除'}</h3>
+   <p>保存在此浏览器的成功战报共 ${data.length} 场。导出备份供换机或留存。解除配对后仍可在本机查看。</p>
+   <div class="jrTools">${button('export','导出备份')}${button('import','预览备份')}${button('clear','清空本地记录','danger')}${link.state.info.paired?button('unlink','解除配对','danger'):''}</div></section>
+   <section class="jrBlock"><h3>数据与隐私</h3>${cloudPrivacy}</section>${link.state.info.paired?'':syncGuide()}`
+ }
  function welcome(){
-  const url=document.querySelector('meta[name="rb-portable-download"]')?.content||''
-  const bundled=/^\.\/downloads\/06\/RIFTBOUND\.(exe|zip)$/.test(url),zip=url.endsWith('.zip')
-  const get=bundled||url.startsWith('https://')?`<a class="jrGet" href="${h(url)}" rel="noopener noreferrer" ${bundled?'download':'target="_blank"'}>${bundled?'下载 06 便携版 ↓':'获取 06 便携版 ↗'}</a>`:'<a class="jrGet" href="https://jolly-oasis-9ppt.here.now/?hunts" target="_blank" rel="noopener noreferrer">前往配装站获取 06 ↗</a>'
-  const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1
   return `<section class="jrHero jrWelcome">
    <img alt="" src="${plates.studioAsset('锁刃龙')}">
    <div><small>个人战报　 /　《怪物猎人：荒野》</small>
@@ -142,31 +161,18 @@ const huntUI=(()=>{
    <div class="jrStart">${button('preview','体验示例战报 →','accent')}${button('import','导入战报备份')}</div>
    <small>支持 RIFTBOUND 导出的 JSON 文件。只在当前页面预览，刷新后清除。</small></div>
   </section>
-  <section class="jrBlock jrSetup">
-   <div class="jrPackage">
-    <div><h3>在游戏电脑上自动记录</h3>
-     <p>Windows 10 / 11 x64　·　.NET 10 桌面运行时 x64</p></div>
-    <div>${get}${bundled?`<small>${zip?'ZIP · 解压后使用':'EXE · 46.6 MiB'}　<a href="./downloads/06/RIFTBOUND.exe.sha256" download>校验 EXE</a></small>`:''}</div>
-   </div>
-   <p class="jrWarning">内含独立的非官方 HunterPie 副本，不覆盖原版。06 尚未签名，待 Windows 实机验证。如遇安全拦截，请停止运行，保留系统防护。</p>
-   <ol>
-    <li><strong>启动便携版</strong><p>完全退出原版 HunterPie 和旧版档案，包括托盘。将${zip?'解压后的 ': ' '}RIFTBOUND.exe 放在 HunterPie.exe 旁，双击 RIFTBOUND.exe。</p></li>
-    <li><strong>只在首次配对</strong><p>从自动弹出的本机网页读取 6 位配对码，填入启动器，确认在这台电脑上记录个人战报。</p></li>
-    <li><strong>结算后查看</strong><p>以后只需启动 RIFTBOUND.exe，网页可关闭。双击托盘图标查看战报。${mobile?'':'<a href="http://127.0.0.1:48672/?hunts" target="_blank" rel="noopener noreferrer">打开本机战报 ↗</a>'}</p></li>
-   </ol>
-  </section>
-  <details class="jrBlock jrPrivacy"><summary>数据保存在哪里？如何停止记录？</summary>
-   <p>自动记录发生在游戏电脑上，公网配装站不会读取本机记录。要在本站试算，请在本机战报的「数据与设备」中导出备份，再在本页导入。使用配装功能无需下载程序。</p>
-   <p>${privacy}</p><p>可在本机「数据与设备」选择「停止接收并解除本机配对」。历史记录会保留。06 支持可选的同局域网网页配对，暂不支持云同步和微信小程序。</p>
-  </details>`
+  ${link.cloud?'':'<p class="jrNotice">此页面可体验示例、预览备份。使用 07 自动收取战报，请回到配对时打开的官网。</p>'}
+  ${syncGuide()}`
  }
  function intro(){
+  if(link.cloud&&!demo)return `<section class="jrHero jrReady"><img alt="" src="${plates.studioAsset('锁刃龙')}"><div><small>RIFTBOUND　 /　 HUNTERPIE 07</small><h2>配对成功</h2><p>现在可以关闭网页，打开这份 HunterPie 去狩猎。<br>下一次打开官网，最新战报会自动收取。</p>${button('preview','体验示例战报 →','accent')}</div></section><section class="jrBlock"><h3>收刀后，回来看看这一局</h3><p>个人 DPS、技能生效时间和配装试算都在「单场战报」。成功战报请在 7 天内打开此浏览器领取。</p></section>`
   if(link.portable&&link.admin)return connection()+'<section class="jrBlock"><h3>数据与隐私</h3><p>'+privacy+'</p></section>'
   return `<div class="jrHero jrIntro"><img alt="" src="${plates.studioAsset('锁刃龙')}"><div><small>RIFTBOUND　 /　 FIELD NOTES</small><h2>狩猎档案</h2><p>查看自己的 DPS、技能覆盖率和成长曲线。</p>${button('preview','体验示例战报 →','accent')}</div></div>
    ${connection()}
    <section class="jrBlock"><h3>数据与隐私</h3><p>${privacy}</p></section>`
  }
  function manage(data){
+  if(link.cloud&&!demo)return syncSettings(data)
   if(!link.host)return `<section class="jrBlock"><h3>${data[0]?.source==='hunterpie'?'备份预览':'示例数据'} · ${data.length} 场</h3>
    <p>记录只在当前页面保留。退出预览或刷新页面即可清除，不影响原文件和电脑上的战报。导入时会按编号去重，示例与真实战报分开预览。</p>
    <div class="jrTools">${button('export','导出备份')}${button('import','导入备份')}</div></section>`
@@ -187,7 +193,7 @@ const huntUI=(()=>{
  }
  function draw(){
   const data=list(),{info,status,online,code}=link.state
-  const label=demo?(demo[0]?.source==='hunterpie'?'备份预览':'示例数据'):!link.host?'未连接':(info.mode==='demo'||link.host==='mobile-demo'||data[0]?.source==='demo'?'模拟库 · ':'')+(online?(link.mobile?'已配对':info.syncIssue?'仅网页模式':info.enabled?'本机接收已开启':'本机服务'):'离线')
+  const label=demo?(demo[0]?.source==='hunterpie'?'备份预览':'示例数据'):link.cloud?info.paired?(online?'已配对 · 自动同步':'已配对 · 本地记录'):'本地记录':!link.host?'未连接':(info.mode==='demo'||link.host==='mobile-demo'||data[0]?.source==='demo'?'模拟库 · ':'')+(online?(link.mobile?'已配对':info.syncIssue?'仅网页模式':info.enabled?'本机接收已开启':'本机服务'):'离线')
   const y=root.querySelector('.jrScroll')?.scrollTop||0,x=root.querySelector('.jrScroll')?.scrollLeft||0
   const temp=!demo&&!code&&link.state.temporary
   const endId=temp?.id||''
@@ -207,16 +213,24 @@ const huntUI=(()=>{
      <p>只保存成功战报，失败和退出仅临时显示。以后双击 RIFTBOUND.exe 就会自动接收。可在「数据与设备」中解除配对。</p></section></div>`
    return
   }
-  const version=!link.host?'HUNT LOG 06':link.portable?'HUNT LOG 06 · 便携版':'HUNT LOG 06 · 本机服务'
-  const landing=!link.host&&!demo
+  if(link.cloud&&code){
+   root.innerHTML=`<div class="jrWrap jrFirst"><div class="jrTop"><div><small>RIFTBOUND　 /　 HUNTERPIE 07</small><h1>狩猎档案${beta}</h1></div></div>
+   <section class="jrHero jrLocalPair"><img alt="" src="${plates.studioAsset('锁刃龙')}"><small>首次配对　 /　 5 分钟内有效</small><h2>在 HunterPie 输入配对码</h2><strong class="jrLocalCode">${h(code)}</strong><p>只在你刚打开的同步版里输入，请勿转发。<br>配对完成后，官网会自动收取你的战报。</p></section>
+   ${status?`<p class="jrNotice" role="alert">${h(status)} ${button('reconnect','重新连接')}</p>`:''}
+   <section class="jrBlock"><h3>确认后会发生什么？</h3>${cloudPrivacy}${button('unlink','取消配对','textBtn')}</section></div>`
+   return
+  }
+  const version=!link.host?'HUNT LOG 07':link.portable?'HUNT LOG 06 · 便携版':'HUNT LOG 06 · 本机服务'
+  const landing=!link.host&&!demo&&!(link.cloud&&(info.paired||data.length))
   const top=`<div class="jrLine jrTop"><div><small>RIFTBOUND　 /　 ${version}</small><h1>狩猎档案${beta}</h1></div><div class="jrTools">${landing?'':'<small>'+label+'</small>'}${button('back',link.host?'返回主界面 ↗':'返回配装 ↗')}</div></div>`
+  if(landing&&info.starting&&!status){root.innerHTML=`<div class="jrWrap">${top}<p role="status">正在准备配对码…</p></div>`;return}
   if(landing){
-   root.innerHTML=`<div class="jrWrap jrHome">${top}${note?`<p role="alert" class="jrNotice">${h(note)}</p>`:''}${welcome()}</div>`
+   root.innerHTML=`<div class="jrWrap jrHome">${top}${note||status?`<p role="alert" class="jrNotice">${h(note||status)}</p>`:''}${welcome()}</div>`
    return
   }
   root.innerHTML=`<div class="jrWrap">${top}
   <div class="jrNav">${Object.entries(title).map(([id,t])=>button('tab',t,tab===id?'on':'',id)).join('')}</div>
-  ${link.host&&!online&&!code?button('reconnect','重新连接','textBtn'):''}
+  ${(link.host||link.cloud&&info.paired&&status)&&!online&&!code?button('reconnect','重新连接','textBtn'):''}
   ${demo||info.mode==='demo'?`<div class="jrLine jrDemo"><small>${demo?.[0]?.source==='hunterpie'?'备份预览 · 刷新后清除':'模拟数据 · 不计入真实战绩'}</small><div>${demo?button('exit',demo[0]?.source==='hunterpie'?'退出预览':'退出示例','textBtn'):''}${demo?.[0]?.source==='hunterpie'?'':button('demo','模拟当前配装结算 ＋','textBtn')}</div></div>`:''}
   ${info.pending?`<section class="jrBlock"><h3>新设备请求配对　${info.pending}</h3><p>仅当手机显示的数字相同才允许。</p>${button('accept','确认配对','accent',info.pending)} ${button('deny','拒绝','',info.pending)}</section>`:''}
   ${info.syncIssue&&online&&!demo?`<p role="status" class="jrNotice">${h(info.syncIssue)}</p>`:''}${note||status?`<p role="status" class="jrNotice">${h([note,status].filter(Boolean).join('　'))}</p>`:''}${banner}${tab==='book'?trial.undoButton():''}${body}</div>`
@@ -291,12 +305,16 @@ const huntUI=(()=>{
     case 'delete':case 'clear':
      if(!confirm(demo?'从当前预览移除？原始备份文件不会改变。':act==='delete'?'删除这场记录？':'确认清空当前记录？此操作不可撤销。'))return
      if(demo){demo=arg?demo.filter(x=>x.id!==arg):[];if(!demo.length)demo=null}
+     else if(link.cloud)await link.remove(arg)
      else if(link.mobile)link.erase()
      else if(link.admin)await link.post('delete',{id:arg,all:!arg})
      selected='';clearFilters();break
     case 'enable':
      if(link.portable&&!confirm('停止自动接收并解除本机配对？已保存的战报会保留，下次启动需要重新配对。'))return
      await link.post('enable',{accept:!info.enabled});break
+    case 'unlink':
+     if(!confirm('解除这台电脑的配对并删除服务器上尚未领取的战报？已保存在此浏览器的记录会保留。'))return
+     await link.revoke();tab='book';break
     case 'reconnect':link.connect();break
     case 'lan':await link.post('lan',{start:true,ip:arm||info.addresses[0]});break
     case 'stop':invite=null;await link.post('lan',{start:false});break
@@ -314,8 +332,9 @@ const huntUI=(()=>{
  }
  window.addEventListener('load',()=>{
   entry()
+  root.addEventListener('close',()=>link.focus?.(false))
   link.init(()=>{if(root.open)draw()})
-  if(preview||link.mobile||location.search==='?hunts'&&location.hash.length<=5)open()
+  if(preview||link.mobile||link.pairing||location.search==='?hunts'&&location.hash.length<=5)open()
  },{once:true})
  return {open,draw,watch(){}}
 })()
