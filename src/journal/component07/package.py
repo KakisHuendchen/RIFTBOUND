@@ -45,9 +45,18 @@ files['GPL-3.0.txt']=(Path('LICENSE')).read_bytes()
 # Do not include private data or unrelated artifacts left in developer folders.
 for name in ('WorkSans.txt','DiscordRPC.txt','Dotnet.txt','LiveCharts.txt','Newtonsoft.Json.txt'):
     files['notices/'+name]=(here.parent/'bridge/notices'/name).read_bytes()
-files['notices/HunterPie.md']=(here.parent/'bridge/README.md').read_bytes()
+files['NOTICE.txt']=(here/'NOTICE.txt').read_bytes()
+
+def bridge_notes(root):
+    text = (here.parent/'bridge/README.md').read_text(encoding='utf-8')
+    text = text.replace('](Apache-2.0.txt)', ']('+root+'Apache-2.0.txt)')
+    text = text.replace('](notices/', ']('+root+'notices/')
+    text = text.replace('](../README.md)', '](https://github.com/KakisHuendchen/RIFTBOUND/tree/v0.3.0-beta.9/src/journal)')
+    return text.encode('utf-8')
+
+files['notices/HunterPie.md']=bridge_notes('../')
 for folder, names in {
-    'component07': 'Check.cs Relay07.cs SyncWindow07.cs configure.py integrate.py verify-client.cjs build.sh package.py README.md',
+    'component07': 'Check.cs Relay07.cs SyncWindow07.cs configure.py integrate.py verify-client.cjs build.sh package.py README.md NOTICE.txt',
     'bridge': 'skills.txt apply.py replay.py verify_dropin.py Riftbound.cs README.md',
     'relay07': 'server.cjs test.cjs loadtest.cjs web-test.cjs README.md'
 }.items():
@@ -55,6 +64,7 @@ for folder, names in {
         file=here.parent/folder/name
         assert file.is_file() and not file.is_symlink()
         files['source/'+folder+'/'+name]=file.read_bytes()
+files['source/bridge/README.md']=bridge_notes('../../')
 files['source/archive.js']=(here.parent/'archive.js').read_bytes()
 for project in ['HunterPie.Core','HunterPie.UI','HunterPie.Integrations','HunterPie.DI']:
     for f in sorted((hp/project).rglob('*')):
@@ -64,4 +74,15 @@ for project in ['HunterPie.Core','HunterPie.UI','HunterPie.Integrations','Hunter
         files['source/HunterPie/'+rel.as_posix()]=f.read_bytes()
 assert [p for p in files if p.endswith('.exe')]==['HunterPie.exe']
 assert not any(p.endswith(('.dat','.pending','.rejected','.sqlite','.log','.pfx','.key','.db','.pem')) for p in files)
+# Reject missing notices even when packaging a previously compiled source tree.
+modified = {'DamageMeterControllerV2.cs', 'MHWildsMonster.cs', 'MHWildsCurrentQuestInformation.cs'}
+checked = set()
+for name, contents in files.items():
+    if name.startswith('source/HunterPie/') and Path(name).name in modified:
+        header = contents.decode('utf-8-sig').splitlines()[:3]
+        if len(header)!=3 or not header[0].startswith('// Modified by the RIFTBOUND project') or 'Apache-2.0' not in header[1] or not header[2].startswith('// Change: '):
+            raise ValueError('Missing change notice: '+name)
+        checked.add(Path(name).name)
+if checked != modified or not files['NOTICE.txt'].strip():
+    raise ValueError('Incomplete HunterPie notices')
 write(files,args.output,args.site,args.relay)

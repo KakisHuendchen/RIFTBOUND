@@ -2,7 +2,7 @@
 
 **同一套配装，换成你自己的打法，还能打出多少伤害？**
 
-[在线使用](https://jolly-oasis-9ppt.here.now/) · [狩猎档案 Beta](https://jolly-oasis-9ppt.here.now/?hunts) · [下载离线版和建站包](https://github.com/KakisHuendchen/RIFTBOUND/releases/tag/v0.3.0-beta.8) · [自己部署](#自己建站) · [数据来源](NOTICE.md)
+[在线使用](https://jolly-oasis-9ppt.here.now/) · [狩猎档案 Beta](https://jolly-oasis-9ppt.here.now/?hunts) · [下载离线版和建站包](https://github.com/KakisHuendchen/RIFTBOUND/releases/tag/v0.3.0-beta.9) · [自己部署](#自己建站) · [数据来源](NOTICE.md)
 
 RIFTBOUND 是一款《怪物猎人：荒野》配装与伤害计算器。选好武器、怪物和招式，把平时能打中的部位、技能覆盖率和一轮耗时填进去，就能比较两套配装差在哪里。
 
@@ -15,9 +15,13 @@ RIFTBOUND 是一款《怪物猎人：荒野》配装与伤害计算器。选好�
 | 本地离线版 | 解压后双击 `RIFTBOUND.html` |
 | 微信小程序 | 已开发完成，备案中，测试名额已满 |
 
-## Beta 8 有什么变化
+## Beta 9 · 07 同步版许可与修改说明
 
-**[下载 Beta 8](https://github.com/KakisHuendchen/RIFTBOUND/releases/tag/v0.3.0-beta.8)**　网页、离线版和自建站同步升级。需要自动收战报的玩家请下载此次发布内的 **HunterPie 07**。07 是同步组件的名称。
+[下载 Beta 9](https://github.com/KakisHuendchen/RIFTBOUND/releases/tag/v0.3.0-beta.9) · [查看 HunterPie 修改清单和许可](src/journal/bridge/README.md)
+
+官网和 GitHub 提供同一个 Windows 07 压缩包。三份修改过的 HunterPie 源文件均已加上文件头声明，包内新增中英文 `NOTICE.txt`，列出修改内容、原作者、上游项目及各项许可。此次不改变战报格式、同步方式和配对信息，已在使用 Beta 8 的玩家无需重新配对。
+
+### Beta 8 功能回顾
 
 - **新增功能**　点「贯通图」逐跳看命中位置和伤害。在「配装对比」选「复制 A 并修改 B」试换装备。在单场战报打开「配装建议」，看哪一个孔位换哪颗珠子，预计能提高多少输出。
 - **系统优化**　修正单跳和双跳锁翼的切换以及双弓对比的瓶种校验。大库备份支持分卷，恢复前先核对。同步遇到授权异常时保留待发战报，支持原配对重试。理论优选可取消，长战报分批读取，手机旋屏和减少动态模式也能逐跳查看。
@@ -34,7 +38,7 @@ RIFTBOUND 是一款《怪物猎人：荒野》配装与伤害计算器。选好�
 
 ### 07 同步版 · 打完就能在官网看战报
 
-[下载 Windows 同步版 ZIP](https://github.com/KakisHuendchen/RIFTBOUND/releases/download/v0.3.0-beta.8/RIFTBOUND-07-HunterPie-win-x64.zip) · [下载与校验值](https://github.com/KakisHuendchen/RIFTBOUND/releases/tag/v0.3.0-beta.8) · [使用说明](src/journal/component07/README.md) · [构建与测试](src/journal/README.md)
+[下载 Windows 同步版 ZIP](https://github.com/KakisHuendchen/RIFTBOUND/releases/download/v0.3.0-beta.9/RIFTBOUND-07-HunterPie-win-x64.zip) · [下载与校验值](https://github.com/KakisHuendchen/RIFTBOUND/releases/tag/v0.3.0-beta.9) · [使用说明](src/journal/component07/README.md) · [构建与测试](src/journal/README.md)
 
 Windows 10 / 11 x64，需要 [.NET 10 桌面运行时 x64](https://dotnet.microsoft.com/zh-cn/download/dotnet/10.0)。07 是未签名的非官方测试版，尚待 Windows 游戏实测。遇到安全拦截请停止运行，保留系统防护。
 
@@ -102,7 +106,7 @@ Windows 10 / 11 x64，需要 [.NET 10 桌面运行时 x64](https://dotnet.micros
 
 ## 下载和离线使用
 
-1. 在 [Releases](https://github.com/KakisHuendchen/RIFTBOUND/releases/tag/v0.3.0-beta.8) 的 Assets 中下载 `RIFTBOUND-offline.zip`。
+1. 在 [Releases](https://github.com/KakisHuendchen/RIFTBOUND/releases/tag/v0.3.0-beta.9) 的 Assets 中下载 `RIFTBOUND-offline.zip`。
 2. 解压，双击 `RIFTBOUND.html`，用近期版本的 Chrome、Edge 或 Safari 打开。计算不需要登录或安装运行环境。
 3. 手机日常使用建议直接打开[网页版](https://jolly-oasis-9ppt.here.now/)。离线打开时，如果浏览器限制剪贴板或存储，可以手动复制配装码，或按下方说明启动本机服务。
 
@@ -116,7 +120,7 @@ Windows 10 / 11 x64，需要 [.NET 10 桌面运行时 x64](https://dotnet.micros
 
 ### 用已构建的静态文件
 
-下载 [`RIFTBOUND-web.zip`](https://github.com/KakisHuendchen/RIFTBOUND/releases/download/v0.3.0-beta.8/RIFTBOUND-web.zip) 并解压。把 `index.html` 所在目录的内容一起上传到静态托管平台或自己的站点目录。保留原文件名和许可证文件，确保服务器正确提供 HTML 和 JavaScript 文件。不需要数据库或后端服务。
+下载 [`RIFTBOUND-web.zip`](https://github.com/KakisHuendchen/RIFTBOUND/releases/download/v0.3.0-beta.9/RIFTBOUND-web.zip) 并解压。把 `index.html` 所在目录的内容一起上传到静态托管平台或自己的站点目录。保留原文件名和许可证文件，确保服务器正确提供 HTML 和 JavaScript 文件。不需要数据库或后端服务。
 
 在托管平台绑定自己的域名，按平台提示添加 DNS 记录并启用 HTTPS。部署在子目录也可以，例如 `https://example.org/riftbound/`。打开首页，试一次「配装对比」和「导入配装」，确认按需加载的脚本也能访问。
 

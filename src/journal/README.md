@@ -46,7 +46,7 @@ export OUTPUT="$PWD/build/release07"
 sh src/journal/component07/build.sh
 ```
 
-使用空的 `STAGE` 和 `OUTPUT`。默认未配置中转，开发构建不会自动配对。要复现公开版连接方式，可在构建前设置 `RB_RELAY=https://api.mykaki.com.cn/riftbound`。该端点用于官方站，勿用于测试或压力模拟。GitHub 包采用去除本机调试路径的编译选项，附第三方许可，请按对应发布页的 SHA-256 核对。Windows 组件未签名。回放验证代替不了实际 Windows 游戏验收。
+使用空的 `STAGE` 和 `OUTPUT`。默认未配置中转，开发构建不会自动配对。要复现公开版连接方式，可在构建前设置 `RB_RELAY=https://api.mykaki.com.cn/riftbound`。该端点用于官方站，勿用于测试或压力模拟。从 Beta 9 开始，官网与 GitHub 共用经过校验的 07 ZIP。构建会去除本机调试路径，附第三方许可并核对三份上游源码的修改声明。Windows 组件未签名。回放验证代替不了实际 Windows 游戏验收。
 
 ## 自建环境
 

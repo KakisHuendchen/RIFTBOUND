@@ -30,6 +30,6 @@
 
 ## 下载与来源
 
-[官网狩猎档案](https://jolly-oasis-9ppt.here.now/?hunts) · [同步版源码与构建步骤](https://github.com/KakisHuendchen/RIFTBOUND/tree/v0.3.0-beta.8/src/journal)
+[官网狩猎档案](https://jolly-oasis-9ppt.here.now/?hunts) · [同步版源码与构建步骤](https://github.com/KakisHuendchen/RIFTBOUND/tree/v0.3.0-beta.9/src/journal)
 
-已配置同步的 GitHub 发布包接收地址为 https://api.mykaki.com.cn/riftbound 。GitHub 下载包按公开构建流程重编译，不含开发机调试路径，并附第三方许可。请按各自下载页核对 SHA-256。
+官网和 GitHub 的 Beta 9 版本提供同一份 07 ZIP。同步接收地址为 https://api.mykaki.com.cn/riftbound 。发行包根目录的 `NOTICE.txt` 列出修改过的模块和许可位置，`notices/HunterPie.md` 说明逐项改动。可使用下载页提供的 SHA-256 核对完整性。

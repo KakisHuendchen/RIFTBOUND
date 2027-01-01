@@ -1,0 +1,33 @@
+RIFTBOUND 07 — Unofficial HunterPie build / 非官方修改版
+
+HunterPie 2.14.0.475 by Haato and the HunterPie contributors
+https://github.com/HunterPie/HunterPie/tree/1fa919b7706624dc1a956e9e6e113183b001ce1f
+Upstream license: Apache-2.0.txt
+
+RIFTBOUND modified three upstream C# files. Their headers identify each change.
+HunterPie.UI.dll was rebuilt with quest lifecycle hooks and personal report delivery.
+HunterPie.Integrations.dll was rebuilt with quest target identification and explicit
+failure handling. The original HunterPie.exe is unchanged. This distribution adds
+RIFTBOUND-07.json and presets config.json and internal/account_config.json.
+HunterPie does not operate the RIFTBOUND relay or provide support for this build.
+
+RIFTBOUND 修改了三份上游源码，文件头逐一标注变更。重编译的两个模块用于
+个人战报、任务目标识别和失败判定。原版 HunterPie.exe 保持不变。
+本发行包由 RIFTBOUND 维护。问题反馈请到 https://github.com/KakisHuendchen/RIFTBOUND/issues
+
+Changes and attribution / 修改说明与署名
+  notices/HunterPie.md
+  Apache-2.0.txt   HunterPie
+  GPL-3.0.txt      RIFTBOUND additions with GPL-3.0-or-later headers
+
+Third-party licenses / 第三方许可
+  notices/DiscordRPC.txt       DiscordRichPresence (MIT)
+  notices/LiveCharts.txt       LiveCharts and LiveCharts.Wpf (MIT)
+  notices/Newtonsoft.Json.txt  Newtonsoft.Json (MIT)
+  notices/WorkSans.txt         Work Sans (SIL Open Font License 1.1)
+  notices/Dotnet.txt           .NET app host (MIT)
+
+The source directory contains selected sources and build scripts. For a full build
+use the corresponding repository revision and the two upstream ZIP inputs.
+随包 source 目录收录修改源码和构建脚本。完整构建需使用对应仓库和上游输入。
+https://github.com/KakisHuendchen/RIFTBOUND/tree/v0.3.0-beta.9/src/journal

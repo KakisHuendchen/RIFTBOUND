@@ -39,7 +39,15 @@ c=hook(c,'    private void OnQuestEnd(object? sender, QuestEndEventArgs e)',""" 
         _rift.Finish(e, meter?.Damage, meter?.DPS);
 """)
 shutil.copyfile(Path(__file__).with_name('Riftbound.cs'),dest)
-controller.write_text(c,encoding='utf-8-sig')
-monster.write_text(m,encoding='utf-8-sig')
-info.write_text(q,encoding='utf-8-sig')
+def write_change(path, source, change):
+    header = (
+        "// Modified by the RIFTBOUND project on 2027-01-01. Unofficial HunterPie build.\n"
+        "// Upstream: HunterPie 2.14.0.475 (1fa919b), Haato and contributors, Apache-2.0.\n"
+        f"// Change: {change}\n"
+    )
+    path.write_text(header + source, encoding='utf-8-sig')
+
+write_change(controller, c, "Hook quest start, end and detach events to record the local player's damage and DPS.")
+write_change(monster, m, "Expose the quest target flag and base monster name for personal hunt reports.")
+write_change(info, q, "Map explicit quest failures to Fail when the success state has not updated yet.")
 print('Patched',controller,monster,info,dest,sep='\n')
