@@ -9,7 +9,8 @@ static void Check(bool valid) { if (!valid) throw new InvalidOperationException(
 string site=args[0], root=args[1];
 var handler = new Network();
 using var api = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(5) };
-using var browser = new HttpClient() { Timeout = TimeSpan.FromSeconds(5) };
+// The test reads only the first event of each endless SSE response.
+using var browser = new HttpClient(new SocketsHttpHandler{MaxResponseDrainSize=0,UseProxy=false}) { Timeout = TimeSpan.FromSeconds(5) };
 string reader = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(32));
 string id() => Guid.NewGuid().ToString("N");
 Relay07 New(string? remote=null, string? web=null) => new(web??site,remote??site,root,api,x=>x,x=>x);
@@ -89,10 +90,58 @@ Check(client.Pending==0);
 handler.Status=0;
 await client.Finish(token,success(id()));
 Check((await Snapshot()).Length==3);
+foreach (int status in new[]{401,403})
+{
+    handler.Status=status;
+    string waiting=id();
+    await client.Finish(token,success(waiting));
+    Check(client.HasPair && client.Blocked && client.Pending==1 && client.Token==null);
+    handler.Status=0;
+    client=New();
+    var oldCalls=handler.Calls;
+    await client.Resume();
+    Check(client.Blocked && handler.Calls==oldCalls && client.Pending==1);
+    await client.Retry();
+    Check(client.Token==token && client.Pending==0 && !client.Blocked);
+    Check((await Snapshot()).Any(r=>r.GetProperty("id").GetString()==waiting));
+    await Ack(waiting);
+}
+var folder=Path.GetDirectoryName(Directory.GetFiles(root,"writer.dat",SearchOption.AllDirectories).Single())!;
+Check(client.Rejected==1);
+string BrokenPath()=>Path.Combine(folder,"0000000000000000000-"+id()+".pending");
+File.WriteAllText(BrokenPath(),"incomplete");
+File.WriteAllBytes(BrokenPath(),new byte[]{0xff});
+File.WriteAllText(BrokenPath(),success(id())); // Wrong identifier for this file.
+bool unavailable=false;
+byte[] Decode(byte[] b) => unavailable || b[0]==0xff ? throw new CryptographicException() : b;
+client=new Relay07(site,site,root,api,x=>x,Decode);
+unavailable=true;
+await client.Resume();
+Check(client.Pending==3 && client.Rejected==1);
+unavailable=false;
+var valid=id();
+await client.Finish(token,success(valid));
+Check(client.Pending==0 && client.Rejected==4 && (await Snapshot()).Any(x=>x.GetProperty("id").GetString()==valid));
+handler.Outage=true;
+await client.Finish(token,success(id()));
+handler.Outage=false;
+Check(client.Pending==1);
 Check(await client.Pause());
 Check(New().Token==null && !New().Ask);
+var held=Path.Combine(folder,"held");
+Check(Directory.GetFiles(held,"*.pending",SearchOption.AllDirectories).Length==1);
+Check(Directory.GetFiles(held,"*.rejected",SearchOption.AllDirectories).Length==4);
 Check((await browser.GetAsync(site+"/v1/events")).StatusCode==HttpStatusCode.Unauthorized);
-Console.WriteLine("OK: HTTPS + path, invalid origin, wrong code, pairing, launch without network, offline restart, ACK removal, duplicate, failures, 429 retry, 422 isolation, revoke");
+reader=Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(32));
+ticket=client.Link().Split('=')[1];
+pair=await browser.PostAsJsonAsync(site+"/v1/pair",new {ticket,reader});
+code=(await pair.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString()!;
+Check(await client.Pair(code));
+browser.DefaultRequestHeaders.Authorization = new("Bearer",reader);
+await client.Resume();
+Check(client.Pending==0 && (await Snapshot()).Length==0);
+Check(Directory.GetFiles(held,"*.pending",SearchOption.AllDirectories).Length==1);
+Console.WriteLine("OK: pairing, offline restart, ACK, duplicate, 429 retry, 422 isolation, 401/403 hold and explicit retry, corrupt file isolation, DPAPI outage simulation, re-pair without queue transfer");
 
 sealed class Network : DelegatingHandler
 {

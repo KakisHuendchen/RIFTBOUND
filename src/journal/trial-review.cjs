@@ -107,12 +107,25 @@ const other={...record,id:'known-000',at:record.at-1000,targets:['锁刃龙 / �
    const paste=async code=>{
     if(!await p.locator('.jrCode').evaluate(d=>d.open))await p.locator('.jrCode summary').click()
     await p.locator('.jrCode textarea').fill(code);await act('trialImport')
+    // The previous selection stays visible while the calculator is loading.
+    // Observe completion, including the case where it already finished.
+    await p.evaluate(()=>new Promise((resolve,reject)=>{
+     const root=document.getElementById('rbJournal')
+     const observer=new MutationObserver(done)
+     const deadline=setTimeout(()=>{observer.disconnect();reject(Error('配装导入未完成'))},4500)
+     function done(){
+      if(!root.querySelector('.jrCode [data-do=trialImport]:enabled'))return
+      observer.disconnect();clearTimeout(deadline);resolve()
+     }
+     observer.observe(root,{childList:true,subtree:true,attributes:true});done()
+    }))
    }
    await paste(await p.evaluate(()=>encode(pack())))
    assert.match(await p.locator('.jrCode [role=alert]').innerText(),/弓/)
    const raw=require('node:zlib').deflateSync(Buffer.from(JSON.stringify(data.saved))).toString('base64url')
    await paste('https://example.invalid/#RB2.'+raw)
    assert.match(await p.locator('[data-key=loadout] option:checked').innerText(),/临时导入/)
+   assert.equal(await p.evaluate(()=>document.activeElement.dataset.key),'loadout')
    assert.match(await run(),/逆袭 45%/)
    assert.deepEqual(await p.locator('.jrScores b').allTextContents(),hits)
    assert.deepEqual(await state(),initial)

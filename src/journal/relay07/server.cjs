@@ -330,7 +330,7 @@ function createRelay({ dir, origin, trustProxy = false, maxMiB = 1024, now = Dat
       push(stream,true,page.items,page.more)
     }
   }
-  const routes = new Set(['POST /v1/pair', 'DELETE /v1/pair', 'POST /v1/claim',
+  const routes = new Set(['POST /v1/pair', 'DELETE /v1/pair', 'DELETE /v1/pending', 'POST /v1/claim',
     'POST /v1/finish', 'GET /v1/events', 'POST /v1/ack'])
   async function handle(req, res) {
     const ip = req.socket.remoteAddress
@@ -366,7 +366,12 @@ function createRelay({ dir, origin, trustProxy = false, maxMiB = 1024, now = Dat
     } else {
       const key = bearer(req)
       if (route === 'GET /v1/events') return watch(key, res)
-      if (route === 'DELETE /v1/pair') remove(key)
+      if (route === 'DELETE /v1/pending') {
+        // Claim and cancellation can race. Never revoke a completed pairing
+        // just because an old tab is still displaying the six-digit code.
+        check(pending.has(key), exists(key) ? 409 : 401)
+        unstage(key)
+      } else if (route === 'DELETE /v1/pair') remove(key)
       else {
         const isFinish = route === 'POST /v1/finish'
         check(isFinish ? owner(key) : exists(key), 401)

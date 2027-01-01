@@ -2,7 +2,7 @@
 
 **同一套配装，换成你自己的打法，还能打出多少伤害？**
 
-[在线使用](https://jolly-oasis-9ppt.here.now/) · [狩猎档案 Beta](https://jolly-oasis-9ppt.here.now/?hunts) · [下载离线版和建站包](https://github.com/KakisHuendchen/RIFTBOUND/releases/tag/v0.3.0-beta.7) · [自己部署](#自己建站) · [数据来源](NOTICE.md)
+[在线使用](https://jolly-oasis-9ppt.here.now/) · [狩猎档案 Beta](https://jolly-oasis-9ppt.here.now/?hunts) · [下载离线版和建站包](https://github.com/KakisHuendchen/RIFTBOUND/releases/tag/v0.3.0-beta.8) · [自己部署](#自己建站) · [数据来源](NOTICE.md)
 
 RIFTBOUND 是一款《怪物猎人：荒野》配装与伤害计算器。选好武器、怪物和招式，把平时能打中的部位、技能覆盖率和一轮耗时填进去，就能比较两套配装差在哪里。
 
@@ -15,7 +15,14 @@ RIFTBOUND 是一款《怪物猎人：荒野》配装与伤害计算器。选好�
 | 本地离线版 | 解压后双击 `RIFTBOUND.html` |
 | 微信小程序 | 已开发完成，备案中，测试名额已满 |
 
-![开源版电脑界面，选中历战王锁刃龙的锁翼刃，查看怒后理论 DPS、肉质和单轮伤害](docs/desktop.png)
+## Beta 8 有什么变化
+
+**[下载 Beta 8](https://github.com/KakisHuendchen/RIFTBOUND/releases/tag/v0.3.0-beta.8)**　网页、离线版和自建站同步升级。需要自动收战报的玩家请下载此次发布内的 **HunterPie 07**。07 是同步组件的名称。
+
+- **新增功能**　点「贯通图」逐跳看命中位置和伤害。在「配装对比」选「复制 A 并修改 B」试换装备。在单场战报打开「配装建议」，看哪一个孔位换哪颗珠子，预计能提高多少输出。
+- **系统优化**　修正单跳和双跳锁翼的切换以及双弓对比的瓶种校验。大库备份支持分卷，恢复前先核对。同步遇到授权异常时保留待发战报，支持原配对重试。理论优选可取消，长战报分批读取，手机旋屏和减少动态模式也能逐跳查看。
+
+![开源版贯通图，锁翼刃到头部再回到锁翼刃，选中第二跳查看该跳伤害](docs/desktop.png)
 
 ## 狩猎档案 Beta
 
@@ -27,19 +34,21 @@ RIFTBOUND 是一款《怪物猎人：荒野》配装与伤害计算器。选好�
 
 ### 07 同步版 · 打完就能在官网看战报
 
-[下载 Windows 同步版 ZIP](https://github.com/KakisHuendchen/RIFTBOUND/releases/download/v0.3.0-beta.7/RIFTBOUND-07-HunterPie-win-x64.zip) · [下载与校验值](https://github.com/KakisHuendchen/RIFTBOUND/releases/tag/v0.3.0-beta.7) · [使用说明](src/journal/component07/README.md) · [构建与测试](src/journal/README.md)
+[下载 Windows 同步版 ZIP](https://github.com/KakisHuendchen/RIFTBOUND/releases/download/v0.3.0-beta.8/RIFTBOUND-07-HunterPie-win-x64.zip) · [下载与校验值](https://github.com/KakisHuendchen/RIFTBOUND/releases/tag/v0.3.0-beta.8) · [使用说明](src/journal/component07/README.md) · [构建与测试](src/journal/README.md)
 
-Windows 10 / 11 x64，需要 .NET 10 桌面运行时 x64。07 是未签名的非官方测试版，尚待 Windows 游戏实测。遇到安全拦截请停止运行，保留系统防护。
+Windows 10 / 11 x64，需要 [.NET 10 桌面运行时 x64](https://dotnet.microsoft.com/zh-cn/download/dotnet/10.0)。07 是未签名的非官方测试版，尚待 Windows 游戏实测。遇到安全拦截请停止运行，保留系统防护。
+
+**已装过旧测试版？不用卸载，也无需另装驱动。** 先在旧启动窗口按 `Ctrl+C` 停止服务，托盘版请从托盘退出。想从零开始可以跳过旧战报导入。早期 07 用户也需手动下载新包，仍有有效配对时不必重新配对。
 
 1. 完全退出旧版档案和原有 HunterPie，包括系统托盘。**解压到新文件夹**，打开 `HunterPie-RIFTBOUND-07` 里的 `HunterPie.exe`。请保留原安装。
-2. 首次启动会打开[配装官网](https://jolly-oasis-9ppt.here.now/?hunts)。在 HunterPie 同步窗口输入网页显示的六位配对码。请使用平时配装的浏览器，配对码和链接不要转发。
-3. 以后直接启动这份 `HunterPie.exe`，网页关着也可以打猎。结算后，用同一浏览器用户资料打开官网，战报会自动收取。点「狩猎档案」，选一套已保存的同武器配装，再看实战覆盖率对估算 DPS 的影响。
+2. 首次启动会打开[配装官网](https://jolly-oasis-9ppt.here.now/?hunts)。在 HunterPie 同步窗口输入网页显示的六位配对码。请使用平时配装的浏览器，配对码和链接不要转发。未自动打开时，在 HunterPie 主窗口按 `Ctrl + Shift + J`，点「打开官网并获取新码」。
+3. 以后只启动新文件夹里的 `HunterPie.exe`，不再使用旧桌面快捷方式，网页关着也可以打猎。结算后，用同一浏览器用户资料打开官网，战报会自动收取。点「狩猎档案」，选一套已保存的同武器配装，再看实战覆盖率对估算 DPS 的影响。
 
 **个人数据怎么处理？** 输入配对码表示同意在每次结算后发送自己的结果、武器、目标、用时、伤害、DPS 和可测的技能时段。面板可以显示队友，个人战报只记录自己。成功战报在中转服务最多保留 7 天，浏览器保存并确认后删除服务器上的对应内容。配对信息和短期去重摘要单独保留。失败和退出只临时显示。断网期间的成功战报会在下场结算或下次启动时补发。详见[数据处理与接口](src/journal/relay07/README.md)。
 
 **停止同步**　在 HunterPie 主窗口按 `Ctrl + Shift + J`，或在官网「狩猎档案 → 数据与设备」解除配对。已存入此浏览器的历史会留下。清除网站数据、换浏览器或换机器前，请先导出备份并妥善保管。
 
-**从 06 升级**　06 的旧记录不会自动上传，原本机记录可导出后在官网预览。07 自带集成同步组件的独立 HunterPie 副本，无须另开 `RIFTBOUND.exe`。请勿把两个模块直接装进原版目录。07 暂未接入微信小程序。
+**从旧版升级**　旧本机记录不会自动上传，需要时可从旧版导出战报 JSON，回到官网核对后确认合并。07 自带集成同步组件的独立 HunterPie 副本，无须另开 `RIFTBOUND.exe`。请勿把两个模块直接装进原版目录。07 暂未接入微信小程序。
 
 > 感谢 [HunterPie](https://github.com/HunterPie/HunterPie) 作者 [Haato](https://github.com/haato3o) 和全体贡献者提供伤害统计及任务事件。此独立副本由 RIFTBOUND 维护，详见[修改说明与许可](src/journal/bridge/README.md)。
 
@@ -71,7 +80,7 @@ Windows 10 / 11 x64，需要 .NET 10 桌面运行时 x64。07 是未签名的非
 | 锁翼刃 → 头部 → 锁翼刃 | **620.9** |
 | 锁翼刃 → 翼 → 锁翼刃 | 573.2 |
 
-「翼」和「锁翼刃」是两个部位。第二跳打到翼，弹肉质从 45 降到 38，龙吸收从 10 降到 4，弱点特效也不再触发。打开「战斗分析 → 贯穿路径」可以逐跳核对。示例数值由[回归测试](tests/example.cjs)验证。
+「翼」和「锁翼刃」是两个部位。第二跳打到翼，弹肉质从 45 降到 38，龙吸收从 10 降到 4，弱点特效也不再触发。点「贯通图」可以播放命中顺序或选中某一跳单独核对。按「编辑」调整实际路径。示例数值由[回归测试](tests/example.cjs)验证。
 
 如果为了穿过头部，每轮要多花 0.2 秒找角度，620.9 ÷ 3.34 ≈ **185.9 DPS**，还低于原地打头的 596.1 ÷ 3.14 ≈ **189.8 DPS**。选自己能稳定打中的路线，再填入平时的耗时，比较才有意义。
 
@@ -93,21 +102,21 @@ Windows 10 / 11 x64，需要 .NET 10 桌面运行时 x64。07 是未签名的非
 
 ## 下载和离线使用
 
-1. 在 [Releases](https://github.com/KakisHuendchen/RIFTBOUND/releases/tag/v0.3.0-beta.7) 的 Assets 中下载 `RIFTBOUND-offline.zip`。
+1. 在 [Releases](https://github.com/KakisHuendchen/RIFTBOUND/releases/tag/v0.3.0-beta.8) 的 Assets 中下载 `RIFTBOUND-offline.zip`。
 2. 解压，双击 `RIFTBOUND.html`，用近期版本的 Chrome、Edge 或 Safari 打开。计算不需要登录或安装运行环境。
 3. 手机日常使用建议直接打开[网页版](https://jolly-oasis-9ppt.here.now/)。离线打开时，如果浏览器限制剪贴板或存储，可以手动复制配装码，或按下方说明启动本机服务。
 
-**换设备前先备份。** 存档由当前浏览器保管。打开「我的装备 → 备份与恢复 → 导出备份」，在另一台设备的同一入口选择「读取备份文件 → 合并恢复」。也可粘贴 `RBK2.` 开头的备份码。清除浏览器数据、换域名或移动离线文件后，原存档可能无法直接读取。
+**换设备前先备份。** 存档由当前浏览器保管。打开「我的装备 → 备份与恢复 → 导出备份」，在另一台设备的同一入口选择「读取备份文件 → 核对并恢复」。也可粘贴 `RBK2.` 开头的备份码。清除浏览器数据、换域名或移动离线文件后，原存档可能无法直接读取。
 
-分享一套配装用「分享配装」。整库备份包含装备和收藏，请自行保管。
+分享一套配装用「分享配装」。整库备份包含装备、各武器自存方案槽和收藏。大库可保存为完整包，也可逐卷下载。狩猎战报请在「狩猎档案 → 数据与设备」另行导出。
 
 ## 自己建站
 
-开源网页包默认提供配装、示例与备份预览。07 个人自动同步需要配对时打开的官网。自建环境需单独配置网页、中转和配套客户端，详见[档案开发说明](src/journal/README.md)。
+开源网页包支持配装、示例战报和独立的离线试用库。导入后确认合并的成功战报只保存在当前浏览器。07 个人自动同步需要配对时打开的官网。自建环境需单独配置网页、中转和配套客户端，详见[档案开发说明](src/journal/README.md)。
 
 ### 用已构建的静态文件
 
-下载 [`RIFTBOUND-web.zip`](https://github.com/KakisHuendchen/RIFTBOUND/releases/download/v0.3.0-beta.7/RIFTBOUND-web.zip) 并解压。把 `index.html` 所在目录的内容一起上传到静态托管平台或自己的站点目录。保留原文件名和许可证文件，确保服务器正确提供 HTML 和 JavaScript 文件。不需要数据库或后端服务。
+下载 [`RIFTBOUND-web.zip`](https://github.com/KakisHuendchen/RIFTBOUND/releases/download/v0.3.0-beta.8/RIFTBOUND-web.zip) 并解压。把 `index.html` 所在目录的内容一起上传到静态托管平台或自己的站点目录。保留原文件名和许可证文件，确保服务器正确提供 HTML 和 JavaScript 文件。不需要数据库或后端服务。
 
 在托管平台绑定自己的域名，按平台提示添加 DNS 记录并启用 HTTPS。部署在子目录也可以，例如 `https://example.org/riftbound/`。打开首页，试一次「配装对比」和「导入配装」，确认按需加载的脚本也能访问。
 

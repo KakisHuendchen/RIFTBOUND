@@ -57,15 +57,27 @@ const plates=(()=>{
   layer.querySelector('small').textContent=quick?'预览图　/　点击部位':'部位图　/　点击部位'
  }
  const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)')
- function resetAngle(){layer.style.transform=''}
+ let tiltFrame=null
+ function resetAngle(){
+  if(tiltFrame!==null)cancelAnimationFrame(tiltFrame)
+  tiltFrame=null;layer.style.transform=''
+ }
+ function tilt(){
+  tiltFrame=null
+  const rect=view.getBoundingClientRect()
+  if(!rect.width||!rect.height)return
+  const x=(pointerX-rect.left)/rect.width-.5,y=(pointerY-rect.top)/rect.height-.5
+  layer.style.transform='perspective(1500px) rotateX('+(-y*3)+'deg) rotateY('+(x*4)+'deg)'
+ }
+ let pointerX,pointerY
  view.addEventListener('pointermove',event=>{
   if(!name||reduceMotion.matches||event.pointerType!=='mouse'||event.buttons)return
-  const rect=view.getBoundingClientRect()
-  const x=(event.clientX-rect.left)/rect.width-.5,y=(event.clientY-rect.top)/rect.height-.5
-  layer.style.transform='perspective(1500px) rotateX('+(-y*5)+'deg) rotateY('+(x*7)+'deg)'
+  if(document.body.hasAttribute('data-stage-paused')||!$('tracePanel')?.hidden||showContact.clear)return
+  pointerX=event.clientX;pointerY=event.clientY
+  if(tiltFrame===null)tiltFrame=requestAnimationFrame(tilt)
  })
  view.addEventListener('pointerleave',resetAngle)
- reduceMotion.addEventListener('change',resetAngle)
+ window.addEventListener('rbmotionchange',resetAngle)
  img.onload=()=>{
   if(!name||!img.complete||!img.naturalWidth||img.getAttribute('src')!==assets[name][0])return
   layer.dataset.state='ready';layer.querySelector('small').textContent='部位图　/　点击部位'
@@ -92,7 +104,11 @@ const plates=(()=>{
   const narrow=w<525,compact=w<355,edge=narrow?6:Math.min(62,w*.05)
   const top=narrow?19:26,bottom=narrow?37:48,space=h-top-bottom
   const [,,iw,ih]=assets[name]
-  if(phoneSize.matches&&!view.classList.contains("fullscreen"))return phoneAlign({name,w,h,iw,ih,img,preview,visible})
+  if(phoneSize.matches&&!view.classList.contains("fullscreen")){
+   phoneAlign({name,w,h,iw,ih,img,preview,visible})
+   trajectory.render()
+   return
+  }
   const scale=Math.min((w-(narrow?78:178))/iw,space/ih)
   const width=iw*scale,height=ih*scale,y0=top+(space-height)*.5,x0=(w-width)*.5
   img.style.cssText='width:'+width+'px;height:'+height+'px;top:'+y0+'px;left:'+x0+'px'
@@ -110,13 +126,16 @@ const plates=(()=>{
     p.line.setAttribute('d','M '+x+' '+y+' L '+(end+(x-end)*.29)+' '+ty+' H '+end)
    })
   }
+  trajectory.render()
  }
  function sync(){
   const n=base(target),entry=!localModel&&assets[n]
   view.classList.toggle('artMode',!!entry)
   $('arena').classList.toggle('flatMode',!!entry)
   if(!entry){
+   resetAngle()
    name='';stamp='';visible=[];zones.replaceChildren();svg.replaceChildren();img.removeAttribute('src');preview.removeAttribute('src')
+   trajectory.sync(visible)
    return
   }
   const labels=keys.filter(k=>rows.some(x=>part(x)===k&&x[3+mode]))
@@ -125,7 +144,7 @@ const plates=(()=>{
   if(changed){
    if(name!==n){
     resetAngle()
-    img.alt=n+' · 部位示意图';source(entry)
+    img.alt=n+' · 全身渲染图';source(entry)
     view.classList.remove('noPins')
    }
    name=n;stamp=id;zones.replaceChildren();svg.replaceChildren()
@@ -150,6 +169,7 @@ const plates=(()=>{
    for(const el of [p.btn,p.dot,p.line])el.classList.toggle('current',selected)
   }
   if(changed||moveLabel)align()
+  trajectory.sync(visible)
  }
  new ResizeObserver(align).observe(layer)
  return {sync,align,loadPreviews,setPreviews,studioAsset:n=>assets[n]?.[0]||'',available:n=>Object.hasOwn(assets,n)}

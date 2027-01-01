@@ -24,15 +24,21 @@ internal sealed class Relay07
     private volatile string? token;
     private string? ticket, pendingToken;
     private bool needsPrompt;
-    public string? Token => token;
+    private volatile bool blocked;
+    public string? Token => blocked ? null : token;
+    public bool HasPair => token != null;
+    public bool Blocked => blocked;
     public string Relay => relay;
     public string Site => site;
     public bool Ask => needsPrompt;
     public string Status { get; private set; } = "未配对";
     public Action? Expired;
     public int Pending => Directory.Exists(folder) ? Directory.EnumerateFiles(folder, "*.pending").Count() : 0;
+    public int Rejected => Directory.Exists(folder) ? Directory.EnumerateFiles(folder, "*.rejected").Count() : 0;
     private string Auth => Path.Combine(folder, "writer.dat");
     private string Disabled => Path.Combine(folder, "paused");
+    private string BlockedFile => Path.Combine(folder, "check-pair");
+    private const string ReviewMessage = "授权未获确认，已暂停接收新战报。待发记录已保留，请检查网络和官网配对后重试。";
     private static string Secret() => Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(32));
     private static bool SecretIsValid(string s) => s.Length == 64 && s.All(c=>char.IsAsciiDigit(c)||c is >= 'a' and <= 'f');
     private static bool IsOrigin(string s, out bool test, bool prefix = false)
@@ -65,7 +71,8 @@ internal sealed class Relay07
             string key = Encoding.UTF8.GetString(unprotect(File.ReadAllBytes(Auth)));
             if (!SecretIsValid(key)) throw new InvalidDataException("配对文件无效。");
             token = key;
-            Status = "已配对";
+            blocked = File.Exists(BlockedFile);
+            Status = blocked ? ReviewMessage : "已配对";
         }
         else needsPrompt = true;
     }
@@ -115,9 +122,11 @@ internal sealed class Relay07
         {
             if (pendingToken != writer) return false;
             // Old queue files may survive a crash while unpairing. Never send them to a new pairing.
-            ClearQueue();
+            RetireQueue();
             Write(Auth,writer);
             File.Delete(Disabled);
+            File.Delete(BlockedFile);
+            blocked = false;
             token = writer;
             ticket = pendingToken = null;
             needsPrompt = false;
@@ -126,30 +135,40 @@ internal sealed class Relay07
         return true;
     }
 
-    private void ClearQueue()
+    // A recovered writer must never inherit a previous pairing's queue.
+    // Keep old files DPAPI-protected and outside the active send directory.
+    private void RetireQueue()
     {
         if (!Directory.Exists(folder)) return;
-        foreach (string p in Directory.EnumerateFiles(folder).Where(p=>p.EndsWith(".pending") || p.EndsWith(".rejected"))) File.Delete(p);
+        string held = Path.Combine(folder,"held",Guid.NewGuid().ToString("N"));
+        foreach (string p in Directory.GetFiles(folder).Where(p=>p.EndsWith(".pending") || p.EndsWith(".rejected")))
+        {
+            Directory.CreateDirectory(held);
+            File.Move(p,Path.Combine(held,Path.GetFileName(p)));
+        }
     }
-    private void Forget(bool paused)
+    private void StopLocal()
     {
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(Disabled, "");
         token = null;
         ticket = pendingToken = null;
-        needsPrompt = !paused;
-        Status = paused ? "已在本机停用" : "授权已失效，请重新配对";
-        Directory.CreateDirectory(folder);
-        if (paused) File.WriteAllText(Disabled, "");
+        needsPrompt = blocked = false;
+        Status = "已在本机停用";
         File.Delete(Auth);
-        ClearQueue();
+        File.Delete(BlockedFile);
+        RetireQueue();
     }
 
     public async Task<bool> Pause()
     {
         string? old;
-        lock (gate) { old = token; Forget(true); }
+        lock (gate) { old = token; StopLocal(); }
         if (old == null) return true;
         using var r = await Send(HttpMethod.Delete,"/v1/pair",old,null).ConfigureAwait(false);
-        return r.IsSuccessStatusCode || (int)r.StatusCode is 401 or 403;
+        if ((int)r.StatusCode is not (200 or 401)) return false;
+        using var reply=JsonDocument.Parse(await r.Content.ReadAsByteArrayAsync().ConfigureAwait(false));
+        return reply.RootElement.GetProperty("ok").GetBoolean() == r.IsSuccessStatusCode;
     }
 
     // Encrypt and persist a successful hunt before returning from the finish callback.
@@ -160,7 +179,7 @@ internal sealed class Relay07
         {
             lock (gate)
             {
-                if (token != expected) return Task.CompletedTask;
+                if (Token != expected) return Task.CompletedTask;
                 using var doc = JsonDocument.Parse(payload);
                 string? result = doc.RootElement.GetProperty("result").GetString();
                 var temp = result is "failed" or "abandoned";
@@ -177,23 +196,66 @@ internal sealed class Relay07
         catch { Status = "本机写入失败，请检查磁盘与权限"; return Task.CompletedTask; }
     }
 
-    public Task Resume() => token is string key ? Drain(key, null) : Task.CompletedTask;
+    public Task Resume() => Token is string key ? Drain(key, null) : Task.CompletedTask;
+
+    public Task Retry()
+    {
+        lock (gate)
+        {
+            if (token == null) return Task.CompletedTask;
+            File.Delete(BlockedFile);
+            blocked = false;
+            Status = "已恢复接收，等待下一次结算";
+            return Drain(token, null);
+        }
+    }
+
+    private static void Isolate(string path)
+    {
+        File.Move(path,path+"."+Guid.NewGuid().ToString("N")+".rejected");
+    }
+
+    private string ReadReport(string path)
+    {
+        var json=Encoding.UTF8.GetString(unprotect(File.ReadAllBytes(path)));
+        using var doc=JsonDocument.Parse(json);
+        var obj=doc.RootElement;
+        if (obj.ValueKind!=JsonValueKind.Object ||
+            !obj.TryGetProperty("result",out var result) || result.ValueKind!=JsonValueKind.String || !result.ValueEquals("success") ||
+            !obj.TryGetProperty("id",out var id) || id.ValueKind!=JsonValueKind.String ||
+            !Guid.TryParseExact(id.GetString(),"N",out _) ||
+            !path.EndsWith("-"+id.GetString()+".pending",StringComparison.Ordinal))
+            throw new InvalidDataException("待发文件内容异常");
+        return json;
+    }
 
     private async Task Drain(string expected, string? temp)
     {
         await sending.WaitAsync().ConfigureAwait(false);
         try
         {
-            if (expected != token) return;
+            if (expected != Token) return;
             foreach (var path in Directory.GetFiles(folder, "*.pending").OrderBy(s=>s,StringComparer.Ordinal))
             {
-                if (expected != token) return;
-                var payload = Encoding.UTF8.GetString(unprotect(File.ReadAllBytes(path)));
+                if (expected != Token) return;
+                string payload;
+                try { payload=ReadReport(path); }
+                catch (Exception e) when (e is CryptographicException or JsonException or InvalidDataException)
+                {
+                    // A DPAPI outage affects every file. Verify a known good
+                    // secret before isolating an individual unreadable report.
+                    if (e is CryptographicException &&
+                        Encoding.UTF8.GetString(unprotect(File.ReadAllBytes(Auth))) != expected) throw;
+                    if (expected != Token) return;
+                    Isolate(path);
+                    Status = "异常战报已加密隔离，其他战报继续传送";
+                    continue;
+                }
                 if (!await Forward(expected,payload,path).ConfigureAwait(false)) return;
                 if (!File.Exists(path)) continue;
                 File.Delete(path);
             }
-            if (temp != null && expected == token) await Forward(expected,temp).ConfigureAwait(false);
+            if (temp != null && expected == Token) await Forward(expected,temp).ConfigureAwait(false);
         }
         catch { if (expected == token) Status = "传送中断，未送达的成功战报会在下场或下次启动时重试"; }
         finally { sending.Release(); }
@@ -214,7 +276,7 @@ internal sealed class Relay07
         // A malformed or oversized report must not block every subsequent hunt.
         if (path != null && (int)r.StatusCode is 400 or 413 or 422)
         {
-            File.Move(path,Path.ChangeExtension(path, ".rejected"),true);
+            Isolate(path);
             Status = "存在未能发送的战报，已隔离";
             return true;
         }
@@ -223,7 +285,11 @@ internal sealed class Relay07
             lock (gate)
             {
                 if (token != key) return false;
-                Forget(false);
+                // An expired writer and a gateway refusal can look identical.
+                // Neither is permission to delete an offline queue.
+                blocked = true;
+                Status = ReviewMessage;
+                File.WriteAllText(BlockedFile,"");
             }
             Expired?.Invoke();
         }

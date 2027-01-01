@@ -10,6 +10,6 @@ function impact(route=false){
    element=['炮击','固定弹','固定'].includes(l.tag)?'火':stats.gun[7]
   }
  }
- const color=c.all<=0?'zero':r[2]==='伤口'?'wound':main.meat>=45?'weak':'normal'
+ const color=c.all<=0?'zero':(route?main.r:r)[2]==='伤口'?'wound':main.meat>=45?'weak':'normal'
  return {value:fmt(c.all),color,element,dtype:main.dtype,caption:route?"整轮期望":combo.hits.length===1&&main.count===1?'单击期望':'定点一轮'}
 }

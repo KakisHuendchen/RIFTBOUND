@@ -85,6 +85,18 @@ async function setup(t, options = {}) {
   return { send,request,pair,finish,ack,revoke,events,snapshot,restart,bytes,advance:ms=>{time+=ms} }
 }
 
+test('cancelling a displayed code cannot remove a claimed pairing or its unread reports',async t=>{
+  const r=await setup(t), a1=await r.pair(false), a2=await r.pair(false)
+  const cancel=(key,status)=>r.request('pending',undefined,key,status,'DELETE')
+  await cancel(a1.reader,200)
+  await r.request('claim',a1.credentials,undefined,401)
+  await r.request('claim',a2.credentials)
+  const unread=report()
+  await r.finish(a2.writer,unread)
+  await cancel(a2.reader,409)
+  a.deepEqual(await r.snapshot(a2.reader),[unread])
+})
+
 test('pairing is event-driven, single-use and role separated', async t=>{
   const r=await setup(t), {reader,writer,credentials}=await r.pair(false)
   const stream=await r.events(reader)

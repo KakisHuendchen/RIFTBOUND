@@ -1,16 +1,23 @@
-.impact-value{pointer-events:none;position:absolute;z-index:12;width:108px;text-align:center;transform:translate(-50%,-50%);color:#fffdf2;font-family:"Arial Narrow","Helvetica Neue",sans-serif;font-size:28px;font-weight:900;letter-spacing:-1.2px;line-height:1.1;white-space:nowrap;text-shadow:0 2px 2px #221608,-1px -1px 1px #25160c,1px 1px 1px #25160c,-1px 1px 1px #25160c,1px -1px 1px #25160c,0 1px 6px #231d16;animation:contact-number 1040ms ease-out both}
+#arena #stage canvas.impact-burst{display:block!important;position:absolute;pointer-events:none;filter:none;transform:none;z-index:11;inset:auto}
+.impact-value{pointer-events:none;position:absolute;z-index:12;width:108px;text-align:center;transform:translate(-50%,-50%);color:#fffdf2;font-family:"Arial Narrow","Helvetica Neue",sans-serif;font-size:28px;font-weight:900;letter-spacing:-1.2px;line-height:1.1;white-space:nowrap;text-shadow:0 2px 2px #221608,-1px -1px 1px #25160c,1px 1px 1px #25160c,-1px 1px 1px #25160c,1px -1px 1px #25160c,0 1px 6px #231d16}
 .impact-value.weak{color:#ffc356}
 .impact-value.zero{color:#d8d5cd}
 .impact-value.wound{color:#ffb058}
-.impact-digits{display:inline-block;position:relative}
+.impact-digits{display:inline-block;position:relative;font-variant-numeric:tabular-nums}
 .wound .impact-digits:after,.wound .impact-digits:before{content:"";position:absolute;top:7px;width:0;height:0;border:5px solid transparent}
 .wound .impact-digits:before{right:100%;border-left-color:#ff6843}
 .wound .impact-digits:after{left:100%;border-right-color:#ff6843}
-.impact-note{display:block;margin-top:2px;color:#fff8e5;font:600 10px/13px sans-serif;letter-spacing:1px}
-@keyframes contact-number{
- 0%{opacity:0;transform:translate(-50%,-18%) scale(.52)}
- 10%{opacity:1;transform:translate(-50%,-47%) scale(1.15)}
- 21%{transform:translate(-50%,-50%) scale(1)}
- 72%{opacity:1;transform:translate(-50%,-59%)}
- 100%{opacity:0;transform:translate(-50%,-78%)}
+.impact-note{display:block;width:max-content;margin:3px auto 0;padding:2px 5px;color:#fff8e5;background:#241c16d9;border-radius:2px;text-shadow:none;font:600 11px/13px sans-serif;letter-spacing:1px}
+@media(prefers-reduced-motion:no-preference){
+ .impact-value.contact-pop{animation:contact-number 1040ms ease-out both}
+ .impact-value.contact-pop .impact-note{animation:contact-caption 150ms 50ms ease-out both}
+ .impact-value.contact-repeat{animation:contact-exit 220ms 820ms ease-out both}
 }
+@keyframes contact-number{
+ 0%{opacity:.82;transform:translate(-50%,-35%) scale(.88)}
+ 9%{opacity:1;transform:translate(-50%,-53%) scale(1.08)}
+ 19%,75%{opacity:1;transform:translate(-50%,-50%)}
+ 100%{opacity:0;transform:translate(-50%,-68%)}
+}
+@keyframes contact-caption{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+@keyframes contact-exit{to{opacity:0}}

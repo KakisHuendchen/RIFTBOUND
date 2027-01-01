@@ -1,0 +1,58 @@
+/* One pace for both drawers. Keep all essential states in the base styles. */
+:root{--rb-ease:cubic-bezier(.19,.78,.22,1);--rb-quick:160ms;--rb-panel:310ms}
+#stage .pin.sel:after,#stage:after{animation:none}
+body dialog[open]{animation:none}
+@media(prefers-reduced-motion:no-preference){
+ body #labDrawer{transition:transform var(--rb-panel) var(--rb-ease)}
+ body #battle{transition:transform var(--rb-panel) var(--rb-ease),visibility 0s linear var(--rb-panel)}
+ body.showReport #battle{transition-delay:0s}
+ body #reportVeil,body #drawerMask{transition:opacity 225ms ease-out}
+ body #reportNav button{position:relative;border-bottom-color:transparent}
+ body #reportNav button:after{content:"";position:absolute;bottom:-3px;left:0;right:0;height:3px;background:var(--red);transform:scaleX(0);transition:transform .18s var(--rb-ease)}
+ body #reportNav button[aria-pressed=true]:after{transform:scaleX(1)}
+ #heroBoard #strikeBtn span{display:inline-block;transition:translate var(--rb-quick) var(--rb-ease)}
+ @media(hover:hover){
+  #heroBoard #strikeBtn:hover span{translate:3px 0}
+ }
+ #heroBoard #strikeBtn:active,body :is(.actions,.drawerFoot,.battleFoot) button:active{transform:translateY(1px);transition-duration:65ms}
+ #heroBoard #strikeBtn:active span{translate:0 0}
+ #fieldGuide .partPoint.current:after,#stage .pin.sel:after{
+  content:"";position:absolute;inset:-3px;border:1.5px solid var(--red);border-radius:50%;pointer-events:none;opacity:0;
+  animation:rb-lock .38s ease-out
+ }
+ #stage .pin.sel:after{border-radius:4px;border-color:currentColor}
+ @keyframes rb-lock{from{transform:scale(.7);opacity:.9}to{transform:scale(1.38);opacity:0}}
+ body[data-stage-paused] #stage *,body[data-stage-paused] #stage *:after{animation:none!important;transition:none!important}
+ @supports selector(:has(*)){
+  #phaseSlot .tabs{position:relative;isolation:isolate}
+  #heroBoard:has(#dummyStar[hidden]) #phaseSlot .tabs:before{content:"";position:absolute;z-index:-1;inset:2px auto 2px 2px;width:calc(50% - 2px);border-radius:2px;background:#242520;transition:transform var(--rb-quick) var(--rb-ease),background-color var(--rb-quick)}
+  #heroBoard:has(#dummyStar[hidden]) #phaseSlot .tabs:has(#angry.on):before{transform:translateX(100%);background:var(--red)}
+  #heroBoard:has(#dummyStar[hidden]) #phaseSlot .tabs button:is(#angry,#calm){background:transparent;transition:color .12s;transform:none}
+ }
+ /* Keep top-layer focus, Escape and backdrop handling native. Unsupported
+    engines open and close immediately. The fading surface is never clickable. */
+ @supports (transition-behavior:allow-discrete) and (overlay:auto){
+  body dialog:is(#modal,#rbStudio,#rbJournal,.jrConfirm){
+   --rb-time:125ms;opacity:0;translate:0 7px;
+   transition:opacity var(--rb-time),translate var(--rb-time) var(--rb-ease),display var(--rb-time),overlay var(--rb-time);
+   transition-behavior:allow-discrete
+  }
+  body dialog:is(#rbJournal,#rbStudio){translate:0 0}
+  body dialog:is(#modal,#rbStudio,#rbJournal,.jrConfirm)[open]{--rb-time:195ms;opacity:1;translate:0 0}
+  body dialog:is(#modal,#rbStudio,#rbJournal,.jrConfirm):not([open]),
+  body dialog:is(#modal,#rbStudio,#rbJournal,.jrConfirm):not([open])::backdrop{pointer-events:none}
+  body dialog:is(#modal,#rbStudio,#rbJournal,.jrConfirm)::backdrop{
+   opacity:0;transition:opacity 125ms,display 125ms,overlay 125ms;transition-behavior:allow-discrete
+  }
+  body dialog:is(#modal,#rbStudio,#rbJournal,.jrConfirm)[open]::backdrop{opacity:1}
+  @starting-style{
+   body dialog:is(#modal,#rbStudio,#rbJournal,.jrConfirm)[open]{opacity:0}
+   body dialog:is(#modal,.jrConfirm)[open]{translate:0 9px}
+   body dialog:is(#modal,#rbStudio,#rbJournal,.jrConfirm)[open]::backdrop{opacity:0}
+  }
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ body *,body *:before,body *:after,body dialog::backdrop{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+ #heroBoard #strikeBtn:hover,body button.gear:hover{transform:none}
+}

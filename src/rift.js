@@ -69,7 +69,7 @@ const rift=(()=>{
  window.addEventListener('resize',queueReadoutFit)
  document.fonts?.addEventListener('loadingdone',queueReadoutFit)
  const page=$('labDrawer'),pages=[...$('drawerBody').children],tabs=[...$('drawerTabs').children]
- let chosen=-1,source=null,prior=null,priorSec=null,lastTarget=-1,lastValue=null
+ let chosen=-1,source=null,prior=null,priorSec=null,lastTarget=-1,lastPhase=null
  function open(i){
   webActions.ensurePanels()
   if(chosen<0){
@@ -78,6 +78,7 @@ const rift=(()=>{
    page.inert=false
    document.body.classList.add('showLab')
   }
+  const previous=chosen
   chosen=i
   const hd=page.querySelector('.drawerHead')
   hd.dataset.page='0'+(i+1)
@@ -86,6 +87,7 @@ const rift=(()=>{
   pages.forEach((p,n)=>{p.hidden=i!==n;tabs[n].setAttribute('aria-pressed',String(i===n))})
   $('drawerBody').scrollTop=0
   sync();tabs[i].focus({preventScroll:true})
+  window.rbMotion.tab(pages[i],previous,i)
  }
  function close(){
   if(chosen<0)return
@@ -93,14 +95,19 @@ const rift=(()=>{
   source?.focus({preventScroll:true})
  }
  document.addEventListener('keydown',e=>{
-  if(chosen<0||dlg.open||e.defaultPrevented)return
-  if(e.key==='Escape')close()
+  if(chosen<0||document.querySelector('dialog[open]')||e.defaultPrevented)return
+  if(e.key==='Escape'){e.preventDefault();close()}
   if(e.key==='Tab'){
    const a=[...page.querySelectorAll('button:not(:disabled),input,select,a[href],summary')].filter(x=>x.getClientRects().length)
    if(e.shiftKey&&document.activeElement===a[0]){e.preventDefault();a.at(-1).focus()}
    else if(!e.shiftKey&&document.activeElement===a.at(-1)){e.preventDefault();a[0].focus()}
   }
  })
+ function showHitzone(r=rows[zone[mode]],step=0){
+  const title=(step?'第 '+step+' 跳 · ':'')+r[1]
+  $('briefMeat').innerHTML='<span>HITZONE　/　'+esc(title)+'</span><div>'+[...'斩打弹火水雷冰龙'].map((n,i)=>'<div class="'+(i===combo.dtype||i>2&&n===stats.gun[7]?'active':'')+'">'+n+'<b>'+r[6+8*mode+i]+'</b></div>').join('')+'</div>'
+  queueReadoutFit()
+ }
  function sync(aimOnly=false){
   if(chosen===1)latentUI.skill()
   const c=cur[mode],r=rows[zone[mode]],m=training()?(mode?'木桩模拟怒后':'木桩怒前'):mode?'怒后':'怒前'
@@ -110,28 +117,26 @@ const rift=(()=>{
    $('monsterTitle').textContent=title
    $('monsterTitle').style.setProperty('--fit',Math.min(1,7.6/title.length))
    if(lastTarget!==target){
+    if(lastTarget!==-1)window.rbMotion.targetChange()
     lastTarget=target
-    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-     $('monsterTitle').animate([{opacity:0,translate:'-20px 0'},{opacity:1,translate:'0 0'}],{duration:360,easing:'ease-out'})
-     view.animate([{opacity:.4},{opacity:1}],{duration:440})
-    }
    }
   }
   $('jumpPart').textContent=r[1]
   const v=c.all/(combo.sec||1),d=v-prior,cap=combo.sec?'理论 DPS':singles.get()?'单招期望':c.lines.length===1&&c.lines[0].count===1?'单击期望':'单轮期望'
-  $('nowDps').innerHTML='<span>'+cap+' · '+m+'</span><strong>'+fmt(v)+'</strong><small class="estimateTag">仅供参考，实战有差异</small>'
+  $('nowDps').innerHTML='<span>'+cap+' · '+m+'</span><strong>'+fmt(v)+'</strong><small class="estimateTag">'+(combo.sec?readoutUI.average():'未计时 · 仅显示伤害')+'</small>'
   $('kitEstimate').textContent=combo.sec?'理论 DPS 仅供参考，实战输出会有差异。':'单轮伤害为估算值，实际伤害会有差异。'
-  $('briefMeat').innerHTML='<span>HITZONE　/　'+esc(r[1])+'</span><div>'+[...'斩打弹火水雷冰龙'].map((n,i)=>'<div class="'+(i===combo.dtype||i>2&&n===stats.gun[7]?'active':'')+'">'+n+'<b>'+r[6+8*mode+i]+'</b></div>').join('')+'</div>'
+  if(!trajectory.showingStep())showHitzone(r)
   const a=c.lines.filter(x=>!x.special).map(x=>Math.round(100*x.cf))
   const af=!a.length?'—':(Math.min(...a)===Math.max(...a)?a[0]+'%':Math.min(...a)+'–'+Math.max(...a)+'%')
+  readoutUI.sync(af)
   $('secondary').innerHTML='<div class="row">'+(combo.sec?'单轮伤害':'循环耗时')+'<button onclick="timing()">'+(combo.sec?fmt(c.all):'填写秒数 ↗')+'</button></div><div class="row">会心率<button onclick="showAudit()">'+af+' ↗</button></div>'
   queueReadoutFit()
   if(!aimOnly)$('liveBoard').innerHTML='<div><small>'+m+' · '+cap+'</small><strong>'+fmt(v)+'</strong></div><div><small>与打开时相比</small><b>'+(priorSec!==!!combo.sec?'—':(d>=0?'+':'')+fmt(d))+'</b></div><div><small>有效攻击</small><b>'+fmt(stats.raw+4*mode*stats.agi)+'</b></div>'
-  if(lastValue!==null&&v!==lastValue&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-   const up=v>lastValue
-   for(const b of document.querySelectorAll('#liveBoard strong,#nowDps strong'))b.animate([{color:up?'#ffe594':'#ef9384',translate:'0 '+(up?5:-5)+'px'},{color:'#ff6646',translate:'0 0'}],{duration:320})
-  }
-  lastValue=v
+  if(combo.sec)$('kitEstimate').textContent=readoutUI.average()+' · 仅供参考'
+  if(lastPhase!==null&&lastPhase!==mode)window.rbMotion.readout()
+  lastPhase=mode
+  $('angry').setAttribute('aria-pressed',String(!!mode))
+  $('calm').setAttribute('aria-pressed',String(!mode))
   if(aimOnly)return
   $('quickCharge').hidden=!singles.chargeable()
   ;[...$('quickCharge').children].slice(1).forEach((e,j)=>e.setAttribute('aria-pressed',String(j+1===singles.charge())))
@@ -142,5 +147,5 @@ const rift=(()=>{
   $('dock').children[2].classList.toggle('lit',!!stats.ext.flat||!!stats.ext.duty||stats.ext.cat>1||stats.ext.horn>1||fireMode===1)
   if(!localModel&&!training())$('status').textContent=base(target)+'　/　全身渲染图'
  }
- return {open,close,sync,fitTitle}
+ return {open,close,sync,fitTitle,showHitzone}
 })()

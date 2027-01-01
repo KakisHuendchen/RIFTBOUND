@@ -32,17 +32,63 @@ const archiveCore=(()=>{
   }
   return {...r,weapons:[...new Set(r.weapons)]}
  }
- function rows(r){
-  return Object.entries(r.states).map(([key,raw])=>{
-   const spans=[]
-   for(const [a,b] of raw.slice().sort((x,y)=>x[0]-y[0])){
-    const end=spans.at(-1)
-    if(end&&a<=end[1])end[1]=Math.max(end[1],b)
+ // Aggregate a single measured state. Only the timeline needs merged intervals.
+ function activeTime(raw,spans){
+  let ordered=raw,active=0,end=-1
+  for(let i=1;i<raw.length;i++)if(raw[i][0]<raw[i-1][0]){
+   ordered=raw.slice().sort((x,y)=>x[0]-y[0]);break
+  }
+  for(const [a,b] of ordered){
+   if(b<=end)continue
+   active+=b-Math.max(end,a)
+   if(spans){
+    if(a<=end)spans.at(-1)[1]=b
     else spans.push([a,b])
    }
-   const active=spans.reduce((n,[a,b])=>n+b-a,0)
+   end=b
+  }
+  return active
+ }
+ function rows(r){
+  return Object.entries(r.states).map(([key,raw])=>{
+   const spans=[],active=activeTime(raw,spans)
    return {key,active,spans,coverage:100*active/r.duration}
   })
+ }
+ // Input is newest first. Keep chronological positions and statistics independent
+ // of the graph width, including the distinction between unmeasured and zero.
+ function trendSeries(list,key){
+  const values=[],direct=key==='dps'||key==='duration'
+  let min=Infinity,max=-Infinity
+  for(let i=list.length-1;i>=0;i--){
+   const r=list[i]
+   const v=direct?r[key]:Object.hasOwn(r.states,key)?100*activeTime(r.states[key])/r.duration:null
+   if(v==null)continue
+   values.push({r,v})
+   min=Math.min(v,min);max=Math.max(v,max)
+  }
+  const recent=values.slice(-10)
+  const avg=recent.length?recent.reduce((sum,x)=>sum+x.v,0)/recent.length:null
+  return {values,min:values.length?min:null,max:values.length?max:null,avg}
+ }
+ // Use the original index for x, never the rank within the sampled vertices.
+ function trendIndices(values,width){
+  const n=values.length,bins=Math.max(1,Math.floor(width/14))
+  if(n<=2*bins)return values.map((_,i)=>i)
+  const indices=[0]
+  for(let b=0;b<bins;b++){
+   const first=Math.floor(n*b/bins),end=Math.floor(n*(b+1)/bins)
+   let low=first,high=first
+   for(let i=first+1;i<end;i++){
+    if(values[i].v<values[low].v)low=i
+    if(values[i].v>values[high].v)high=i
+   }
+   const left=Math.min(low,high),right=Math.max(low,high)
+   if(left!==0)indices.push(left)
+   if(right!==left)indices.push(right)
+  }
+  if(indices.at(-1)!==n-1)indices.push(n-1)
+  return indices
  }
  function stats(list){
   const arms=Object.fromEntries(weapons.map(w=>[w,0])),monsters=new Map()
@@ -53,18 +99,32 @@ const archiveCore=(()=>{
   const sort=(a,b)=>b[1]-a[1]
   return {arms:Object.entries(arms).sort(sort),monsters:[...monsters].sort(sort)}
  }
+ function sumCoverage(sums,r){
+  for(const [key,raw] of Object.entries(r.states)){
+   const s=sums.get(key)||{key,coverage:0,n:0}
+   s.coverage+=100*activeTime(raw)/r.duration;s.n++;sums.set(key,s)
+  }
+ }
+ function finishCoverage(sums){
+  return [...sums.values()].map(s=>({...s,coverage:s.coverage/s.n}))
+ }
  function average(list){
   const sums=new Map()
-  for(const r of list)for(const {key,coverage} of rows(r)){
-   const s=sums.get(key)||{key,coverage:0,n:0}
-   s.coverage+=coverage;s.n++;sums.set(key,s)
-  }
-  return [...sums.values()].map(s=>({...s,coverage:s.coverage/s.n}))
+  for(const r of list)sumCoverage(sums,r)
+  return finishCoverage(sums)
  }
  function matching(list,r,w,scope){
   if(!r||!r.weapons.includes(w)||r.targets.length!==1)return []
   if(scope==='one')return [r]
-  return list.filter(a=>a.source===r.source&&a.targets.length===1&&a.targets[0]===r.targets[0]&&a.weapons.includes(w)).slice(0,scope==='ten'?10:undefined)
+  // Archive views provide newest first. Stop at ten instead of scanning
+  // thousands of older records to populate a single scope selector.
+  const found=[]
+  for(const a of list){
+   if(a.source!==r.source||a.targets.length!==1||a.targets[0]!==r.targets[0]||!a.weapons.includes(w))continue
+   found.push(a)
+   if(scope==='ten'&&found.length===10)break
+  }
+  return found
  }
  function example(i,target='锁刃龙 / 历战王',weapon='弓',at=Date.now()){
   const small=i%6,duration=1000*(580-small*12-(i%4)*17-i%31),dps=+(134+i%35+small*5.1+(i%3)*5.7).toFixed(1)
@@ -77,6 +137,6 @@ const archiveCore=(()=>{
   const now=Date.now(),other=['海龙 / 历战','煌雷龙 / 历战王','锁刃龙 / 普通','黑蚀龙 / 历战','泡狐龙 / 普通']
   return Array.from({length:32},(_,j)=>example(32-j,j%3===0&&j?other[j%5]:undefined,j%3===0&&j?weapons[j%14]:undefined,now-j*21600000))
  }
- return {validate,temporary,rows,stats,average,matching,example,examples,labels,weapons,species}
+ return {validate,temporary,rows,stats,average,sumCoverage,finishCoverage,matching,example,examples,labels,weapons,species,trendSeries,trendIndices}
 })()
 if(typeof module!=='undefined')module.exports=archiveCore

@@ -39,7 +39,7 @@
  #arena:not(.flatMode) :is(#orbitSun,#mEnglish){display:none!important}
  #arena #stage.artMode:not(.fullscreen) #fieldGuide{transform:none!important}
  #arena #fieldGuide img{filter:drop-shadow(0 10px 12px #09050587) contrast(1.07)}
- #arena #stage:not(.fullscreen) #fieldGuide .partText:not(.current),#arena #stage:not(.fullscreen) #fieldGuide path:not(.current){display:none}
+ #arena #stage:not(.fullscreen) #fieldGuide .partText:not(.current),#arena #stage:not(.fullscreen) #fieldGuide svg:not(#traceMap) path:not(.current){display:none}
  #arena #stage:not(.fullscreen) #fieldGuide .partText.current{background:var(--paper);color:#201f1c;line-height:30px;height:30px;font-size:13px;font-weight:650;padding:0;border-radius:3px;border:none;box-shadow:0 3px 8px #08040233;pointer-events:none;letter-spacing:.7px}
  #arena #fieldGuide path.current{stroke:white;stroke-width:1.3;filter:drop-shadow(0 1px 2px #181717aa)}
  #arena #fieldGuide .partPoint{height:var(--touch,38px);width:var(--touch,38px);touch-action:manipulation}
@@ -78,11 +78,11 @@
  #handBattle,#handWorkshop{padding:12px var(--dk);flex:none;background:#272722;color:white}
  .mCaption{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#cfcbbf;margin-bottom:10px;gap:5px}
  .mCaption span:last-child{flex:none}
- .mMetrics{display:grid;grid-template-columns:1.1fr 1fr 1fr}
- .mMetrics>div+div{border-left:1px solid #ffffff25;padding-left:clamp(8px,4.2vw,18px)}
+ .mMetrics{display:grid;grid-template-columns:1.08fr 1fr 1fr}
+ .mMetrics>span+span{border-left:1px solid #ffffff25;padding-left:clamp(8px,4.2vw,18px)}
  .mMetrics small{font-size:12px;color:inherit;line-height:16px;display:block}
  .mMetrics strong{display:block;font:700 clamp(23px,8vw,34px)/1 "DIN Condensed","Arial Narrow",sans-serif;margin-top:6px;letter-spacing:-.4px;overflow-wrap:anywhere}
- .mMetrics div:first-child{color:var(--sun,#ff623d)}
+ .mMetrics>span:first-child{color:#ff7250}
  #battle #reportNav,body #labDrawer #drawerTabs{display:flex;justify-content:space-between;flex:none;height:46px;margin:0 var(--dk);padding:0;gap:4px;border-bottom:1px solid #c7c4bb}
  #battle #reportNav button,body #labDrawer #drawerTabs button{padding:0;white-space:nowrap;font-size:clamp(12px,3.45vw,14px);height:46px;flex:1}
  #battle #reportScroll,body #labDrawer #drawerBody{padding:16px var(--dk) 26px;overscroll-behavior:contain}
@@ -162,7 +162,7 @@
 @media(max-width:850px){
  #battle #handBattle .mMetrics small{color:inherit;font-size:12px}
  #battle .mBreak b{color:inherit}
- #handBattle .mMetrics>div,#handWorkshop .mMetrics>div{min-width:0}
+ .mMetrics>span{min-width:0}
  .mMetrics strong{white-space:nowrap;font-variant-numeric:tabular-nums}
  #heroBoard #stage:not(.fullscreen) .zones .partText{pointer-events:none}
  #mPart,#mTier{font-size:16px}
@@ -175,8 +175,6 @@
  #labDrawer .drawerHead,#battle .battleHead{height:45px!important}
  #labDrawer .drawerFoot,#battle .battleFoot{padding-block:4px!important}
  #labDrawer .drawerFoot button,#battle .battleFoot button{height:34px!important}
- .mMetrics{display:flex;justify-content:space-between}
- .mMetrics div{display:flex;align-items:center;gap:7px}
  .mMetrics strong{margin:0;font-size:20px}
  }
 }
@@ -219,4 +217,123 @@
  #mHZ span{color:#4e4b43}
  #mHZ span i{filter:brightness(.76) saturate(1.15)}
  #mHZ>div:first-child i{color:#24231f}
+}
+
+/* The enlarged stage remains open across orientation changes. The sticky
+   mobile header and the readout must never cover its controls. */
+body.sceneExpanded>header,body.sceneExpanded #heroBoard>:not(#arena),body.sceneExpanded #readout{visibility:hidden}
+body.sceneExpanded #heroBoard{overflow:visible}
+body.sceneExpanded #heroBoard #arena{container-type:normal;isolation:auto}
+body.sceneExpanded #arena #stage.fullscreen .focus{min-height:36px;top:6px}
+body.sceneExpanded #arena #stage.fullscreen .focus:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+body.sceneExpanded :is(#battle,#labDrawer,#reportVeil,#drawerMask){top:0}
+/* Reserve the actual summary height. The plate's resize handler then places
+   both the hit targets and their leaders inside the remaining space. */
+body.sceneExpanded #heroBoard:not(.tracing) #stage.artMode.fullscreen{display:flex;flex-direction:column}
+body.sceneExpanded #heroBoard:not(.tracing) #stage.artMode.fullscreen #focusInfo{
+ position:relative;inset:auto;align-self:flex-start;max-width:calc(100% - 215px);
+ margin:6px 12px 0;padding:5px 10px
+}
+body.sceneExpanded #heroBoard:not(.tracing) #stage.artMode.fullscreen #fieldGuide{position:relative;flex:1;min-height:0}
+@media(max-width:525px){
+ body.sceneExpanded #heroBoard:not(.tracing) #stage.artMode.fullscreen #focusInfo{margin-top:49px;max-width:calc(100% - 24px)}
+}
+
+/* In phone landscape the controls fit beside the plate. Keep the same DOM,
+   labels and touch targets used in portrait. */
+@media(min-width:552px) and (max-width:850px) and (max-height:540px) and (orientation:landscape){
+ body #heroBoard{display:grid;grid-template-columns:minmax(0,1fr) clamp(313px,48vw,400px);grid-template-rows:40px minmax(0,1fr) auto;max-width:none;min-height:calc(268px + var(--safeB));--pad:13px}
+ body #heroBoard #arena{grid-area:1/1/-1/2;height:auto}
+ body #heroBoard #huntBar{grid-area:1/2;min-height:40px;gap:6px}
+ body #huntBar :is(#mHunt,#mStars,label){height:40px;min-height:40px}
+ body #huntBar #mHunt{font-size:19px}
+ body #heroBoard #handData{grid-area:2/2;align-self:center;min-width:0;padding-bottom:2px}
+ body #heroBoard.tracing #handData #mHp{display:flex!important}
+ body #heroBoard #handData :is(#mHp,#mChoice){height:38px}
+ body #heroBoard #mChoice label{height:38px;font-size:15px}
+ body #heroBoard #mStates button{padding-inline:8px}
+ body #heroBoard #handData :is(#quickMode,#pathDetail){height:35px;min-height:35px}
+ body #heroBoard #handData #mHZ{padding-top:3px;gap:14px}
+ body #heroBoard #mHZ b{font-size:21px}
+ body #mHp strong{font-size:19px}
+ body #mHp small{min-width:0}
+ body #heroBoard #mReadout{grid-area:3/2;padding:5px var(--pad) max(5px,var(--safeB))}
+ body #heroBoard #mReadout .mMetrics strong{font-size:21px;margin-top:1px}
+ body #mReadout .mMetrics>span+span{padding-left:10px}
+ body #heroBoard #mReadout .mFoot{margin-top:0}
+ body #heroBoard #traceHZ{font-size:12px}
+}
+
+/* Keep the main readout within reach on low desktop and tablet windows. */
+@media(min-width:851px) and (max-height:719px){
+ body:has(#heroBoard)>header:not(.navBelow){height:62px}
+ body #heroBoard:has(#arena){height:auto;min-height:max(364px,calc(100svh - 192px));padding-block:7px}
+ body #heroBoard:not(.tracing) #arena #stage:not(.fullscreen) #traceToggle{right:20%}
+ body #heroBoard #arena{height:auto;align-self:stretch}
+ body #heroBoard #preamble #monsterTitle{font-size:calc(var(--fit)*min(8.6vw,10svh));margin-block:3px}
+ body #heroBoard #identity{margin-bottom:2px;padding-bottom:3px}
+ body #heroBoard #selectHunt{height:40px}
+ body #heroBoard #preamble :is(.heroLine,#essentials .field){height:36px}
+ body #heroBoard #quickPath :is(#quickMode,#pathDetail){height:36px;min-height:36px}
+ body #heroBoard #preamble #strikeBtn{padding-block:9px;margin-block:7px 4px}
+ body #heroBoard #preamble #dock button{padding-block:5px}
+ body #readout{min-height:129px;height:auto;padding-block:6px}
+ body #nowDps strong{font-size:54px;margin-top:5px}
+ body #briefMeat>div{margin-top:9px}
+}
+
+/* Short drawers retain the title, summary and all actions. Keep the centre
+   scrollable and allow the entire sheet to scroll at extreme zoom. */
+@media(min-width:851px) and (max-height:620px){
+ body #labDrawer .drawerHead,body #battle .battleHead{height:48px;padding:5px 16px;flex:none}
+ body #labDrawer .drawerHead small,body #battle .indexText{display:none}
+ body #labDrawer .drawerHead h2,body #battle #battleTitle{font-size:20px;margin:0}
+ body #battle #closeReport{width:36px;height:36px}
+ body #battle #battleMeta,body #labDrawer #liveBoard{padding:6px 16px;flex:none}
+ body #labDrawer #liveBoard>div{display:flex;align-items:baseline;gap:7px}
+ body #labDrawer #liveBoard>div+div{padding-left:10px}
+ body #labDrawer #liveBoard :is(strong,b){font-size:18px;margin:0}
+ body #labDrawer #kitEstimate{padding:0 16px 5px}
+ body #battle #reportNav{margin:0 16px}
+ body #battle #reportNav button,body #labDrawer #drawerTabs button{padding:8px 0;min-height:40px}
+ body #battle #reportScroll,body #labDrawer #drawerBody{padding:12px 16px 18px}
+ body #battle .battleFoot,body #labDrawer .drawerFoot{padding:6px 16px max(6px,env(safe-area-inset-bottom));flex:none}
+ body #battle .battleFoot .primary,body #labDrawer .drawerFoot button{padding:6px 14px;height:38px}
+}
+@media(min-width:526px) and (max-width:850px) and (max-height:540px){
+ body #battle #reportNav,body #labDrawer #drawerTabs{position:absolute;top:0;left:98px;right:74px;margin:0;height:45px}
+ body #battle #reportNav button,body #labDrawer #drawerTabs button{font-size:13px;height:45px}
+ body #battle .battleHead:before,body #labDrawer .drawerHead:before{width:94px}
+ body #battle #battleTitle,body #labDrawer .drawerHead h2{font-size:17px}
+ body #handBattle .mMetrics>span,body #handWorkshop .mMetrics>span{display:flex;gap:5px;align-items:baseline;padding-left:8px}
+ body #handBattle .mMetrics>span:first-child,body #handWorkshop .mMetrics>span:first-child{padding-left:0}
+ body #handBattle .mMetrics strong,body #handWorkshop .mMetrics strong{font-size:18px}
+ body #handBattle,body #handWorkshop{padding-block:7px 4px}
+ body #battle #reportScroll,body #labDrawer #drawerBody{padding-block:9px 14px}
+}
+@media(max-height:300px),(max-width:525px) and (max-height:400px){
+ body #battle,body #labDrawer{overflow:auto;overscroll-behavior:contain}
+ body #battle #reportScroll,body #labDrawer #drawerBody{flex:none;overflow:visible}
+}
+
+/* Landscape phones wider than the mobile breakpoint keep their stage
+   and full-screen control, with the same readings below the artwork. */
+@media(min-width:851px) and (max-height:590px){
+ body:has(#heroBoard)>header:not(.navBelow){height:54px}
+ body #heroBoard:has(#arena){min-height:max(248px,calc(100svh - 154px));padding-block:4px}
+ body #heroBoard #preamble :is(#serial,#monsterTitle){display:none}
+ body #heroBoard #preamble button#strikeBtn{margin-block:4px!important;padding-block:7px}
+ body #heroBoard #preamble #dock button{padding-block:3px}
+ body #readout{min-height:100px;padding-block:1px}
+ body #readout #nowDps strong{font-size:38px;margin-top:1px}
+ body #readout .estimateTag{font-size:11px;max-width:none;line-height:1.2;margin-top:2px}
+ body #readout #briefMeat>div{margin-top:4px}
+ body #readout #briefMeat b{font-size:23px}
+ body #arena #stage:not(.fullscreen) :is(.focus,#traceToggle){top:0}
+ body #arena #stage:not(.fullscreen) #fieldGuide .partText{font-size:13px;padding-block:5px}
+ body #readout #secondary{padding-block:4px}
+}
+@media(min-width:851px) and (max-width:930px) and (max-height:719px){
+ body>header .brand{font-size:23px;gap:6px}
+ body>header .actions .actionSuffix{display:none}
 }

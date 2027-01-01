@@ -28,6 +28,8 @@ function hub({dir,web,mode='hunterpie',sessionPath=path.join(dir,'session.json')
  CREATE TABLE IF NOT EXISTS meta(epoch TEXT);
  INSERT INTO meta SELECT hex(randomblob(16)) WHERE NOT EXISTS(SELECT 1 FROM meta);`)
  const epoch=()=>db.prepare('SELECT epoch FROM meta').get().epoch
+ const latestSeq=()=>db.prepare('SELECT coalesce(max(seq),0) AS n FROM hunts').get().n
+ const matches=rev=>rev?.epoch===epoch()&&rev.seq===latestSeq()&&rev.count===db.prepare('SELECT count(*) AS n FROM hunts').get().n
  const insert=db.prepare('INSERT OR IGNORE INTO hunts(id,raw) VALUES(?,?)')
  const changes=db.prepare('SELECT seq,raw FROM hunts WHERE seq>? ORDER BY seq')
  const endings=new Set()
@@ -115,10 +117,11 @@ function hub({dir,web,mode='hunterpie',sessionPath=path.join(dir,'session.json')
   lan=server
   lanInfo={url:'https://'+ip+':'+server.address().port,fp:cert.fingerprint256}
  }
- function writeRows(rows,settlement=false){
+ function writeRows(rows,settlement=false,revision){
   const added=[]
   db.exec('BEGIN IMMEDIATE')
   try{
+   if(revision!==undefined&&!matches(revision)){db.exec('ROLLBACK');return null}
    for(const raw of rows){
     const row=validate(raw)
     if(row.source!==mode)throw Error('来源不符')
@@ -229,14 +232,25 @@ function hub({dir,web,mode='hunterpie',sessionPath=path.join(dir,'session.json')
     case '/api/demo':
      if(mode!=='demo')return reply(403,'正式库禁用示例')
      return reply(200,{added:writeRows([example(crypto.randomInt(1000),data.target,data.weapon)])})
-    case '/api/import':
+    case '/api/import':{
      if(data.format!=='riftbound-2'||!Array.isArray(data.records))throw Error()
-     return reply(200,{added:writeRows(data.records)})
+     const added=writeRows(data.records,false,data.revision)
+     return added===null?reply(409,'战报已变化，未导入。请重新核对。'):reply(200,{added})
+    }
     case '/api/delete':
-     if(data.all===true){db.exec('DELETE FROM hunts');clearEnd()}
-     else db.prepare('DELETE FROM hunts WHERE id=?').run(data.id)
-     db.exec('UPDATE meta SET epoch=hex(randomblob(16))')
-     emit('removed',{epoch:epoch(),id:data.all?null:data.id})
+     // A mobile copy must never reconnect with an old cursor after a delete.
+     db.exec('BEGIN IMMEDIATE')
+     try{
+      if(!matches(data.revision)){
+       db.exec('ROLLBACK')
+       return reply(409,'战报已变化，未删除。请重新核对后再操作。')
+      }
+      if(data.all===true)db.exec('DELETE FROM hunts')
+      else if(!db.prepare('DELETE FROM hunts WHERE id=?').run(data.id).changes)throw Error()
+      db.exec('UPDATE meta SET epoch=hex(randomblob(16));COMMIT')
+     }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
+     if(data.all===true)clearEnd()
+     emit('removed',{epoch:epoch(),seq:latestSeq(),id:data.all===true?null:data.id})
      break
     case '/api/lan':
      if(data.start){try{await startLan(data.ip)}catch{return reply(400,'无法启用局域网，请检查 OpenSSL、证书和局域网端口')}}

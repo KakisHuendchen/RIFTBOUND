@@ -8,7 +8,9 @@ const archiveLink=(()=>{
  if(key&&mobile)history.replaceState(null,'',location.pathname)
  const headers=admin?{Authorization:'Bearer '+host}:{}
  let online=false,status='',info={},code='',epoch='',seq=0,conn,db,records=new Map()
- let change=()=>{},temporary=null
+ let change=()=>{},temporary=null,stale=false,ordered=null
+ const list=()=>ordered??=Object.freeze([...records.values()].sort((a,b)=>b.at-a.at))
+ const storageWarning='手机离线记录未保存完整。请检查可用空间后重新连接，以重新同步全部记录。'
  async function post(route,data){
   const res=await fetch('/api/'+route,{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify(data),redirect:'error'})
   const body=await res.json()
@@ -25,42 +27,58 @@ const archiveLink=(()=>{
     const txn=db.transaction(['records','state'])
     const all=txn.objectStore('records').getAll(),state=txn.objectStore('state').get('cursor')
     txn.oncomplete=()=>{
-     if(state.result){
-      epoch=state.result.epoch;seq=state.result.seq
-      for(const r of all.result)records.set(r.id,archiveCore.validate(r))
-     }
-     ok()
+     try{
+      if(state.result){
+       const valid=all.result.map(r=>archiveCore.validate(r))
+       epoch=state.result.epoch;seq=state.result.seq
+       for(const r of valid)records.set(r.id,r)
+       ordered=null
+      }
+      ok()
+     }catch(e){stale=true;no(e)}
     }
     txn.onabort=no
    }
   })
  }
- function save(items,reset,remove){
-  if(!db)return
-  const t=db.transaction(['records','state'],'readwrite'),s=t.objectStore('records')
-  if(reset)s.clear()
-  if(remove)s.delete(remove)
-  for(const {row} of items)s.put(row)
-  t.objectStore('state').put({epoch,seq},'cursor')
-  t.onabort=()=>{status='手机存储空间不足，本次更改未离线保存';change()}
+ async function save(items,reset,remove,nextEpoch,nextSeq){
+  // Never commit a cursor past a failed batch. Keep showing the live feed,
+  // but require a complete snapshot before resuming incremental writes.
+  if(mobile&&(!db||stale&&!reset)){stale=true;return}
+  if(db){
+   try{
+    await new Promise((resolve,reject)=>{
+     const t=db.transaction(['records','state'],'readwrite'),s=t.objectStore('records')
+     t.oncomplete=resolve;t.onabort=reject
+     try{
+      if(reset)s.clear()
+      if(remove)s.delete(remove)
+      for(const {row} of items)s.put(row)
+      t.objectStore('state').put({epoch:nextEpoch,seq:nextSeq},'cursor')
+     }catch(e){t.abort();reject(e)}
+    })
+   }catch{stale=true;return}
+  }
+  epoch=nextEpoch;seq=nextSeq;stale=false
  }
- function receive(event,data){
+ async function receive(event,data){
   if(event==='records'){
    if(Object.hasOwn(data,'temporary'))temporary=data.temporary===null?null:archiveCore.temporary(data.temporary)
-   if(data.reset){records.clear();seq=0}
-   epoch=data.epoch
-   for(const {row,seq:n} of data.items){records.set(row.id,archiveCore.validate(row));seq=Math.max(seq,n)}
-   if(data.reset||data.items.length)save(data.items,data.reset)
+   let next=data.reset?0:seq
+   if(data.reset)records.clear()
+   if(data.reset||data.items.length)ordered=null
+   for(const {row,seq:n} of data.items){records.set(row.id,archiveCore.validate(row));next=Math.max(next,n)}
+   if(data.reset||data.items.length)await save(data.items,data.reset,null,data.epoch,next)
    online=true;status=''
   }
   if(event==='ended')temporary=archiveCore.temporary(data)
   if(event==='discard')temporary=null
   if(event==='admin')info=data
   if(event==='removed'){
-   epoch=data.epoch
+   ordered=null
    if(data.id)records.delete(data.id)
-   else {records.clear();seq=0}
-   save([],!data.id,data.id)
+   else records.clear()
+   await save([],!data.id,data.id,data.epoch,data.seq??(data.id?seq:0))
   }
   if(event==='revoked'){temporary=null;status='电脑已解除配对，本机保留此前记录';online=false}
   change()
@@ -70,7 +88,7 @@ const archiveLink=(()=>{
   conn?.abort()
   const c=conn=new AbortController()
   try{
-   const res=await fetch('/api/events?since='+seq+'&epoch='+encodeURIComponent(epoch),{headers,signal:c.signal,redirect:'error'})
+   const res=await fetch('/api/events?since='+(stale?0:seq)+'&epoch='+encodeURIComponent(stale?'':epoch),{headers,signal:c.signal,redirect:'error'})
    if(!res.ok)throw Error(mobile?'请使用电脑上的二维码配对':'请重新打开本机页面')
    const reader=res.body.pipeThrough(new TextDecoderStream()).getReader()
    let rest=''
@@ -80,8 +98,9 @@ const archiveLink=(()=>{
     const chunks=(rest+value).split('\n\n')
     rest=chunks.pop()
     for(const part of chunks){
+     if(c.signal.aborted)return
      const [type,body]=part.split('\n')
-     receive(type.slice(7),JSON.parse(body.slice(6)))
+     await receive(type.slice(7),JSON.parse(body.slice(6)))
     }
    }
   }catch(e){if(!c.signal.aborted)status=e instanceof TypeError?'已离线，显示本机记录':e.message}
@@ -110,6 +129,16 @@ const archiveLink=(()=>{
   else connect()
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!online&&!code)connect()})
  }
- function erase(){records.clear();temporary=null;seq=0;epoch='';save([],true);change()}
- return {init,connect,post,admin,mobile,host,portable,erase,get list(){return [...records.values()].sort((a,b)=>b.at-a.at)},get state(){return {online,info,status,code,offline,temporary}}}
+ async function erase(expected=list()){
+  conn?.abort();online=false
+  try{
+   await journalBackup.remove(db,'',expected,'state',s=>s.delete('cursor'))
+   records.clear();ordered=null;temporary=null;status='已清除手机副本。'
+   stale=false;epoch='';seq=0
+  }catch(e){status=e.stale?'手机副本已变化，未清除。请刷新后重新核对。':'无法确认手机副本已清除。'}
+  change()
+ }
+ return {init,connect,post,admin,mobile,host,portable,erase,get list(){return list()},
+  get revision(){return {epoch,seq,count:records.size}},
+  get state(){return {online,info,status:stale?[status,storageWarning].filter(Boolean).join(' '):status,code,offline:offline&&!stale,temporary}}}
 })()

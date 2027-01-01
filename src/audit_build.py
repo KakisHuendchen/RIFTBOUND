@@ -7,7 +7,7 @@ def audit(s,src):
  # A library search only needs the equipped skills and set counts. Share the
  # same aggregation with combat, without calculating paths or restoring a hunt.
  sub('function calcWithTriggers(config){','function gearSkills(config){')
- sub(' let gun=kit.prep(item(0))',' return {sk,fx:setFX.gather(config,sk)}}\nfunction calcWithTriggers(config){const {sk,fx}=gearSkills(config);let gun=kit.prep(item(0))')
+ sub(' let gun=kit.prep(item(0))',' return {sk,fx:setFX.gather(config,sk)}}\nfunction calcWithTriggers(config,equippedSkills=gearSkills(config)){const {sk,fx}=equippedSkills;let gun=kit.prep(item(0))')
  sub('let baseAtk=ext.cat','let baseAtk=fx.atkMul*ext.cat')
  sub('let raw=scaledBase+ext.flat+(w===8&&config.axePower&&config.tech>=2?10:0)','let raw=scaledBase+ext.flat+fx.extraAttack+(w===8&&config.axePower&&[2,3].includes(config.tech)?10:0)')
  sub('let emul=[1,1,1.1,1.2][ev],eadd=([0,40,50,60][ev]+ele+be)/10',"""let emul=fx.elMul*[1,1,1.1,1.2][ev],eadd=([0,40,50,60][ev]+ele+be)/10+(gun[7]==='龙'?[0,8,12,18][fx.convert]:0)""")

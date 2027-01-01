@@ -1,0 +1,153 @@
+/* Keep the advice inside the archive. The calculator's main controls do not move. */
+#rbJournal .jrQuickActions{display:flex;gap:9px;flex:none}
+#rbJournal .jrQuickActions button{min-height:44px;font-size:14px}
+#rbJournal .jrAdviceLink{border-color:#a19e93;color:#fff7eb}
+#rbJournal .jrAdviceLink:hover{background:#fff8eb;color:#922b13}
+#rbJournal .jrQuickActions button:focus-visible,#rbJournal .jrAdvice :is(button,summary):focus-visible{outline:3px solid #c84a2c;outline-offset:3px}
+#rbJournal .jrQuickActions button:focus-visible{outline-color:#ffd3ac}
+#rbJournal :is(.jrQuickActions,.jrTrial) button:disabled{opacity:.65;cursor:wait}
+#rbJournal .jrQuickActions .jrCancel.accent::after{display:none}
+#rbJournal :is(.jaPending,.jrTrialPending){display:flex;align-items:center;gap:12px;line-height:1.6}
+#rbJournal .jrTrialPending{margin-block:12px;font-size:14px;font-weight:600}
+#rbJournal :is(.jaPending,.jrTrialPending) progress{width:clamp(44px,13vw,105px);height:10px;flex:none;accent-color:#b33319}
+/* These classes are added only by the completed action, never by a redraw. */
+@media(prefers-reduced-motion:no-preference){
+ #rbJournal .jrResultIn{animation:jrResultIn 160ms ease-out}
+ #rbJournal .jaChanged{position:relative}
+ #rbJournal .jaChanged::after{
+  content:"";position:absolute;left:0;bottom:-1px;width:min(100%,7em);height:2px;
+  background:#ffab8a;pointer-events:none;transform-origin:left;opacity:0;
+  animation:jaUnderline 360ms ease-out
+ }
+ #rbJournal .jaChanged[data-ja=place]::after{width:min(100%,11em)}
+ #rbJournal .jaChanged[data-ja=gain]::after{bottom:-4px}
+ @keyframes jaUnderline{
+  from{opacity:.45;transform:scaleX(.25)}
+  38%{opacity:1;transform:scaleX(1)}
+  to{opacity:0;transform:scaleX(1)}
+ }
+ @keyframes jrResultIn{from{opacity:.76}to{opacity:1}}
+}
+#rbJournal .jrAdvice{--rust:#b33319;--rule:#d9d3c7;font-variant-numeric:tabular-nums;min-width:0}
+#rbJournal .jaHeader,#rbJournal .jaCaption,#rbJournal .jaScope,#rbJournal .jaApply{display:flex;align-items:center;gap:14px}
+#rbJournal .jaHeader{margin:14px 0 9px}
+#rbJournal .jrSample{display:block;margin:8px 0 12px;color:#635e54;font-size:13px;line-height:1.6}
+#rbJournal .jrTrial>.jrLine{flex-wrap:wrap}
+#rbJournal .jrTrial [data-key=scope]{max-width:100%}
+#rbJournal [data-do=timeline]:focus-visible{outline:2px solid #ad321d;outline-offset:2px}
+#rbJournal .jaHeader h2{font-size:25px;outline:none;padding-left:15px;border-left:1px solid #b9b3a7}
+#rbJournal .jaScope{margin-left:auto;gap:0;padding:3px;border:1px solid #ccc6ba;border-radius:6px}
+#rbJournal .jaScope button{border:0;border-radius:3px;min-height:32px;padding:6px 19px}
+#rbJournal .jaScope button[aria-pressed=true]{background:#b8321b;color:white}
+#rbJournal .jaCaption{justify-content:space-between;margin:10px 0 12px;font-size:13px;font-weight:600;color:#655f54}
+#rbJournal .jaHero{isolation:isolate;position:relative;overflow:hidden;background:linear-gradient(106deg,#1b1c1b 40%,#373732);border-radius:8px;color:white}
+#rbJournal .jaHero:before{content:"";position:absolute;inset:0 -1% 0 auto;width:36%;transform:skew(-21deg);background:repeating-linear-gradient(0deg,#bd321b 0 14px,#b93119 14px 16px);z-index:-2}
+#rbJournal .jaHero img{position:absolute;z-index:-1;inset:-19% 0 auto auto;width:43%;height:142%;object-fit:contain;filter:drop-shadow(0 9px 10px #0005)}
+#rbJournal .jaBody{max-width:62%;padding:24px 32px 23px;overflow-wrap:anywhere}
+#rbJournal .jaBody small{color:#dad8ce;letter-spacing:.4px;font-size:13px}
+#rbJournal .jaBody h3{font-size:clamp(25px,2.45vw,35px);margin:8px 0 4px}
+#rbJournal .jaBody h3 span{display:inline-block}
+#rbJournal .jaBody h3 i{color:#ff825c;font-weight:400;font-style:normal;padding-inline:3px}
+#rbJournal .jaLocation{display:flex;gap:1px 14px;flex-wrap:wrap;font-size:14px;line-height:1.6;color:#e6e1d7}
+#rbJournal .jaLocation span{white-space:nowrap}
+#rbJournal .jaScores{display:flex;width:fit-content;max-width:100%;padding-top:19px;gap:clamp(18px,2.6vw,36px)}
+#rbJournal .jaScores>div+div{padding-left:clamp(18px,2.6vw,36px);border-left:1px solid #ffffff38}
+#rbJournal .jaScores b{display:block;font:800 clamp(28px,2.85vw,42px)/1 Arial,sans-serif;letter-spacing:-1px;margin-top:5px}
+#rbJournal .jaScores>div:last-child:not(:first-child) b{color:#ff956e}
+#rbJournal .jaGrid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:18px 0}
+#rbJournal .jaGrid>section{background:#fffbf3;border:1px solid var(--rule);border-radius:8px;padding:20px 24px;min-width:0}
+#rbJournal .jaGrid>section:only-child{grid-column:1/-1}
+#rbJournal .jaGrid .jrLine{margin:0 0 12px}
+#rbJournal .jrSuggestions button{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;border-radius:0;border:0;border-top:1px solid var(--rule);padding:10px 12px;color:#272720}
+@media(hover:hover){#rbJournal .jrSuggestions button:hover{background:#f4ebdf}}
+#rbJournal .jrSuggestions button[aria-pressed=true]{background:#f5e6da;box-shadow:inset 3px 0 var(--rust);color:var(--rust)}
+#rbJournal .jaSlot{display:grid;place-items:center;background:#eae5dc;color:#33322b;border-radius:3px;width:36px;height:36px}
+#rbJournal [aria-pressed=true] .jaSlot{background:var(--rust);color:#fff}
+#rbJournal .jaSlot svg{width:23px;height:23px}
+#rbJournal .jrSuggestions strong{font-size:16px}
+#rbJournal .jrSuggestions button small{color:#635e54;font-weight:500;margin-top:2px;white-space:normal}
+#rbJournal .jrSuggestions button b{font:700 21px Arial,sans-serif}
+#rbJournal .jaApply{border-top:1px solid var(--rule);padding-top:14px}
+#rbJournal .jaApply .accent{min-height:44px;min-width:38%;font-size:15px}
+#rbJournal .jaApply small,#rbJournal .jaEvidence small{color:#6a6459}
+#rbJournal .jaImpact{display:grid;grid-template-columns:1fr 1.45fr 1fr;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--rule)}
+#rbJournal .jaImpact strong{font-size:15px}
+#rbJournal .jaImpact>b{font:700 21px Arial,sans-serif;text-align:right}
+#rbJournal .jaImpact small{margin-top:2px}
+#rbJournal .jaCompare{font-size:14px}
+#rbJournal .jaCompare b{color:var(--rust)}
+#rbJournal .jaGauge{margin:10px 0 4px;background:#e3ded2;height:6px;position:relative}
+#rbJournal .jaGauge:before{content:"";display:block;width:var(--observed);height:100%;background:#c33920}
+#rbJournal .jaGauge:after{content:"";position:absolute;left:clamp(0px,var(--preset),calc(100% - 2px));width:2px;top:-3px;bottom:-3px;background:#292723}
+#rbJournal .jaTableHead{color:#656055;font-size:12px;padding:2px 0 9px}
+#rbJournal .jaTableHead span:last-child{text-align:right}
+#rbJournal .jaEvidence p{font-size:14px;font-weight:600;color:#312f29;margin:16px 0 7px}
+#rbJournal .jaMethod{font-size:14px}
+#rbJournal .jaMethod summary{cursor:pointer;padding:8px 0;color:#963219;font-weight:650;width:fit-content}
+#rbJournal .jaMethod p{margin:6px 0}
+#rbJournal p.jaNote{font-size:13px;margin-bottom:0;border-left:3px solid var(--rust);padding-left:10px}
+@media(max-width:1050px){
+ #rbJournal .jaGrid{gap:12px}
+ #rbJournal .jaGrid>section{padding:16px}
+ #rbJournal .jaBody{padding:20px 23px}
+ #rbJournal .jaHero img{height:115%;top:-8%}
+ #rbJournal .jaApply{gap:8px}
+ #rbJournal .jaApply small{font-size:11px}
+}
+@media(min-width:851px) and (max-width:990px){
+ #rbJournal .jrQuick{display:grid;gap:10px;padding:16px 25px}
+ #rbJournal .jrQuickActions button{flex:1}
+}
+@media(max-width:850px){
+ #rbJournal .jaGrid{grid-template-columns:1fr;margin:12px 0}
+ #rbJournal .jaHeader h2{font-size:20px}
+ #rbJournal .jaBody{max-width:73%}
+ #rbJournal .jaHero img{right:-8%}
+ #rbJournal .jaHero:before{right:-10%}
+ #rbJournal .jaScores small{font-size:12px}
+ #rbJournal .jaScores>div+div{padding-left:14px}
+ #rbJournal .jaScope button{padding:5px 12px}
+ #rbJournal .jaCaption{font-size:12px}
+}
+@media(max-width:600px){
+ #rbJournal .jrQuickActions{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:8px}
+ #rbJournal .jrQuickActions button:only-child{grid-column:1/-1}
+ #rbJournal .jrQuickActions .accent{padding-inline:5px;font-size:13px;white-space:normal}
+ #rbJournal .jaHeader{gap:8px}
+ #rbJournal .jaHeader h2{font-size:18px;padding-left:9px}
+ #rbJournal .jaHeader .textBtn{font-size:12px;padding-inline:0}
+ #rbJournal .jaScope button{font-size:12px;padding:5px 9px}
+ #rbJournal .jaBody{max-width:none;padding:18px 16px 15px}
+ #rbJournal .jaHero:before{inset:0 -8% 26% auto;width:40%}
+ #rbJournal .jaHero img{width:49%;height:83%;top:-7%;right:-10%}
+ #rbJournal .jaHero:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#21211f 25%,transparent 60%),linear-gradient(90deg,#1b1c1b 5%,#1b1c1be6 45%,transparent 80%);z-index:-1}
+ #rbJournal .jaBody h3{font-size:clamp(18px,5vw,23px);margin:8px 0;max-width:85%}
+ #rbJournal .jaBody h3 span:last-child{display:block;color:#ffab8a;margin-top:3px}
+ #rbJournal .jaBody small{font-size:11px;letter-spacing:0}
+ #rbJournal .jaBody>small{max-width:75%}
+ #rbJournal .jaLocation{font-size:12px;max-width:93%}
+ #rbJournal .jaLocation span:first-child{flex-basis:100%}
+ #rbJournal .jaScores{padding-top:16px;justify-content:space-between;gap:5px;width:100%}
+ #rbJournal .jaScores b{font-size:clamp(23px,6.9vw,32px)}
+ #rbJournal .jaScores>div+div{padding-left:10px}
+ #rbJournal .jaCaption{flex-wrap:wrap;gap:3px 9px;font-size:11px}
+ #rbJournal .jaGrid>section{padding:15px 13px}
+ #rbJournal .jaGrid :is(.jrLine small,.jrSuggestions small){font-size:11px}
+ #rbJournal .jrSuggestions button{padding:10px 9px;gap:8px;grid-template-columns:32px minmax(0,1fr) auto}
+ #rbJournal .jaSlot{width:32px;height:32px}
+ #rbJournal .jrSuggestions button b,#rbJournal .jaImpact>b{font-size:18px}
+ #rbJournal .jrSuggestions strong{font-size:14px}
+ #rbJournal .jaApply .accent{padding-inline:8px;font-size:14px}
+ #rbJournal .jaCompare{font-size:13px}
+ #rbJournal .jaImpact{grid-template-columns:1fr 1.4fr .8fr;gap:7px}
+ #rbJournal .jaTableHead{font-size:11px}
+ #rbJournal .jaEvidence p{font-size:13px}
+}
+@media(max-width:360px){
+ #rbJournal .jaScope button{padding-inline:5px}
+ #rbJournal .jaHeader{gap:5px}
+ #rbJournal .jaApply{flex-direction:column;align-items:start}
+ #rbJournal .jaApply .accent{width:100%}
+ #rbJournal .jaApply br{display:none}
+ #rbJournal .jaScores small{font-size:10px}
+}

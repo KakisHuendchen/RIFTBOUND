@@ -26,7 +26,7 @@ function triggersPanel(){
  const manual=[],automatic=[]
  const toggle=(i,name,label,on,locked=false)=>{
   let state=locked?' disabled':''
-  return '<div class="condition"><div><b>'+name+'</b><small>'+label+'</small></div><button type="button" class="switch" role="switch" aria-label="'+name+'" aria-checked="'+!!on+'"'+state+(locked?'':' onclick="toggleTrigger('+i+','+(!on)+')"')+'></button></div>'
+  return '<div class="condition"><div><b>'+name+'</b><small>'+label+'</small></div><button type="button" class="switch" id="trigger_'+i+'" role="switch" aria-label="'+name+'" aria-checked="'+!!on+'"'+state+(locked?'':' onclick="toggleTrigger('+i+','+(!on)+')"')+'></button></div>'
  }
  if(sk[4])automatic.push(toggle(4,'挑战者',mode?(training()?'木桩模拟怒后 · 生效':'怒后 · 自动生效'):'怒前 · 未生效',!!mode,true))
  if(sk[3]){
@@ -61,7 +61,7 @@ function triggersPanel(){
  setFX.controls()
  const other=new Set()
  for(const id of config.gear.concat(config.gems.flat()))for(const [n] of pieces[id]||[])if(/锁刃刺击|属性吸收|蓄击强化/.test(n))other.add(n)
- box.innerHTML='<div class="row"><h2>条件技能</h2>'+(manual.some(x=>x.id!==23)?'<button type="button" class="flat" onclick="resetCoverageOverrides(config);loadGear()">恢复增益设置</button>':'')+'</div>'+summary+automatic.join('')+manual.map(x=>x.html).join('')+
+ webActions.redraw(box,'<div class="row"><h2>条件技能</h2>'+(manual.some(x=>x.id!==23)?'<button type="button" class="flat" id="trigger_reset" onclick="resetCoverageOverrides(config);loadGear()">恢复增益设置</button>':'')+'</div>'+summary+automatic.join('')+manual.map(x=>x.html).join('')+
  (!manual.length?'<small>当前没有可手动切换的技能</small>':'<small>开关模拟技能发动前后。'+(sk[23]?'力量解放的覆盖率仅用于「分析 → 伤害总览」的整场估算，耐力节省不折算为 DPS。':'')+'</small>')+
- (other.size?'<small class="omitted">未计入公式 · '+[...other].map(esc).join('、')+'</small>':'')
+ (other.size?'<small class="omitted">未计入公式 · '+[...other].map(esc).join('、')+'</small>':''))
 }

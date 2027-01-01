@@ -42,14 +42,19 @@ function rbTrial(b,targetId,apply,seconds){
   const k=config.move===2?'':kit.timeKey(combo.k)
   const hasTime=!!(k?config.durations?.[k]:config.time[config.move])
   const score=()=>latentReport()?.mean??((cur[0].all*(1-rate/100)+cur[1].all*(rate/100))/(combo.sec||1))
-  const before=score()
+  const before=score(),boost=triggerConfig(config).boost
+  const preset={rage:rate,counter:boost[4],evade:boost[5],fury:boost[7],latent:latentReport()?.coverage}
   rate=apply(stats.sk,config,rate)
   if(!Number.isFinite(rate)||rate<0||rate>100)throw Error('怒态占比超出范围')
   loadGear()
   const after=score(),build=pack()
   if(!Number.isFinite(before)||!Number.isFinite(after))throw Error('参数超出范围')
   restore(build,true)
-  return {before,after,hasTime,sec:combo.sec||0,move:combo.name,build,parts:zone.map(i=>rows[i][1])}
+  const paths=cur.map(c=>c.path.map(r=>r[1]))
+  const routeIds=cur.map(c=>c.path.map(r=>rows.indexOf(r)))
+  const piercing=!!combo.k&&!combo.seq&&combo.k!=='spread'&&combo.num>1
+  return {before,after,hasTime,sec:combo.sec||0,move:combo.name,build,parts:zone.map(i=>rows[i][1]),
+   preset,paths,routeIds,piercing,levels:stats.sk.slice()}
  })
 }
 function rbProbe(b){
@@ -72,7 +77,8 @@ function rbProbe(b){
   const applied=w===13||ranged||kit.sword()
   const statusName=status?.[0]||(applied&&/^(毒|麻痹|睡眠|爆破)[瓶弹]/.exec(coating)?.[1])||''
   const attackLabel=status?'基础'+status.join(' '):gun[7]!=='无'?gun[7]+'属性':statusName?'':'物理'
-  return {h,b:result,act,bonus,detail,element:gun[7],raw:gun[5],elem:gun[8],status,statusName,attackLabel,coating,ammoFallback,scores:cur.map(c=>c.all),affinity:affinity.length?[...new Set([Math.min(...affinity),Math.max(...affinity)])].join('–')+'%':'—',route:cur.map(c=>c.path.map(v=>v[1])),routeIds:cur.map(c=>c.path.map(v=>rows.indexOf(v))),pierce:!!combo.k}
+  const bowCoatings=w===13?kit.coatings().map(name=>name+'瓶'):null
+  return {h,b:result,act,bonus,detail,element:gun[7],raw:gun[5],elem:gun[8],status,statusName,attackLabel,coating,bowCoatings,ammoFallback,scores:cur.map(c=>c.all),affinity:affinity.length?[...new Set([Math.min(...affinity),Math.max(...affinity)])].join('–')+'%':'—',route:cur.map(c=>c.path.map(v=>v[1])),routeIds:cur.map(c=>c.path.map(v=>rows.indexOf(v))),pierce:!!combo.k}
  })
 }
 function rbWeakness(wp,el,statusName){

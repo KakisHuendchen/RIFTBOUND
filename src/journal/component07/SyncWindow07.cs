@@ -91,7 +91,8 @@ internal sealed class SyncWindow07 : Window
 {
     private readonly Relay07 relay;
     private readonly StackPanel stack = new() { Margin=new Thickness(28,24,28,24) };
-    private readonly TextBlock state;
+    private readonly TextBlock state, heading;
+    private readonly TextBlock? queue;
     private readonly TextBox code = new() {
         MaxLength=6, FontSize=30, FontWeight=FontWeights.Bold, Padding=new Thickness(12,8,12,8),
         HorizontalContentAlignment=HorizontalAlignment.Center, Margin=new Thickness(0,14,0,0)
@@ -122,11 +123,11 @@ internal sealed class SyncWindow07 : Window
         Background=Colour(241,238,229);
         Content=new ScrollViewer { Content=stack, VerticalScrollBarVisibility=ScrollBarVisibility.Auto };
         Label("RIFTBOUND   /   狩猎档案 Beta",17,red,true);
-        Label(link.Token == null ? "输入官网上的六位码":"自动同步已开启",26,ink,true);
+        heading=Label(!link.HasPair ? "输入官网上的六位码":link.Blocked ? "同步已暂停":"自动同步已开启",26,ink,true);
         Label("仅在狩猎结束时发送本人任务结果、武器、怪物、伤害、用时、DPS 和技能生效时段。队友信息不会发送。",14,ink);
         Label("官网存入浏览器后，服务器删除已接收的战报。尚未收取的成功战报暂存最多 7 天。断网仅缓存成功战报，下场或下次启动补发。失败和退出仅供临时查看。",14,ink);
         Label("数据接收方  "+relay.Relay,13,ink);
-        if (link.Token == null)
+        if (!link.HasPair)
         {
             Label("输完即同意同步。关闭窗口可跳过。",14,red,true);
             stack.Children.Add(code);
@@ -135,10 +136,11 @@ internal sealed class SyncWindow07 : Window
         }
         else
         {
-            Label("待发送的成功战报   "+link.Pending+" 场",15,ink,true);
+            queue=Label(QueueSummary(),15,ink,true);
             ActionButton("打开官网查看战报",(_,_)=>Visit(relay.Site+"/?hunts"));
+            ActionButton("用原配对重试待发战报",Retry);
         }
-        ActionButton(link.Token==null?"暂不启用，以后不再提示":"停止同步并解除配对",Pause);
+        ActionButton(!link.HasPair?"暂不启用，以后不再提示":"停止同步并解除配对",Pause);
         state=Label(link.Status,14,red,true);
         Label("以后在 HunterPie 主窗口按 Ctrl + Shift + J 管理配对。",13,ink);
         Closing+=(_,e)=>{ if (busy) e.Cancel=true; };
@@ -151,7 +153,7 @@ internal sealed class SyncWindow07 : Window
     }
     private void Issue()
     {
-        if (busy || relay.Token != null) return;
+        if (busy || relay.HasPair) return;
         string url=relay.Link();
         code.Clear(); issued=true;
         state.Text="请切回这里输入官网显示的六位码。";
@@ -159,6 +161,7 @@ internal sealed class SyncWindow07 : Window
         Visit(url);
     }
     private void Busy(bool value) { busy=value; stack.IsEnabled=!value; }
+    private string QueueSummary() => $"待发送的成功战报 {relay.Pending} 场　已隔离 {relay.Rejected} 场";
     private async void Pair(object sender, TextChangedEventArgs e)
     {
         if (busy || code.Text.Length!=6) return;
@@ -176,11 +179,26 @@ internal sealed class SyncWindow07 : Window
         code.Clear();
         if (ok) Close(); else code.Focus();
     }
+    private async void Retry(object sender,RoutedEventArgs e)
+    {
+        if (busy) return;
+        Busy(true);
+        state.Text="正在重试，请稍候…";
+        try
+        {
+            await relay.Retry();
+            heading.Text=relay.Blocked?"同步已暂停":"自动同步已开启";
+            if (queue!=null) queue.Text=QueueSummary();
+            state.Text=relay.Status;
+        }
+        catch { state.Text="无法重试，请检查本机文件权限。"; }
+        finally { Busy(false); }
+    }
     private async void Pause(object sender,RoutedEventArgs e)
     {
         if (busy) return;
-        if (relay.Token != null && MessageBox.Show(this,
-            "将清除本机待发战报，并请求服务端解除配对。已存入浏览器的历史保留。确认停止吗？",
+        if (relay.HasPair && MessageBox.Show(this,
+            "解除后中转会删除尚未领取的战报。本机待发和隔离文件将加密留在原设备，不能转到新配对。浏览器历史保留。确认停止吗？",
             Title,MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes) return;
         Busy(true);
         try

@@ -1,44 +1,96 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 const huntUI=(()=>{
- const core=archiveCore,link=archiveLink
+ const core=archiveCore,backup=journalBackup
+ const link=archiveLink.host||archiveLink.cloud?archiveLink:backup.localJournal()
  const root=document.createElement('dialog');root.id='rbJournal';root.setAttribute('aria-label','狩猎档案');document.body.append(root)
  const h=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
  const button=(id,text,c='',arg='')=>`<button type="button" data-do="${id}" data-arg="${h(arg)}" class="${c}">${text}</button>`
  const pct=v=>v==null?'—':+v.toFixed(1)+'%'
  const number=n=>n==null?'—':n.toFixed(1)
  const time=ms=>Math.floor(ms/60000)+'′'+String(Math.floor(ms/1000)%60).padStart(2,'0')+'″'
- const date=at=>new Date(at).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false})
+ const dateFormat=new Intl.DateTimeFormat('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false})
+ const date=at=>dateFormat.format(at)
  const select=(key,title,items,v)=>`<select data-key="${key}" aria-label="${title}">${items.map(([id,name])=>`<option value="${h(id)}" ${v===id?'selected':''}>${h(name)}</option>`).join('')}</select>`
  const filters={species:'',tier:'',weapon:'',metric:'dps',scope:'one'}
 
  const preview=!!document.querySelector('meta[name="rb-preview"]')
  const beta=link.host?'':'<span class="jrBeta">Beta</span>'
  let tab='book',selected='',demo=preview?core.examples():null,note='',invite=null,limit=16,expanded=false,arm=''
+ let incoming=null,volumes=[],fileCount=0,downloads=[],operation=0,busy=false
+ const localTitle=link.local?'离线试用库':link.cloud?'本机战报':link.mobile?'手机副本':'电脑档案'
+ const backupScope=()=>link.local?'offline':link.cloud?'07':link.mobile?'phone':'06-'+link.state.info.mode
  const title={book:'单场战报',counts:'狩猎统计',trend:'成长曲线',manage:'数据与设备'}
  const list=()=>demo||link.list
  const outcome={success:'任务完成',failed:'任务失败',abandoned:'中途退出'}
- let lastEnd='',showHistory=false
+ let lastEnd='',showHistory=false,index=null,moreRows=null,chart=null,cursor=''
 
  const viewTarget=()=>groups[target][0],viewWeapon=()=>types[w]
  function entry(){
   const nav=document.querySelector('header nav')
-  nav.querySelector('#reportEntry').insertAdjacentHTML('afterend','<button type="button" id="rbArchive">狩猎档案'+beta+'</button>')
+  nav.querySelector('#reportEntry,[data-open="0"]').insertAdjacentHTML('afterend','<button type="button" id="rbArchive">狩猎档案'+beta+'</button>')
   $('rbArchive').onclick=open
+  mobileEntry()
+  phoneSize.addEventListener('change',mobileEntry)
+ }
+ function mobileEntry(){
   if($('handNav')&&!$('mJournal')){
    $('mMenu').insertAdjacentHTML('beforebegin','<button id="mJournal" type="button" aria-label="狩猎档案'+(beta?' Beta':'')+'">档案'+beta+'</button>')
    $('mJournal').onclick=open
   }
  }
  const trial=createJournalTrial({core,root,list,filters,button,select,h,pct,number,draw})
- function open(){link.focus?.(true);reportUI.close();rift.close();trial.reset();draw();if(!root.open){root.showModal();root.querySelector('button')?.blur()};root.scrollTop=0}
- function clearFilters(){trial.reset();Object.assign(filters,{species:'',tier:'',weapon:''});limit=16}
- function options(values,all){return [['',all],...[...new Set(values)].map(v=>[v,v])]}
- function filtered(data){return data.filter(r=>(!filters.weapon||r.weapons.includes(filters.weapon))&&r.targets.some(t=>(!filters.species||core.species(t)===filters.species)&&(!filters.tier||t.split(' / ')[1]===filters.tier)))}
- function filterBar(data){
-  return `<div class="jrTools">${select('species','怪物',options(data.flatMap(r=>r.targets.map(core.species)),'全部怪物'),filters.species)}
-   ${select('tier','个体',options(data.flatMap(r=>r.targets.map(t=>t.split(' / ')[1])),'全部个体'),filters.tier)}
-   ${select('weapon','武器',options(data.flatMap(r=>r.weapons),'全部武器'),filters.weapon)}
-   ${button('reset','重置','textBtn')}<small>${filtered(data).length} 场</small></div>`
+ function open(){
+  link.focus?.(true);reportUI.close();rift.close();trial.reset();draw()
+  if(!root.open){root.showModal();root.querySelector('.jrNav .on')?.focus({preventScroll:true});chart?.mount()}
+  root.scrollTop=0
+ }
+ function clearFilters(){trial.reset();Object.assign(filters,{species:'',tier:'',weapon:''});limit=16;cursor=''}
+ function options(values,all){return [['',all],...Array.from(values,v=>[v,v])]}
+ // The stores return newly sorted arrays of immutable reports. Compare identities
+ // so replacing a report or changing source never reuses an old series.
+ function filterView(data){
+  if(!index||index.data.length!==data.length||data.some((r,i)=>index.data[i]!==r)){
+   const names=new Set(),tiers=new Set(),weapons=new Set(),states=new Set()
+   for(const r of data){
+    for(const target of r.targets){
+     const [name,tier]=target.split(' / ')
+     names.add(name);tiers.add(tier)
+    }
+    for(const name of r.weapons)weapons.add(name)
+    for(const key of Object.keys(r.states))states.add(key)
+   }
+   const metrics=[['dps','个人 DPS'],['duration','任务用时'],...Object.entries(core.labels).filter(([key])=>states.has(key)).map(([key,name])=>[key,name+'覆盖率'])]
+   index={data:data.slice(),names:options(names,'全部怪物'),tiers:options(tiers,'全部个体'),weapons:options(weapons,'全部武器'),metrics}
+   if(!metrics.some(([key])=>key===filters.metric))filters.metric='dps'
+  }
+  const {species,tier,weapon}=filters
+  if(!index.subset||index.species!==species||index.tier!==tier||index.weapon!==weapon){
+   const subset=!species&&!tier&&!weapon?index.data:data.filter(r=>(!weapon||r.weapons.includes(weapon))&&r.targets.some(t=>
+    (!species||t.startsWith(species+' / '))&&(!tier||t.endsWith(' / '+tier))))
+   Object.assign(index,{species,tier,weapon,subset,series:null})
+  }
+  return index
+ }
+ function filterBar(view){
+  return `<div class="jrTools">${select('species','怪物',view.names,filters.species)}
+   ${select('tier','个体',view.tiers,filters.tier)}
+   ${select('weapon','武器',view.weapons,filters.weapon)}
+   ${button('reset','重置','textBtn')}<small>${view.subset.length} 场</small></div>`
+ }
+ function firstRows(count,row){
+  if(count>limit)moreRows=el=>{
+   const start=limit
+   limit=Math.min(limit+40,count)
+   el.insertAdjacentHTML('beforebegin',rows(start,limit))
+   el.parentNode.children[start].focus({preventScroll:true})
+   if(limit===count){el.remove();moreRows=null}
+  }
+  function rows(start,end){
+   let markup=''
+   for(let i=start;i<end;i++)markup+=row(i)
+   return markup
+  }
+  return rows(0,Math.min(limit,count))+(count>limit?button('more','更多记录 ↓','textBtn'):'')
  }
  function overview(r){
   const [name,tier]=(r.targets[0]||'目标未识别 / 个体未知').split(' / '),art=r.targets.length?plates.studioAsset(name):null
@@ -60,7 +112,7 @@ const huntUI=(()=>{
   const rage=rows.find(x=>x.key==='rage')
   const row=x=>`<div class="jrSkill"><strong>${core.labels[x.key]}</strong><div class="jrTrack">${expanded?x.spans.map(([a,b])=>`<i title="${time(a)} – ${time(b)}" style="left:${a/r.duration*100}%;width:${(b-a)/r.duration*100}%"></i>`).join(''):`<i style="width:${x.coverage}%"></i>`}</div><b>${pct(x.coverage)}</b><small>${time(x.active)}</small></div>`
   const names=Object.entries(core.labels).filter(([key])=>key!=='rage').map(([,name])=>name)
-  return `<section class="jrBlock"><div class="jrLine"><h3>技能覆盖率</h3>${rows.length?button('timeline',expanded?'收起时间轴 ↑':'查看时间轴 ↓','textBtn'):''}</div>
+  return `<section class="jrBlock"><div class="jrLine"><h3>技能覆盖率</h3>${rows.length?`<button type="button" data-do="timeline" aria-expanded="${expanded}" class="textBtn">${expanded?'收起时间轴 ↑':'查看时间轴 ↓'}</button>`:''}</div>
    ${effects.map(row).join('')||'<p>本场没有记录到个人技能的生效时段。'+(r.result==='success'?'旧版战报缺少的时段无法补算。':'')+'</p>'}
    ${rage?'<div class="jrMonsterState"><small>怪物状态 · 不代表挑战者已生效</small>'+row(rage)+'</div>':''}
    ${expanded&&rows.length?`<div class="jrAxis"><span>0′00″</span><span>${time(r.duration/2)}</span><span>${time(r.duration)}</span></div>`:''}
@@ -69,15 +121,21 @@ const huntUI=(()=>{
    <small>只显示 HunterPie 记录到生效时段的项目。装备了某项技能，不一定会产生计时事件。</small></details></section>`
  }
  function book(data){
-  const subset=filtered(data),r=subset.find(x=>x.id===selected)||subset[0]
-  if(!r)return filterBar(data)+'<p class="jrEmpty">没有符合条件的记录，请调整筛选。</p>'
-  return filterBar(data)+`<div class="jrGrid"><aside><div class="jrLine"><h3>任务记录</h3>${button('latest','最新 ↓','textBtn')}</div><div class="jrScroll">
-  ${subset.slice(0,limit).map(x=>{
+  const view=filterView(data),{subset}=view,position=selected?subset.findIndex(x=>x.id===selected):-1,r=subset[position]||subset[0]
+  if(!r)return filterBar(view)+'<p class="jrEmpty">没有符合条件的记录，请调整筛选。</p>'
+  const {shortcut,panel,advice}=trial.render(r)
+  if(advice)return advice
+  // A point may link to the oldest hunt. Pin it instead of inserting thousands
+  // of newer reports just to reach that item.
+  const pin=position>=limit
+  return filterBar(view)+`<div class="jrGrid"><aside><div class="jrLine"><h3>任务记录</h3>${button('latest','最新 ↓','textBtn')}</div><div class="jrScroll">
+  ${firstRows(subset.length,i=>{
+   const x=pin&&i<=position?(i?subset[i-1]:r):subset[i]
    const [m,t]=x.targets[0].split(' / ')
    return button('select',`${portraits.logo(m,t)}<span><strong>${h(m)} <small>${h(t)}</small></strong><small>${date(x.at)} · ${h(x.weapons.join(' / ')||'未知')}</small></span><b>${number(x.dps)}<small>DPS</small></b>`,'jrEntry'+(x===r?' chosen':''),x.id)
-  }).join('')}${subset.length>limit?button('more','更多记录 ↓','textBtn'):''}</div></aside>
-  <article>${overview(r)}${timeline(r)}${trial.render(r)}
-  ${link.admin||link.cloud||demo?button('delete',demo?'从预览移除':'删除这场记录','textBtn',r.id):''}</article></div>`
+  })}</div></aside>
+  <article><div class="jrRecap">${overview(r)}${shortcut}</div>${timeline(r)}${panel}
+  ${link.admin||link.cloud||link.local||demo?button('delete',demo?'从预览移除':'删除这场记录','textBtn',r.id):''}</article></div>`
  }
  function counts(data){
   const {arms,monsters}=core.stats(data)
@@ -87,23 +145,148 @@ const huntUI=(()=>{
    <div class="jrCols">${render('武器场次',arms,'weapon')}${render('怪物狩猎数量',monsters,'species')}</div>`
  }
  function trend(data){
-  const subset=filtered(data).slice().reverse()
-  const k=filters.metric,metrics=[['dps','个人 DPS'],['duration','任务用时'],...Object.entries(core.labels).filter(([key])=>data.some(r=>Object.hasOwn(r.states,key))).map(([key,name])=>[key,name+'覆盖率'])]
-  const values=subset.map(r=>({r,v:['dps','duration'].includes(k)?r[k]:core.rows(r).find(x=>x.key===k)?.coverage})).filter(a=>a.v!=null)
-  const show=v=>k==='dps'?number(v):k==='duration'?time(v):pct(v)
-  const top=filterBar(data)+`<section class="jrBlock"><div class="jrLine"><h3>成长曲线</h3>${select('metric','查看指标',metrics,k)}</div>`
-  if(!values.length)return top+'<p>没有符合条件的实测值。</p></section>'
-  const nums=values.map(a=>a.v),min=nums.reduce((a,b)=>Math.min(a,b)),max=nums.reduce((a,b)=>Math.max(a,b))
-  const pts=values.map(({v},i)=>[values.length===1?360:20+i*680/(values.length-1),max===min?110:195-170*(v-min)/(max-min)])
-  const recent=nums.slice(-10),avg=recent.reduce((s,v)=>s+v,0)/recent.length
-  return top+`<div class="jrSummary">${[['最新',nums.at(-1)],['最佳',k==='duration'?min:max],['近 '+recent.length+' 场平均',avg]].map(([label,v])=>`<div><small>${label}</small><b>${show(v)}</b></div>`).join('')}</div>
-  <div class="jrChart"><svg viewBox="0 0 720 220" role="img" aria-label="由左至右，按任务完成时间排序">
-  ${[25,110,195].map(y=>`<path d="M20 ${y}H700" stroke="#d9d6cc" stroke-dasharray="5 5"/>`).join('')}
-  <polyline points="${pts.join(' ')}" stroke="#bf361d" stroke-width="3.5" fill="none" stroke-linejoin="round"/>
-  ${pts.map(([x,y],i)=>`<circle data-do="point" data-arg="${values[i].r.id}" cx="${x}" cy="${y}" r="${pts.length>60?3:6}" stroke="#fff" stroke-width="2" fill="#bb381c"><title>${date(values[i].r.at)} · ${show(values[i].v)}</title></circle>`).join('')}</svg>
-  <div class="jrLine"><small>${date(values[0].r.at)}</small><small>${date(values.at(-1).r.at)}</small></div></div>
-  <p>只统计有读数的场次。多武器、多目标任务展示整场数值，不拆分到单把武器或单只怪物。</p>
-  ${values.slice(-limit).reverse().map(({r,v})=>button('point',`<small>${date(r.at)}</small> <span>${h(r.targets[0])} · ${h(r.weapons.join(' / '))}</span><b>${show(v)} ↗</b>`,'jrPoint',r.id)).join('')}${values.length>limit?button('more','更多记录'):''}</section>`
+  const view=filterView(data),k=filters.metric
+  if(!view.series||k!==view.metric){
+   view.series=core.trendSeries(view.subset,k)
+   view.metric=k
+  }
+  const {values,min,max,avg}=view.series,n=values.length
+  const show=k==='dps'?number:k==='duration'?time:pct
+  const top=filterBar(view)+`<section class="jrBlock jrTrend"><div class="jrLine"><h3>成长曲线</h3>${select('metric','查看指标',view.metrics,k)}</div>`
+  if(!n)return top+'<p>没有符合条件的实测值。</p></section>'
+  const metric=view.metrics.find(([key])=>key===k)[1]
+  chart=trendChart(view.series,show,metric)
+  const stats=[['最新',values.at(-1).v],['最佳',k==='duration'?min:max],['近 '+Math.min(10,n)+' 场平均',avg]]
+  return top+`<div class="jrSummary">${stats.map(([label,v])=>`<div><small>${label}</small><b>${show(v)}</b></div>`).join('')}</div>
+   ${chart.html}
+   <p>只统计有读数的场次。多武器、多目标任务展示整场数值，不拆分到单把武器或单只怪物。</p>
+   <div class="jrPoints">${firstRows(n,i=>{
+    const {r,v}=values[n-1-i]
+    return button('point',`<small>${date(r.at)}</small> <span>${h(r.targets[0])} · ${h(r.weapons.join(' / '))}</span><b>${show(v)} ↗</b>`,'jrPoint',r.id)
+   })}</div></section>`
+ }
+ function trendChart({values,min,max},show,metric){
+  const n=values.length,chosen=cursor||selected
+  let at=chosen?values.findIndex(x=>x.r.id===chosen):-1
+  if(at<0)at=n-1
+  let host,svg,range,openPoint,zoom,observer,frame=0,width=0,zoomed=false
+  let start,end,indices,vertices,circles,highlight,extra
+  const html=`<figure class="jrChart">
+   <svg role="img" aria-label="${metric}，按完成时间从早到晚" aria-describedby="jrTrendHint"></svg>
+   <div class="jrLine jrDates"><small></small><small></small></div>
+   <figcaption id="jrTrendHint"></figcaption>
+   <div class="jrSeek" ${n===1?'hidden':''}>
+    <button type="button" aria-label="上一场">←</button>
+    <input type="range" min="1" max="${n}" step="1" value="${at+1}" aria-label="按完成时间选择战报">
+    <button type="button" aria-label="下一场">→</button>
+   </div>
+   <div class="jrReadout"><div><strong></strong><small></small></div>
+    <div><button type="button" class="textBtn jrZoom" hidden>局部放大</button>${button('point','查看战报 ↗','jrOpenPoint')}</div></div>
+  </figure>`
+  const x=i=>start===end?width/2:14+(width-28)*(i-start)/(end-start)
+  const y=i=>max===min?100:184-168*(values[i].v-min)/(max-min)
+  const vertex=i=>x(i).toFixed(2)+','+y(i).toFixed(2)
+  const windowSize=()=>Math.max(3,Math.floor((width-28)/26)+1)
+  const windowStart=()=>zoomed?Math.max(0,Math.min(at-Math.floor(windowSize()/2),n-windowSize())):0
+  function plot(){
+   start=windowStart()
+   end=zoomed?Math.min(n-1,start+windowSize()-1):n-1
+   indices=zoomed?Array.from({length:end-start+1},(_,i)=>start+i):core.trendIndices(values,width-28)
+   vertices=indices.map(vertex)
+   svg.setAttribute('viewBox','0 0 '+width+' 200')
+   const sparse=indices.length<=windowSize()
+   svg.innerHTML=`${[16,100,184].map(v=>`<path d="M14 ${v}H${width-14}" stroke="#d9d6cc" stroke-dasharray="5 5"/>`).join('')}
+    <polyline stroke="#bf361d" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
+    ${indices.map(i=>`<circle data-do="point" data-arg="${h(values[i].r.id)}" cx="${x(i)}" cy="${y(i)}" r="${sparse?5:3}" stroke="#fff" stroke-width="1.5" fill="#bb381c"><title>${date(values[i].r.at)} · ${show(values[i].v)}</title></circle>`).join('')}`
+   circles=svg.querySelectorAll('circle')
+   extra=circles[0].cloneNode(true)
+   highlight=null
+   const dates=host.querySelector('.jrDates')
+   dates.firstElementChild.textContent=date(values[start].r.at)
+   dates.lastElementChild.textContent=end===start?'':date(values[end].r.at)
+   zoom.hidden=n<=windowSize()
+   zoom.textContent=zoomed?'查看全程':'局部放大'
+   const scope=zoomed?'第 '+(start+1)+'–'+(end+1)+' 场':indices.length<n?'全程保留首尾、峰谷和所选场次':'全程逐场显示'
+   host.querySelector('figcaption').textContent=scope+'。点圆点查看战报'+(n>1?'，拖动滑条或按左右键逐场查看。':'。')
+  }
+  function highlightPoint(){
+   const {r,v}=values[at],label='第 '+(at+1)+' / '+n+' 场 · '+metric+' '+show(v)
+   const detail=date(r.at)+' · '+r.targets[0]+' · '+(r.weapons.join(' / ')||'武器未知')
+   const readout=host.querySelector('.jrReadout')
+   readout.querySelector('strong').textContent=label
+   readout.querySelector('small').textContent=detail
+   openPoint.dataset.arg=r.id
+   range.value=at+1
+   range.setAttribute('aria-valuetext',label+'，'+detail)
+   range.previousElementSibling.setAttribute('aria-disabled',String(at===0))
+   range.nextElementSibling.setAttribute('aria-disabled',String(at===n-1))
+   // Move a single marker. Splice a missing vertex into the *display* path only.
+   const points=vertices.slice(),pos=indices.findIndex(i=>i>=at)
+   highlight?.classList.remove('jrPick','jrMarked')
+   if(indices[pos]!==at){
+    points.splice(pos,0,vertex(at))
+    extra.setAttribute('cx',x(at));extra.setAttribute('cy',y(at))
+    extra.dataset.arg=r.id
+    extra.firstElementChild.textContent=label+' · '+detail
+    highlight=extra
+   }else{
+    extra.remove()
+    highlight=circles[pos]
+   }
+   svg.querySelector('polyline').setAttribute('points',points.join(' '))
+   highlight.classList.add('jrPick')
+   svg.append(highlight)
+  }
+  function choose(i,mark=false){
+   const next=Math.max(0,Math.min(n-1,i))
+   if(at===next)return
+   at=next;cursor=values[at].r.id
+   if(windowStart()!==start)plot()
+   highlightPoint()
+   if(mark)highlight.classList.add('jrMarked')
+  }
+  function resize(){
+   const actual=svg.clientWidth
+   if(!actual||width===actual)return
+   width=actual
+   if(n<=windowSize())zoomed=false
+   plot();highlightPoint()
+  }
+  function mount(){
+   if(host)return
+   host=root.querySelector('.jrChart')
+   svg=host.querySelector('svg')
+   openPoint=host.querySelector('.jrOpenPoint')
+   range=host.querySelector('input')
+   zoom=host.querySelector('.jrZoom')
+   // The marker follows dragging immediately. Only discrete selections get
+   // a short accent; holding down an arrow key does not repeat it.
+   let keyStep=false
+   range.onkeydown=e=>{keyStep=!e.repeat&&/^(Arrow(Left|Right|Up|Down)|Home|End|PageUp|PageDown)$/.test(e.key)}
+   range.onkeyup=range.onblur=()=>{keyStep=false}
+   range.onpointerdown=()=>{keyStep=false;highlight?.classList.remove('jrMarked')}
+   range.oninput=()=>{
+    if(!frame)frame=requestAnimationFrame(()=>{frame=0;choose(range.valueAsNumber-1)})
+   }
+   range.onchange=()=>choose(range.valueAsNumber-1,keyStep)
+   range.previousElementSibling.onclick=()=>choose(at-1,true)
+   range.nextElementSibling.onclick=()=>choose(at+1,true)
+   zoom.onclick=()=>{zoomed=!zoomed;plot();highlightPoint()}
+   svg.onclick=e=>{
+    if(e.target.closest('[data-do]'))return
+    const rect=svg.getBoundingClientRect()
+    choose(start+Math.round(((e.clientX-rect.left)*width/rect.width-14)*(end-start)/(width-28)),true)
+   }
+   resize()
+   if(typeof ResizeObserver!=='undefined'){
+    observer=new ResizeObserver(resize);observer.observe(svg)
+   }else window.addEventListener('resize',resize)
+  }
+  function stop(){
+   if(frame)cancelAnimationFrame(frame)
+   observer?.disconnect();window.removeEventListener('resize',resize)
+  }
+  return {html,mount,stop}
  }
  const privacy='每场结束时向本机发送一次本人战报，包括武器、目标、用时、伤害、DPS 和技能生效区间。成功才存档。失败或中途退出只在内存中临时显示，已配对的在线设备也可查看。下一场结算或停止接收后清除。不会传送队友信息、角色名、账号或游戏存档。成功记录保存在本机及已授权设备，备份文件为明文。HunterPie 自带的线上上传由其独立设置控制。'
  function localPair(){
@@ -131,25 +314,31 @@ const huntUI=(()=>{
  }
  const cloudPrivacy=`<p>输入配对码即同意在每场结算后发送本人的武器、目标、用时、伤害、DPS 和技能生效区间。不会发送队友数据、角色名、账号或游戏存档。HunterPie 本身的联网选项独立管理。</p>
   <p>成功战报由中转服务暂存，最多 7 天。此浏览器保存成功后，服务器删除战报，短期保留去重摘要。失败和退出仅在内存临时保留最新一场，最长 24 小时，不计入历史。解除配对会删除待收战报。</p>
+  <p>为避免删除的战报被重新收取，本机在配对期间保留已删除的编号，解除配对时清除。主动从备份恢复不受影响。</p>
   <p>请使用自己的常用浏览器。更换浏览器或清除网站数据可能丢失记录和配对信息。可从「数据与设备」导出明文备份，请妥善保管。</p>`
  function syncGuide(){
   const file=document.querySelector('meta[name="rb-component"]')?.content
-  const download=file==='./downloads/07/RIFTBOUND-07-HunterPie-win-x64.zip'?`<div><a class="jrGet" href="${file}" download>下载 07 同步版 ↓</a><small><a href="${file}.sha256" download>校验 SHA-256</a></small></div>`:'<a class="jrGet" href="https://jolly-oasis-9ppt.here.now/?hunts" target="_blank" rel="noopener noreferrer">到官网获取 07 ↗</a>'
+  const download=file==='./downloads/07/RIFTBOUND-07-HunterPie-win-x64.zip'?`<div><a class="jrGet" href="${file}" download>下载 07 同步版 ↓</a><small><a href="${file}.sha256" download>校验 SHA-256</a></small></div>`:'<small>此测试站未提供下载。</small>'
   return `<section class="jrBlock jrSetup">
    <div class="jrPackage"><div><h3>用 HunterPie 自动记录</h3><p>Windows 10 / 11 x64　·　.NET 10 桌面运行时 x64</p></div>${download}</div>
    <p class="jrWarning">07 是集成同步组件的独立 HunterPie 副本，非官方、未签名，尚待 Windows 游戏内验证。遇到安全拦截请停止运行，保留系统防护。</p>
    <ol>
    <li><strong>解压到新文件夹</strong><p>完全退出旧版和原版 HunterPie，包括托盘。解压 07，打开新文件夹里的 HunterPie.exe。请勿覆盖原版目录。</p></li>
-   <li><strong>首次输入一次配对码</strong><p>官网会自动打开。在 HunterPie 输入官网显示的六位码，确认授权。以后直接开这份 HunterPie，打猎时网页可以关闭。</p></li>
-   <li><strong>回到官网看战报</strong><p>结算后用配对时的浏览器打开官网，战报会自动保存到该浏览器。打开「狩猎档案」，选择自己的配装试算。</p></li>
+   <li><strong>首次输入一次配对码</strong><p>官网会自动打开。在 HunterPie 输入这里显示的六位码，确认授权。以后直接开这份 HunterPie，打猎时网页可以关闭。</p></li>
+   <li><strong>回到官网看战报</strong><p>结算后重新打开这个网站，战报会自动保存到此浏览器。打开「狩猎档案」，选择自己的配装试算。</p></li>
    </ol>
-   <p>06 只在游戏电脑记录。旧战报可导出后在本页预览。配装和示例无需下载。</p>
+   <p>06 只在游戏电脑记录。旧战报可导出后在本页预览，确认后合并到这个浏览器。配装和示例无需下载。</p>
   </section><details class="jrBlock jrPrivacy"><summary>上传哪些内容？什么时候删除？</summary>${cloudPrivacy}</details>`
  }
  function syncSettings(data){
-  return `<section class="jrBlock"><h3>HunterPie 07　·　${link.state.info.paired?'已配对':'已解除'}</h3>
+  const copies=link.conflicts
+  const conflict=copies.length?`<section class="jrBlock"><h3>同步冲突 · ${copies.length} 份</h3>
+   <p>这些战报与本机已有记录编号相同，内容不同。原记录已保留。以下副本单独保存，不计入统计，也不随常规备份导出或清空。请按需逐份导出。</p>
+   ${copies.map((r,i)=>`<div class="jrTools"><span>${date(r.at)} · ${h(r.targets.join('、'))} · 伤害 ${r.total}</span>
+    ${button('exportCopy','导出副本','',''+i)}${button('discardCopy','移除副本','danger',''+i)}</div>`).join('')}</section>`:''
+  return conflict+`<section class="jrBlock"><h3>HunterPie 07　·　${link.state.info.paired?'已配对':'已解除'}</h3>
    <p>保存在此浏览器的成功战报共 ${data.length} 场。导出备份供换机或留存。解除配对后仍可在本机查看。</p>
-   <div class="jrTools">${button('export','导出备份')}${button('import','预览备份')}${button('clear','清空本地记录','danger')}${link.state.info.paired?button('unlink','解除配对','danger'):''}</div></section>
+   <div class="jrTools">${data.length?button('clear','清空本地记录','danger'):''}${link.state.info.paired?button('unlink','解除配对','danger'):''}</div></section>
    <section class="jrBlock"><h3>数据与隐私</h3>${cloudPrivacy}</section>${link.state.info.paired?'':syncGuide()}`
  }
  function welcome(){
@@ -158,29 +347,65 @@ const huntUI=(()=>{
    <div><small>个人战报　 /　《怪物猎人：荒野》</small>
    <h2>复盘每一次狩猎</h2>
    <p>查看个人 DPS 和技能覆盖率，选一套自己的配装试算。<br>按武器和怪物统计场次，追踪输出变化。</p>
-   <div class="jrStart">${button('preview','体验示例战报 →','accent')}${button('import','导入战报备份')}</div>
-   <small>支持 RIFTBOUND 导出的 JSON 文件。只在当前页面预览，刷新后清除。</small></div>
+   <div class="jrStart">${button('preview','体验示例战报 →','accent')}${button('import','导入战报备份')}${button('settings','数据与设备')}</div>
+   <small>支持 RIFTBOUND 战报 JSON。请一次选齐所有分卷，确认合并后才会保存到本机。</small></div>
   </section>
-  ${link.cloud?'':'<p class="jrNotice">此页面可体验示例、预览备份。使用 07 自动收取战报，请回到配对时打开的官网。</p>'}
-  ${syncGuide()}`
+  ${link.cloud?syncGuide():`<section class="jrBlock jrSetup">
+    <h3>使用 HunterPie 07 自动收取战报</h3>
+    <p>本页的离线试用库只保存在当前浏览器。可以体验示例或导入备份，不会连接官网中转。请在配对时使用的浏览器中打开官网收取新战报。</p>
+    <a class="jrGet" href="https://jolly-oasis-9ppt.here.now/?hunts" target="_blank" rel="noopener noreferrer">打开官网与 07 下载页 ↗</a>
+   </section>`}`
  }
  function intro(){
+  if(link.local&&!demo)return `<section class="jrBlock"><h3>离线试用库 · 0 场</h3><p>可先体验示例，也可以导入自己的成功战报。离线库只保存在当前浏览器，不连接同步服务。</p><div class="jrTools">${button('preview','体验示例战报','accent')}${button('import','导入战报备份')}${button('settings','数据与设备')}</div></section>`
   if(link.cloud&&!demo)return `<section class="jrHero jrReady"><img alt="" src="${plates.studioAsset('锁刃龙')}"><div><small>RIFTBOUND　 /　 HUNTERPIE 07</small><h2>配对成功</h2><p>现在可以关闭网页，打开这份 HunterPie 去狩猎。<br>下一次打开官网，最新战报会自动收取。</p>${button('preview','体验示例战报 →','accent')}</div></section><section class="jrBlock"><h3>收刀后，回来看看这一局</h3><p>个人 DPS、技能生效时间和配装试算都在「单场战报」。成功战报请在 7 天内打开此浏览器领取。</p></section>`
   if(link.portable&&link.admin)return connection()+'<section class="jrBlock"><h3>数据与隐私</h3><p>'+privacy+'</p></section>'
   return `<div class="jrHero jrIntro"><img alt="" src="${plates.studioAsset('锁刃龙')}"><div><small>RIFTBOUND　 /　 FIELD NOTES</small><h2>狩猎档案</h2><p>查看自己的 DPS、技能覆盖率和成长曲线。</p>${button('preview','体验示例战报 →','accent')}</div></div>
    ${connection()}
    <section class="jrBlock"><h3>数据与隐私</h3><p>${privacy}</p></section>`
  }
+ function countsText(p){return '新增 '+p.added+' 场 · 重复 '+p.duplicates+' 场 · 冲突 '+p.conflicts+' 场'}
+ function restorePanel(){
+  if(!incoming)return ''
+  const p=backup.plan(incoming,link.list)
+  const allowed=link.admin?incoming[0].source===link.state.info.mode:incoming[0].source==='hunterpie'
+  const permitted=allowed&&(link.admin?link.state.online:link.state.info.ready)
+  const pieces=volumes.length>1
+  const ids=new Set(p.additions)
+  const todo=pieces?volumes.flatMap((part,i)=>part.some(r=>ids.has(r))?[i+1]:[]):[]
+  const notice=!allowed?'示例与真实战报分开保存，这份备份只能预览。':!permitted?'本机档案尚不可用，暂时只能预览。':!p.added?'没有可新增的战报。':'仅合并新增战报。相同编号且内容有差异的战报会跳过，原有记录不变。'
+  return `<section class="jrBlock jrRestore" aria-labelledby="jrCheckTitle">
+    <h3 id="jrCheckTitle" tabindex="-1">核对备份 · ${incoming.length} 场</h3>
+    <p>${fileCount>1?fileCount+' 卷齐全，校验通过。':'备份格式已核对。'}${permitted?'确认后才写入'+localTitle+'。':''}</p>
+    <div class="jrCounts" aria-label="${countsText(p)}">${[['可新增',p.added],['重复',p.duplicates],['冲突',p.conflicts]].map(([label,n])=>`<div><small>${label}</small><b>${n}</b> 场</div>`).join('')}</div>
+    <p>${notice}</p>
+    ${permitted&&todo.length?`<p>06 本机服务需要逐卷确认。还需导入第 ${todo.join('、')} 卷，共 ${volumes.length} 卷。中途退出会保留已完成的卷，再次选齐文件即可继续。</p>`:''}
+    <div class="jrTools">${p.preview.length?button('tab','查看备份战报','','book'):''}
+    ${permitted&&p.added&&!busy?button('merge',pieces?'合并第 '+todo[0]+' 卷':'合并到'+localTitle,'accent',todo[0]||''):''}
+    ${button('exit','退出预览','textBtn')}</div></section>`
+ }
  function manage(data){
-  if(link.cloud&&!demo)return syncSettings(data)
-  if(!link.host)return `<section class="jrBlock"><h3>${data[0]?.source==='hunterpie'?'备份预览':'示例数据'} · ${data.length} 场</h3>
-   <p>记录只在当前页面保留。退出预览或刷新页面即可清除，不影响原文件和电脑上的战报。导入时会按编号去重，示例与真实战报分开预览。</p>
-   <div class="jrTools">${button('export','导出备份')}${button('import','导入备份')}</div></section>`
+  const previewName=incoming?'备份预览':'示例数据'
+  const scope=demo?previewName:localTitle
+  const stamp=!demo&&webActions.lastBackup(backupScope())
+  const summary=demo?'只导出正在预览的记录，未包含本机档案。退出预览或刷新会清除当前预览。':'备份为明文 JSON，仅包含成功战报。请妥善保管。'
+  const files=downloads.length?`<div class="jrVolumes"><p>共 ${downloads.length} 卷，请逐一下载。恢复时一次选齐所有分卷。</p><div class="jrTools">${downloads.map((x,i)=>button('volume','下载第 '+(i+1)+' 卷','',i)).join('')}</div></div>`:''
+  return restorePanel()+`<section class="jrBlock"><h3>${scope} · ${data.length} 场</h3>
+   <p>${summary} 超过 64 MB 自动分卷。恢复时先在此页核对，再确认合并。</p>
+   ${stamp?'<p>上次生成于 '+h(stamp)+'，请在下载中确认文件齐全。</p>':''}
+   ${link.local?'<p>离线试用库保存在当前浏览器，与官网档案分开，不会上传。更换浏览器、文件位置或清除网站数据可能导致记录无法读取。</p>':''}
+   <div class="jrTools">${data.length?button('export',demo?'导出当前预览':'导出战报备份'):''}${!link.mobile?button('import','选择战报备份'):''}
+   ${demo?button('local','查看'+localTitle+'（'+link.list.length+' 场）'):''}
+   ${link.local&&!demo?button('preview','体验示例战报')+(data.length?button('clear','清空试用库','danger'):''):''}</div>${files}</section>
+   <section class="jrBlock"><h3>配装与装备备份</h3><p>本浏览器的配装、装备与战报分别备份。</p>${button('gearBackup','配装与装备备份 ↗')}</section>`+
+   (demo||link.local?'':link.cloud?syncSettings(data):deviceSettings(data))
+ }
+ function deviceSettings(data){
   const {info,offline}=link.state
   const receive=link.portable?(info.enabled?button('enable','停止接收并解除本机配对','danger'):info.localCode?'':'<small>已停止接收。重新启动 RIFTBOUND 可再次配对。</small>'):button('enable',info.enabled?'停止接收结算':'同意并开启本机接收','accent')
   let html=`<section class="jrBlock"><h3>数据与隐私</h3><p>${privacy}</p>
    ${link.admin&&!demo&&info.mode&&!info.syncIssue?receive:''}${link.mobile?'<p>'+(offline?'已缓存离线页面。':'离线页面尚未就绪，需要受信任的 HTTPS 连接。')+' 清除浏览器数据可能移除副本。</p>':''}</section>
-   <section class="jrBlock"><h3>狩猎记录 · ${data.length} 场</h3><div class="jrTools">${button('export','导出备份')}${!link.mobile?button('import','导入备份'):''}${button('clear',link.mobile?'清除手机副本':'清空记录','danger')}</div><p>导入会按编号去重。模拟与真实记录分开保存。手机副本在再次连接电脑后可重新同步。</p></section>`
+   <section class="jrBlock"><h3>狩猎记录 · ${data.length} 场</h3><div class="jrTools">${button('clear',link.mobile?'清除手机副本':'清空记录','danger')}</div><p>导入会按编号去重。模拟与真实记录分开保存。手机副本在再次连接电脑后可重新同步。</p></section>`
   if(link.admin&&!demo){
    const lan=info.lan
    html+=`<section class="jrBlock"><h3>同一局域网配对</h3><p>开启后，本机在所选地址提供 HTTPS 服务。请使用可信网络并核对证书。授权后，该设备可以读取全部个人战报。</p>
@@ -193,8 +418,13 @@ const huntUI=(()=>{
  }
  function draw(){
   const data=list(),{info,status,online,code}=link.state
-  const label=demo?(demo[0]?.source==='hunterpie'?'备份预览':'示例数据'):link.cloud?info.paired?(online?'已配对 · 自动同步':'已配对 · 本地记录'):'本地记录':!link.host?'未连接':(info.mode==='demo'||link.host==='mobile-demo'||data[0]?.source==='demo'?'模拟库 · ':'')+(online?(link.mobile?'已配对':info.syncIssue?'仅网页模式':info.enabled?'本机接收已开启':'本机服务'):'离线')
-  const y=root.querySelector('.jrScroll')?.scrollTop||0,x=root.querySelector('.jrScroll')?.scrollLeft||0
+  const focus=document.activeElement,scroll=root.querySelector('.jrScroll')
+  const focusKey=root.contains(focus)&&focus.matches('select[data-key]')?focus.dataset.key:''
+  const focusRange=root.contains(focus)&&focus.matches('.jrSeek input')
+  const focusTimeline=root.contains(focus)&&focus.dataset.do==='timeline'
+  chart?.stop();chart=null;moreRows=null
+  const label=demo?(incoming?'备份预览':'示例数据'):link.cloud?info.paired?(online?'已配对 · 自动同步':'已配对 · 本地记录'):'本地记录':link.local?'离线试用库':!link.host?'未连接':(info.mode==='demo'||link.host==='mobile-demo'||data[0]?.source==='demo'?'模拟库 · ':'')+(online?(link.mobile?'已配对':info.syncIssue?'仅网页模式':info.enabled?'本机接收已开启':'本机服务'):'离线')
+  const y=scroll?.scrollTop||0,x=scroll?.scrollLeft||0
   const temp=!demo&&!code&&link.state.temporary
   const endId=temp?.id||''
   if(lastEnd!==endId){
@@ -204,7 +434,7 @@ const huntUI=(()=>{
   const viewing=temp&&tab==='book'&&(!showHistory||!data.length)
   const banner=temp?`<div class="jrLine jrEnd" role="status"><div><strong>${outcome[temp.result]} · 临时战报</strong><small>不计入历史和统计。下场结算或停止接收后清除。</small></div>
    ${viewing?(data.length?button('history','查看成功记录','textBtn'):''):button('temporary','查看临时战报','textBtn')}</div>`:''
-  const body=code?`<section class="jrBlock"><h3>核对配对码　${code}</h3><p>请在电脑确认配对，仅授权自己的设备。</p></section>`:tab==='manage'?manage(data):viewing?temporaryView(temp):!data.length?(temp?'<p>还没有成功记录。</p>':intro()):tab==='counts'?counts(data):tab==='trend'?trend(data):book(data)
+  if(tab!=='book'||viewing||!data.length||code||info.localCode)trial.cancel()
   if(link.portable&&link.admin&&online&&info.localCode){
    root.innerHTML=`<div class="jrWrap jrFirst"><div class="jrTop"><div><small>RIFTBOUND　 /　 HUNT LOG 06 · 便携版</small><h1>狩猎档案</h1></div></div>
     ${localPair()}
@@ -217,49 +447,107 @@ const huntUI=(()=>{
    root.innerHTML=`<div class="jrWrap jrFirst"><div class="jrTop"><div><small>RIFTBOUND　 /　 HUNTERPIE 07</small><h1>狩猎档案${beta}</h1></div></div>
    <section class="jrHero jrLocalPair"><img alt="" src="${plates.studioAsset('锁刃龙')}"><small>首次配对　 /　 5 分钟内有效</small><h2>在 HunterPie 输入配对码</h2><strong class="jrLocalCode">${h(code)}</strong><p>只在你刚打开的同步版里输入，请勿转发。<br>配对完成后，官网会自动收取你的战报。</p></section>
    ${status?`<p class="jrNotice" role="alert">${h(status)} ${button('reconnect','重新连接')}</p>`:''}
-   <section class="jrBlock"><h3>确认后会发生什么？</h3>${cloudPrivacy}${button('unlink','取消配对','textBtn')}</section></div>`
+   <section class="jrBlock"><h3>确认后会发生什么？</h3>${cloudPrivacy}${button('unlink','取消配对','textBtn','pending')}</section></div>`
    return
   }
-  const version=!link.host?'HUNT LOG 07':link.portable?'HUNT LOG 06 · 便携版':'HUNT LOG 06 · 本机服务'
-  const landing=!link.host&&!demo&&!(link.cloud&&(info.paired||data.length))
+  const version=link.cloud?'HUNT LOG 07':link.local?'HUNT LOG　/　离线试用':link.portable?'HUNT LOG 06 · 便携版':'HUNT LOG 06 · 本机服务'
+  const landing=tab!=='manage'&&!link.host&&!demo&&!(link.cloud&&(info.paired||data.length)||link.local&&(preview||data.length))
   const top=`<div class="jrLine jrTop"><div><small>RIFTBOUND　 /　 ${version}</small><h1>狩猎档案${beta}</h1></div><div class="jrTools">${landing?'':'<small>'+label+'</small>'}${button('back',link.host?'返回主界面 ↗':'返回配装 ↗')}</div></div>`
   if(landing&&info.starting&&!status){root.innerHTML=`<div class="jrWrap">${top}<p role="status">正在准备配对码…</p></div>`;return}
   if(landing){
    root.innerHTML=`<div class="jrWrap jrHome">${top}${note||status?`<p role="alert" class="jrNotice">${h(note||status)}</p>`:''}${welcome()}</div>`
    return
   }
-  root.innerHTML=`<div class="jrWrap">${top}
-  <div class="jrNav">${Object.entries(title).map(([id,t])=>button('tab',t,tab===id?'on':'',id)).join('')}</div>
+  const body=code?`<section class="jrBlock"><h3>核对配对码　${code}</h3><p>请在电脑确认配对，仅授权自己的设备。</p></section>`:tab==='manage'?manage(data):viewing?temporaryView(temp):!data.length?(temp?'<p>还没有成功记录。</p>':intro()):tab==='counts'?counts(data):tab==='trend'?trend(data):book(data)
+  // Preserve the navigation controls when changing sections or refreshing.
+  let panel=root.querySelector('.jrPanel')
+  if(!panel){
+   root.innerHTML=`<div class="jrWrap">${top}
+    <div class="jrNav" role="group" aria-label="档案页面">${Object.entries(title).map(([id,t])=>button('tab',t,'',id)).join('')}</div>
+    <div class="jrPanel"></div></div>`
+   panel=root.querySelector('.jrPanel')
+  }else root.querySelector('.jrTop .jrTools small').textContent=label
+  for(const control of root.querySelectorAll('.jrNav button')){
+   control.classList.toggle('on',control.dataset.arg===tab)
+   if(control.dataset.arg===tab)control.setAttribute('aria-current','page')
+   else control.removeAttribute('aria-current')
+  }
+  panel.innerHTML=`
+  ${!demo&&link.conflicts?.length&&tab!=='manage'?`<div class="jrLine" role="status">有 ${link.conflicts.length} 份同步冲突副本。${button('settings','查看副本','textBtn')}</div>`:''}
   ${(link.host||link.cloud&&info.paired&&status)&&!online&&!code?button('reconnect','重新连接','textBtn'):''}
-  ${demo||info.mode==='demo'?`<div class="jrLine jrDemo"><small>${demo?.[0]?.source==='hunterpie'?'备份预览 · 刷新后清除':'模拟数据 · 不计入真实战绩'}</small><div>${demo?button('exit',demo[0]?.source==='hunterpie'?'退出预览':'退出示例','textBtn'):''}${demo?.[0]?.source==='hunterpie'?'':button('demo','模拟当前配装结算 ＋','textBtn')}</div></div>`:''}
+  ${demo||info.mode==='demo'?`<div class="jrLine jrDemo"><small>${incoming?'备份预览 · 刷新后清除':'模拟数据 · 不计入真实战绩'}</small><div>${demo?button('exit',incoming?'退出预览':link.local?'查看试用库':'退出示例','textBtn'):''}${incoming?(tab==='manage'?'':button('settings','核对备份','textBtn')):button('demo','模拟当前配装结算 ＋','textBtn')}</div></div>`:''}
   ${info.pending?`<section class="jrBlock"><h3>新设备请求配对　${info.pending}</h3><p>仅当手机显示的数字相同才允许。</p>${button('accept','确认配对','accent',info.pending)} ${button('deny','拒绝','',info.pending)}</section>`:''}
-  ${info.syncIssue&&online&&!demo?`<p role="status" class="jrNotice">${h(info.syncIssue)}</p>`:''}${note||status?`<p role="status" class="jrNotice">${h([note,status].filter(Boolean).join('　'))}</p>`:''}${banner}${tab==='book'?trial.undoButton():''}${body}</div>`
-  if(root.querySelector('.jrScroll'))root.querySelector('.jrScroll').scrollTo(x,y)
+  ${info.syncIssue&&online&&!demo?`<p role="status" class="jrNotice">${h(info.syncIssue)}</p>`:''}${note||status?`<p role="status" class="jrNotice">${h([note,status].filter(Boolean).join('　'))}</p>`:''}${banner}${tab==='book'?trial.undoButton():''}${body}`
+  if(root.open)chart?.mount()
+  if(x||y)panel.querySelector('.jrScroll')?.scrollTo(x,y)
+  if(focusTimeline)panel.querySelector('[data-do="timeline"]')?.focus({preventScroll:true})
+  if(focusKey||focusRange)panel.querySelector(focusRange?'.jrSeek input':'select[data-key="'+focusKey+'"]')?.focus({preventScroll:true})
  }
- function download(data){
+ function download(file){
   const a=document.createElement('a')
-  a.href=URL.createObjectURL(new Blob([JSON.stringify({format:'riftbound-2',records:data})],{type:'application/json'}))
-  a.download='RIFTBOUND-'+new Date().toISOString().slice(0,10)+'.json';a.click()
-  setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+  a.href=URL.createObjectURL(file.blob)
+  a.download=file.name;a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000)
  }
- async function restoreData(file){
-  if(!file)return
+ function resetBackup(){
+  incoming=null;fileCount=0;downloads=[];volumes=[];operation++
+ }
+ function leavePreview(){
+  resetBackup();demo=null;index=null;clearFilters();selected='';expanded=false
+ }
+ async function restoreData(files){
+  if(!files.length)return
+  if(incoming)leavePreview()
+  const id=++operation
+  note='正在核对备份…';draw()
   try{
-   if(file.size>64000000)throw Error('文件超过 64 MB')
-   let obj
-   try{obj=JSON.parse(await file.text())}catch{throw Error('无法读取备份，请选择 RIFTBOUND 导出的 JSON 文件。')}
-   if(obj?.format!=='riftbound-2'||!Array.isArray(obj.records))throw Error('无法识别的备份')
-   if(!obj.records.length)throw Error('这份备份里还没有战报。')
-   const records=obj.records.map(core.validate)
-   if(link.admin&&!demo){const result=await link.post('import',{format:obj.format,records});note='已新增 '+result.added+' 场'}
-   else{
-    const all=[...list(),...records]
-    if(new Set(all.map(r=>r.source)).size>1)throw Error('示例和真实战报不能混合，请分开预览。')
-    demo=[...new Map(all.map(r=>[r.id,r])).values()].sort((a,b)=>b.at-a.at)
-    clearFilters();tab='book';selected='';expanded=false
-    note='已在当前页面载入备份，刷新后清除。'
-   }
-  }catch(e){note=e.message}draw();root.scrollTop=0
+   const rows=await backup.decode(files)
+   if(id!==operation||!root.open)return
+   const group=link.admin?backup.split(rows):[]
+   const p=backup.plan(rows)
+   leavePreview()
+   incoming=rows;fileCount=files.length;volumes=group;demo=p.preview.sort((a,b)=>b.at-a.at)
+   tab='manage';note=''
+  }catch(e){if(id!==operation)return;note=e.message||'无法读取战报备份。'}
+  draw();root.scrollTop=0
+  root.querySelector('#jrCheckTitle,[data-do="import"]')?.focus({preventScroll:true})
+ }
+ function confirmAction(message,action){
+  const dialog=document.createElement('dialog')
+  dialog.className='jrConfirm';dialog.setAttribute('aria-labelledby','jrConfirmTitle')
+  dialog.innerHTML=`<h3 id="jrConfirmTitle">请确认操作</h3><p></p><form method="dialog"><button autofocus value="cancel">取消</button><button value="accept">${h(action)}</button></form>`
+  dialog.querySelector('p').textContent=message
+  document.body.append(dialog)
+  return new Promise(resolve=>{
+   dialog.addEventListener('close',()=>{dialog.remove();resolve(dialog.returnValue==='accept')},{once:true})
+   dialog.showModal()
+  })
+ }
+ async function restoreLocal(volume){
+  if(!incoming||busy)return
+  const rows=incoming,all=backup.plan(rows,link.list),revision=link.revision
+  const allowed=volume?new Set(all.additions):null
+  const data=volume?volumes[volume-1].filter(r=>allowed.has(r)):rows
+  const p=volume?backup.plan(data,link.list):all
+  if(!p.added){note='没有可新增的战报。'+countsText(p);return}
+  if(link.admin?rows[0].source!==link.state.info.mode:rows[0].source!=='hunterpie')throw Error('记录来源不符，未写入。')
+  const target=volume?'第 '+volume+' 卷':localTitle
+  const detail=volume?'只处理本卷，其他分卷需另行确认。':''
+  if(!await confirmAction('将新增战报保存到'+localTitle+'？'+countsText(p)+'。重复和冲突记录会跳过，已有记录不会被覆盖。'+detail,'确认合并'+(volume?target:'')))return
+  if(rows!==incoming||!root.open)return
+  busy=true
+  try{
+   let result
+   if(link.admin){
+    const {added}=await link.post('import',{format:'riftbound-2',records:p.additions,revision})
+    result={...p,added,duplicates:p.duplicates+p.added-added}
+   }else result=await link.merge(rows,p)
+   note=target+'已处理。'+countsText(result)+'。'
+   if(!volume)leavePreview()
+   else downloads=[]
+   tab='manage'
+  }finally{busy=false}
+  root.scrollTop=0
  }
  root.onchange=e=>{
   const k=e.target.dataset.key
@@ -267,12 +555,15 @@ const huntUI=(()=>{
   if(trial.change(k,e.target.value)){draw();return}
   if(!Object.hasOwn(filters,k))return
   filters[k]=e.target.value
-  if(k!=='metric'){trial.reset();selected='';limit=16}
+  limit=16
+  if(k!=='metric'){trial.reset();selected='';cursor=''}
   note='';draw()
  }
  root.onclick=async e=>{
   const el=e.target.closest('[data-do]');if(!el)return
   const {do:act,arg}=el.dataset
+  if(busy)return
+  const priorTab=tab
   const {info}=link.state
   note=''
   try{
@@ -281,40 +572,81 @@ const huntUI=(()=>{
     case 'tab':tab=arg;if(tab==='book')showHistory=false;limit=16;root.scrollTop=0;break
     case 'temporary':case 'history':showHistory=act==='history';tab='book';expanded=false;root.scrollTop=0;break
     case 'preview':
+     resetBackup()
      if(link.admin&&info.mode==='demo'){await link.post('samples',{});demo=null}
      else demo=core.examples()
      clearFilters();tab='book';break
-    case 'exit':demo=null;clearFilters();selected='';expanded=false;tab='book';break
+    case 'exit':case 'local':leavePreview();tab='book';root.scrollTop=0;break
     case 'settings':tab='manage';break
     case 'reset':clearFilters();selected='';break
-    case 'select':case 'point':trial.reset();selected=arg;tab='book';showHistory=true;break
-    case 'latest':trial.reset();selected='';break
-    case 'more':limit+=40;break
+    case 'select':case 'point':trial.reset();selected=arg;cursor='';tab='book';showHistory=true;if(act==='point')limit=16;break
+    case 'latest':trial.reset();selected='';cursor='';break
+    case 'more':moreRows?.(el);return
     case 'focus':clearFilters();{const [k,n]=arg.split('|');filters[k]=n}tab='book';selected='';showHistory=true;break
     case 'timeline':expanded=!expanded;break
-    case 'apply':case 'trialTime':case 'loadTrial':case 'trialImport':case 'editGear':case 'undo':
+    case 'advise':case 'adviceDetail':case 'adviceOne':case 'adviceRecent':case 'adviceTry':case 'advicePick':case 'adviceBack':
+    case 'cancelTrial':case 'quickTrial':case 'apply':case 'trialTime':case 'loadTrial':case 'trialImport':case 'editGear':case 'undo':
      if(arg)selected=arg
-     await trial.action(act,arg);return
+     await trial.action(act,arg,el.dataset.choice);return
     case 'demo':
+     if(incoming)return
+     downloads=[]
      if(training())throw Error('请先选择一个狩猎目标')
      if(demo)demo.unshift(core.example(demo.length,viewTarget(),viewWeapon()))
      else await link.post('demo',{target:viewTarget(),weapon:viewWeapon()})
      tab='book';selected='';clearFilters();break
-    case 'import':{const f=document.createElement('input');f.type='file';f.accept='.json';f.onchange=()=>restoreData(f.files[0]);f.click();return}
-    case 'export':download(list());return
-    case 'delete':case 'clear':
-     if(!confirm(demo?'从当前预览移除？原始备份文件不会改变。':act==='delete'?'删除这场记录？':'确认清空当前记录？此操作不可撤销。'))return
-     if(demo){demo=arg?demo.filter(x=>x.id!==arg):[];if(!demo.length)demo=null}
-     else if(link.cloud)await link.remove(arg)
-     else if(link.mobile)link.erase()
-     else if(link.admin)await link.post('delete',{id:arg,all:!arg})
+    case 'import':{
+     const f=document.createElement('input')
+     f.type='file';f.accept='.json,application/json';f.multiple=true
+     f.setAttribute('aria-label','选择战报 JSON 备份或同组全部分卷')
+     f.onchange=()=>restoreData([...f.files]);f.click();return
+    }
+    case 'export':{
+     const id=++operation
+     const rows=list(),scope=demo
+     const files=await backup.encode(rows)
+     if(!scope)await link.checkSnapshot?.(rows)
+     if(id!==operation||!root.open||demo!==scope)return
+     if(!scope)webActions.lastBackup(backupScope(),true)
+     if(files.length===1){download(files[0]);break}
+     downloads=files;tab='manage';root.scrollTop=0;break
+    }
+    case 'volume':if(downloads[+arg])download(downloads[+arg]);return
+    case 'merge':await restoreLocal(Number(arg));break
+    case 'gearBackup':root.close();openStudio('backup');return
+    case 'exportCopy':case 'discardCopy':{
+     const row=link.conflicts[Number(arg)]
+     if(!row)throw Error('副本已变化，请重新核对。')
+     if(act==='exportCopy'){
+      const [file]=await backup.encode([row])
+      download({...file,name:'冲突副本-'+(Number(arg)+1)+'-'+file.name})
+     }else if(confirm('移除这份同步冲突副本？本机原记录会保留。此操作不可撤销。'))await link.discardCopy(row)
+     break
+    }
+    case 'delete':case 'clear':{
+     const prior=list(),revision=link.revision
+     if(act==='delete'&&!arg)throw Error('找不到这场记录，请重新核对。')
+     const warning=link.conflicts?.length?'同步冲突副本会保留。':''
+     if(!confirm(demo?'从当前预览移除？原始备份文件不会改变。':act==='delete'?'删除这场记录？':'确认清空'+localTitle+'中的 '+prior.length+' 场记录？'+warning+'此操作不可撤销。'))return
+     downloads=[]
+     if(demo){
+      demo=arg?demo.filter(x=>x.id!==arg):[]
+      if(incoming)incoming=incoming.filter(x=>x.id!==arg)
+      if(!demo.length)leavePreview()
+     }
+     else if(link.cloud||link.local)await link.remove(arg,prior)
+     else if(link.mobile)await link.erase(prior)
+     else if(link.admin)await link.post('delete',{id:arg,all:!arg,revision})
      selected='';clearFilters();break
+    }
     case 'enable':
      if(link.portable&&!confirm('停止自动接收并解除本机配对？已保存的战报会保留，下次启动需要重新配对。'))return
      await link.post('enable',{accept:!info.enabled});break
-    case 'unlink':
-     if(!confirm('解除这台电脑的配对并删除服务器上尚未领取的战报？已保存在此浏览器的记录会保留。'))return
-     await link.revoke();tab='book';break
+    case 'unlink':{
+     const pending=arg==='pending',revoke=link.beginRevoke(pending)
+     if(!await confirmAction(pending?'取消这次待确认的配对码？若电脑已完成配对，战报将保留。':'解除后，中转上尚未领取的战报将被删除。电脑上的待发记录会停止自动上传，待发和隔离记录无法转入新配对。此浏览器已保存的战报会保留。请先核对战报并导出备份。',pending?'取消配对码':'确认解除'))return
+     await revoke();tab='book';break
+    }
     case 'reconnect':link.connect();break
     case 'lan':await link.post('lan',{start:true,ip:arm||info.addresses[0]});break
     case 'stop':invite=null;await link.post('lan',{start:false});break
@@ -325,6 +657,17 @@ const huntUI=(()=>{
    }
   }catch(err){note=err.message}
   draw()
+  if(act==='tab'&&priorTab!==tab){
+   for(const section of root.querySelectorAll('.jrPanel > :is(.jrGrid,.jrSummary,.jrCols,.jrBlock,.jrTemporary,.jrAdvice)')){
+    section.classList.add('jrSectionIn')
+   }
+  }
+  if(['tab','settings','exit','preview','temporary','history','local','focus'].includes(act))
+   root.querySelector('.jrNav .on,.jrHome button')?.focus({preventScroll:true})
+  if(act==='point'||act==='select'||act==='latest'){
+   const heading=root.querySelector('.jrRecap h2')
+   if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}
+  }
   if(['select','latest','point','focus','settings','demo','exit','preview'].includes(act)){
    root.scrollTop=0
    if(act==='latest'||act==='demo')root.querySelector('.jrScroll')?.scrollTo(0,0)
@@ -332,9 +675,15 @@ const huntUI=(()=>{
  }
  window.addEventListener('load',()=>{
   entry()
-  root.addEventListener('close',()=>link.focus?.(false))
+  root.addEventListener('close',()=>{
+   if(root.open)return
+   operation++;downloads=[];trial.cancel();chart?.stop();chart=null;index=null;moreRows=null;link.focus?.(false)
+  })
   link.init(()=>{if(root.open)draw()})
   if(preview||link.mobile||link.pairing||location.search==='?hunts'&&location.hash.length<=5)open()
  },{once:true})
- return {open,draw,watch(){}}
+ return {open,draw,watch(){},manage(){
+  if(demo&&!incoming)leavePreview()
+  tab='manage';open()
+ }}
 })()

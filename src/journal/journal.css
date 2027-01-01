@@ -20,8 +20,10 @@ body #rbJournal{position:fixed;inset:0;margin:0;width:100%;height:100%;max-heigh
 #rbJournal .jrTop>div>small:first-child{font:750 11px Arial;color:#b93920;letter-spacing:2px}
 #rbJournal .jrTop .jrTools small{font:600 13px inherit;letter-spacing:0}
 #rbJournal .jrNav{margin:14px 0;gap:30px;justify-content:flex-start;border-bottom:1px solid #c8c4ba}
-#rbJournal .jrNav button{font-size:16px;padding:12px 0;border:0;border-radius:0;border-bottom:3px solid transparent}
+#rbJournal .jrNav button{font-size:16px;padding:12px 0;border:0;border-radius:0;border-bottom:3px solid transparent;transition:none}
 #rbJournal .jrNav .on{color:#bc351c;border-bottom-color:currentColor}
+#rbJournal :is(.jrNav button,.jrTools select,.jrTop button,.jrTrend :is(select,button,input)):focus-visible{outline:2px solid #a0321c;outline-offset:2px}
+#rbJournal .jrEntry:focus-visible{outline:2px solid #a0321c;outline-offset:-2px}
 #rbJournal .jrDemo{border-bottom:1px dashed #ccc5b5;margin:-10px 0 12px}
 #rbJournal .jrDemo small{color:#a34126}
 #rbJournal .jrNotice{padding:10px 16px;background:#fcdfcd;font-weight:650;color:#85321e;position:sticky;top:4px;z-index:3}
@@ -57,6 +59,28 @@ body #rbJournal{position:fixed;inset:0;margin:0;width:100%;height:100%;max-heigh
 #rbJournal .jrKPI,#rbJournal .jrSummary{display:flex;align-items:center;gap:clamp(18px,3vw,54px)}
 #rbJournal .jrKPI b,#rbJournal .jrSummary b{font-size:clamp(24px,2.3vw,36px);display:block;margin-top:4px;font-family:Arial,sans-serif;letter-spacing:-.7px}
 #rbJournal .jrKPI div:first-child b{color:#ff956e}
+#rbJournal .jrRecap{border-radius:10px;overflow:hidden;background:#20211f;color:#fff}
+#rbJournal .jrRecap .jrHero{border-radius:0}
+#rbJournal .jrQuick{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 32px;border-top:1px solid #ffffff30}
+#rbJournal .jrQuick>div{min-width:0;overflow-wrap:anywhere}
+#rbJournal .jrQuick strong{display:block;font-size:16px}
+#rbJournal .jrQuick small{margin-top:4px;color:#d9d3c7}
+#rbJournal .jrQuick .accent{flex:none;background:#c3371c;border-color:#ce5137;min-height:44px;padding-inline:17px}
+#rbJournal .jrQuick .accent::after{content:"";display:inline-block;width:6px;height:6px;border-top:2px solid;border-right:2px solid;transform:rotate(45deg);margin:0 1px 1px 10px}
+#rbJournal .jrQuick .accent:hover{background:#ae2e17}
+#rbJournal .jrQuick .accent:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#rbJournal .jrQuick.hasResult strong{font-size:18px;line-height:1.45}
+#rbJournal .jrQuick.hasResult :is(span,b){white-space:nowrap}
+#rbJournal .jrQuick.hasResult b{color:#ff956e}
+#rbJournal .jrTrial :is(select,textarea,input,.jrResult):focus-visible{outline:2px solid #ad321d;outline-offset:2px}
+@media(max-width:850px){#rbJournal .jrQuick{padding:13px 18px}}
+@media(max-width:600px){
+ #rbJournal .jrQuick{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+ #rbJournal .jrQuick strong{font-size:14px}
+ #rbJournal .jrQuick small{margin-top:2px}
+ #rbJournal .jrQuick .accent{font-size:14px}
+ #rbJournal .jrQuick.hasResult strong{font-size:clamp(15px,4.6vw,18px)}
+}
 #rbJournal .jrSummary{padding:22px 0;justify-content:space-around;border-bottom:1px solid #dfdbce}
 #rbJournal .jrSummary b{color:#ad321d}
 #rbJournal .jrBlock{background:#fffcf6;border:1px solid #ded9ce;padding:22px 28px;margin:16px 0;border-radius:9px;min-width:0}
@@ -70,9 +94,38 @@ body #rbJournal{position:fixed;inset:0;margin:0;width:100%;height:100%;max-heigh
 #rbJournal .jrRank b{width:36px}
 #rbJournal .jrRank .huntLogo{font-size:27px}
 #rbJournal .jrPoint b{margin-left:auto}
-#rbJournal .jrChart svg{display:block;width:100%;max-height:300px}
+#rbJournal .jrTrend select{max-width:62%}
+#rbJournal .jrTrend .jrSummary{flex-wrap:wrap}
+#rbJournal .jrPoint :is(span,b){min-width:0;overflow-wrap:anywhere}
+#rbJournal .jrPoint small{flex:none}
+#rbJournal .jrChart{max-width:940px;margin:18px auto;contain:layout style}
+#rbJournal .jrChart svg{display:block;width:100%;height:200px;cursor:crosshair}
 #rbJournal .jrChart circle{cursor:pointer}
-#rbJournal .jrChart{max-width:940px;margin:18px auto}
+#rbJournal .jrChart circle:hover{fill:#242420}
+#rbJournal .jrChart .jrPick{fill:#242420;r:6;stroke-width:2}
+@media(prefers-reduced-motion:no-preference){
+ #rbJournal .jrSectionIn{animation:jrSectionIn 145ms ease-out}
+ #rbJournal .jrChart .jrPick.jrMarked{
+  transform-box:fill-box;transform-origin:center;animation:jrPointMark 180ms ease-out
+ }
+ @keyframes jrSectionIn{from{opacity:.8}to{opacity:1}}
+ @keyframes jrPointMark{from{transform:scale(1.35);opacity:.78}to{transform:scale(1);opacity:1}}
+}
+#rbJournal .jrChart figcaption{font-size:12px;color:#68645b;margin:8px 0 4px}
+#rbJournal .jrSeek:not([hidden]){display:grid;grid-template-columns:40px minmax(0,1fr) 40px;align-items:center;gap:12px}
+#rbJournal .jrSeek button{font-size:18px;padding:4px;min-height:38px}
+#rbJournal .jrSeek button[aria-disabled=true]{opacity:.45;cursor:default;color:inherit;border-color:#cdc8bb}
+#rbJournal .jrSeek input{appearance:auto;accent-color:#b5361d;min-width:0;width:100%;height:38px;margin:0;padding:0;cursor:pointer}
+#rbJournal .jrReadout{display:flex;gap:8px 12px;flex-wrap:wrap;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #dfdbce}
+#rbJournal .jrReadout>div:first-child{min-width:0;overflow-wrap:anywhere}
+#rbJournal .jrReadout strong{font-size:15px}
+#rbJournal .jrReadout>div:last-child{display:flex;gap:12px;align-items:center;margin-left:auto}
+#rbJournal .jrChart .jrOpenPoint{color:#9d341f;border-color:#cdab9f}
+#rbJournal .jrChart [hidden]{display:none}
+@media(pointer:coarse){
+ #rbJournal .jrSeek:not([hidden]){grid-template-columns:44px minmax(0,1fr) 44px}
+ #rbJournal .jrChart :is(input,button){min-height:44px}
+}
 #rbJournal .jrQR{justify-content:flex-start;flex-wrap:wrap}
 #rbJournal .jrQR svg{width:235px;height:auto}
 #rbJournal .jrIntro{padding:60px 36px;margin-top:20px}
@@ -116,28 +169,40 @@ body #rbJournal{position:fixed;inset:0;margin:0;width:100%;height:100%;max-heigh
 }
 @media(max-width:376px){body header .brand svg{display:none}body header .brand{font-size:15px}body #handNav :is(#mLoad,#mReport){width:39px}#rbJournal .jrTools select{padding:5px 2px}}
 
-#rbJournal[open]{animation:none!important;transition:none!important;transform:none!important;opacity:1}
-#rbJournal select{width:auto;appearance:auto;background-image:none;color:#252521}
+#rbJournal[open]{animation:none;transform:none;opacity:1}
+#rbJournal,.jrConfirm{overscroll-behavior:contain}
+#rbJournal .jrRestore{border-top:3px solid #bc351c}
+#rbJournal .jrCounts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid #cecabc;padding:14px 0;gap:10px;font-size:13px}
+#rbJournal .jrCounts b{font-size:clamp(20px,5vw,30px);font-variant-numeric:tabular-nums}
+#rbJournal .jrCounts div:first-child b{color:#b6341b}
+#rbJournal .jrVolumes{border-top:1px solid #cecabc}
+#rbJournal .jrBlock .jrTools button:focus-visible,.jrConfirm button:focus-visible{outline:2px solid #b8341b;outline-offset:3px}
+dialog.jrConfirm{width:min(420px,92vw);padding:24px;background:#f4f1e9;color:#21221d;border:0;border-radius:8px;line-height:1.7}
+.jrConfirm h3{margin:0;font-size:20px;color:inherit}
+.jrConfirm p{color:#514f46;font-size:15px;line-height:1.7;overflow-wrap:anywhere}
+.jrConfirm form{display:flex;justify-content:flex-end;gap:12px;margin:18px 0 0;flex-wrap:wrap}
+dialog.jrConfirm form button{background:transparent;color:#282820;border:1px solid #b5afa1;padding:9px 15px;border-radius:4px}
+dialog.jrConfirm form button[value=accept]{background:#b9371b;color:#fff;border-color:#b9371b}
+#rbJournal select{width:auto;appearance:auto;background-image:none;color:#252521;transition-property:border-color,color,background-color}
 #rbJournal .jrTop button:focus:not(:focus-visible){outline:none}
 #rbJournal .jrHero img{right:-1%;height:113%;top:-5%}
 #rbJournal .jrHero h2{max-width:68%}
 @media(max-width:850px){
  #rbJournal .jrHero img{right:-5%;height:98%;top:-8%}
- #rbJournal .jrWrap>.jrTools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto}
- #rbJournal .jrWrap>.jrTools select{width:100%;padding-inline:4px}
- #rbJournal .jrTop button{outline:none}
+ #rbJournal .jrPanel>.jrTools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto}
+ #rbJournal .jrPanel>.jrTools select{width:100%;padding-inline:4px}
 }
 #rbJournal select{background-image:none!important}
 #rbJournal select{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;padding-right:5px!important}
 @media(max-width:850px){
  #rbJournal .jrScroll{height:82px;align-items:center}
  #rbJournal .jrEntry{height:74px}
- #rbJournal .jrWrap>.jrTools select{padding:5px 2px!important;font-size:12px}
+ #rbJournal .jrPanel>.jrTools select{padding:5px 2px!important;font-size:12px}
  #rbJournal .jrScroll .textBtn{min-width:100px}
 }
 @media(max-width:359px){
- #rbJournal .jrWrap>.jrTools{gap:4px}
- #rbJournal .jrWrap>.jrTools select{font-size:11px;padding:4px 0!important}
+ #rbJournal .jrPanel>.jrTools{gap:4px}
+ #rbJournal .jrPanel>.jrTools select{font-size:11px;padding:4px 0!important}
 }
 
 #rbJournal .jrMonsterState{border-top:1px solid #e4ded1;margin-top:18px;padding-top:12px}

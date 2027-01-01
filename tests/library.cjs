@@ -84,7 +84,10 @@ function archives(){
  dest.restoreBackup(star.backup())
  assert.equal(dest.builds.length,1);assert.equal(dest.builds[0].star,true)
  const large=model({builds:()=>Array.from({length:2001},()=>({b:original}))})
- assert.throws(()=>large.backup(),/超出容量/)
+ const parts=large.backup().split('\n')
+ assert.equal(parts.length,2)
+ assert.throws(()=>model().previewBackup(parts[0]),/缺少/)
+ assert.equal(model().previewBackup(parts.reverse().join('\n')).builds,2001)
  assert.throws(()=>codecs(pako).encode('a'.repeat(3500001),'RBK2.'),/超出容量/)
  const corrupt=model({builds:()=>[{b:null}]})
  assert.throws(()=>corrupt.backup(),/第 1 套/)
@@ -113,15 +116,103 @@ async function preview(){
  assert.equal(a.shareValues().show,false)
 }
 
+async function draftComparison(){
+ let result=null,source=null,closed=false,keep=false,name=null,stored=[],blocked=false
+ const a=session(engine,{...io,editCopy:async b=>{source=b;return result},close:()=>{closed=true},
+  ask:async()=>name,confirm:async()=>!keep,choose:async()=>0,
+  writeBuilds:rows=>{if(blocked)throw Error('存储不可用');stored=JSON.parse(JSON.stringify(rows))}},pako)
+ a.open('compare')
+ await a.action('copyB')
+ assert.deepEqual(source,original);assert.equal(a.render().single,true)
+ result=engine.pack()
+ result.config.gems[0]=[-1,-1,-1]
+ await a.action('copyB')
+ const first=a.render()
+ assert(first.draft&&first.unsaved&&!first.identical)
+ assert.equal(first.cmp.lines[0].name,'主武器镶嵌')
+ assert.deepEqual(first.cmp.cols.map(x=>x.letter),['A','B'])
+ await a.action('ratio',50)
+ const expected=result
+ result=null
+ await a.action('editB')
+ assert.equal(source.rate,50)
+ assert.equal(source.pathMode,3)
+ assert.deepEqual(source.customPaths,a.m.inspect(original).routeIds)
+ assert.deepEqual(source.config.gems,expected.config.gems)
+ assert.equal(a.m.compare([{b:source}]).arr[0].mean,a.render().cmp.cols[1].mean)
+ await a.action('saveB')
+ assert.equal(stored.length,0)
+ keep=true;await a.action('close')
+ assert.equal(closed,false)
+ await a.action('vault');await a.action('compare')
+ assert.equal(a.render().cmp.rate,50)
+ assert.equal(a.render().unsaved,true)
+ blocked=true;name='试换珠子'
+ await assert.rejects(a.action('saveB'),/存储不可用/)
+ assert.equal(a.m.builds.length,0);assert.equal(a.render().unsaved,true)
+ const shown=a.render().cmp.cols[1].mean
+ blocked=false;await a.action('saveB')
+ assert.equal(stored.length,1)
+ const snapshot=stored[0].b
+ assert.equal(snapshot.rate,50)
+ assert.equal(snapshot.pathMode,3)
+ assert.deepEqual(snapshot.customPaths,a.m.inspect(original).routeIds)
+ assert.deepEqual(snapshot.config.gems,expected.config.gems)
+ assert.equal(a.m.compare(stored).arr[0].mean,shown)
+ assert.equal(a.render().unsaved,false)
+ await a.action('lock')
+ await a.action('row',2)
+ const checkSaved=()=>{
+  const v=a.render()
+  assert.equal(v.cmp.cols.length,3)
+  assert.equal(v.cmp.rate,50);assert.equal(v.lock,false)
+  assert.equal(v.cmp.cols[1].mean,shown);assert.equal(v.unsaved,false)
+ }
+ checkSaved()
+ await a.action('import',a.m.code(original))
+ assert.equal(a.render().cmp.rate,original.rate);assert.equal(a.render().lock,true)
+ await a.action('lock');assert.equal(a.render().lock,false)
+ await a.action('lock');await a.action('back');checkSaved()
+ await a.action('vault');name='另一套珠子';await a.action('rename',0)
+ await a.action('compare');checkSaved()
+ assert.equal(a.render().cmp.cols[1].name,name)
+ await a.action('lock')
+ await a.action('editB')
+ assert.deepEqual(source,snapshot)
+ assert.equal(a.render().unsaved,false)
+ await a.action('ratio',66);assert.equal(a.render().unsaved,true)
+ await a.action('ratio',50);assert.equal(a.render().unsaved,false)
+ result=engine.pack()
+ await a.action('editB')
+ assert.equal(a.render().unsaved,true)
+ assert.deepEqual(stored[0].b,snapshot)
+ result=expected
+ await a.action('editB')
+ assert.equal(a.render().unsaved,false)
+ keep=false
+ await a.action('vault');await a.action('delete',0);await a.action('compare')
+ assert.equal(stored.length,0)
+ assert.equal(a.render().unsaved,true)
+ assert.equal(a.render().cmp.cols[1].mean,shown)
+ await a.action('saveB')
+ assert.deepEqual(stored[0].b,snapshot)
+ await a.action('close');assert.equal(closed,true)
+ a.open('compare')
+ await a.action('chooseB')
+ assert.equal(a.render().cmp.cols[1].name,name)
+ assert.equal(a.render().draft,false)
+ assert.deepEqual(engine.pack(),original)
+}
+
 async function storage(){
  const storage=new Map()
  const localStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)}
  const script=readFileSync(require.resolve('../src/studio/gateway'),'utf8')
  async function tab(){
   let api
-  const el={querySelector:()=>null,insertAdjacentHTML(){}}
+  const el={querySelector:()=>null,insertAdjacentHTML(){},setAttribute(){}}
   const window={addEventListener(){},RBStudio:x=>{api=x}}
-  vm.runInNewContext(script,{document:{querySelector:()=>el,getElementById:()=>null},
+  vm.runInNewContext(script,{document:{body:{removeAttribute(){}},querySelector:()=>el,getElementById:()=>null},
    window,localStorage,location:{hash:''},$:()=>el,pack:io.current,libraryData:[],
    dlg:{},rift:{close(){}},reportUI:{close(){}},toast:assert.fail})
   await window.openStudio('vault')
@@ -145,7 +236,7 @@ async function storage(){
  assert.equal(final.data.favs.join(','),'1')
 }
 async function run(){
- statusSharing();archives();await preview();await storage()
+ statusSharing();archives();await preview();await draftComparison();await storage()
  assert.deepEqual(engine.pack(),original)
  console.log('Studio archive, import, catalog, search, and stale browser tab checks passed')
 }

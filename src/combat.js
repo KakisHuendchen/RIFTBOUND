@@ -34,7 +34,7 @@ const supplies=(()=>{
  function draw(){
   const b=selected,a=effects(),ex=$('supplies')
   function sw(k,label,tip,on=!!b[k],disabled=false){
-   return '<div class="supplyLine"><div><b>'+label+'</b><small>'+tip+'</small></div><button type="button" class="switch" role="switch" aria-label="'+label+'" aria-checked="'+on+'" '+(disabled?'disabled':'')+' onclick="supplies.change(\''+k+'\','+(on?0:1)+')"></button></div>'
+   return '<div class="supplyLine"><div><b>'+label+'</b><small>'+tip+'</small></div><button type="button" class="switch" id="ext_'+k+'" role="switch" aria-label="'+label+'" aria-checked="'+on+'" '+(disabled?'disabled':'')+' onclick="supplies.change(\''+k+'\','+(on?0:1)+')"></button></div>'
   }
   function choose(k,title,values){
    return '<label class="supplyChoice"><span>'+title+'</span><select id="ext_'+k+'" onchange="supplies.change(\''+k+'\',+this.value)">'+list(values,b[k])+'</select></label>'
@@ -51,9 +51,9 @@ const supplies=(()=>{
   if(a.duty&&a.duty<1)icons.push('衣装覆盖 '+pct(a.duty))
   if(fireMode===1)icons.push('猫火 ×1.35')
   let slotText=[n+b.seed+b.pill+b.powder+b.charm+b.bullet,+(!!b.meal)+(b.meal?Number(!!b.mood)+b.wet+b.rest:0)+(fireMode===1?1:0),+(!!b.mantle)+b.cat+Number(!!b.horn)]
-  let h='<div class="row"><h2>外部增益</h2><button class="flat" onclick="supplies.change(\'reset\',0)">清空</button></div>'
+  let h='<div class="row"><h2>外部增益</h2><button id="ext_reset" class="flat" onclick="supplies.change(\'reset\',0)">清空</button></div>'
   h+='<div class="supplyTotal"><b>'+(icons.join('　')||'未启用外部增益')+'</b><small>有效攻击 '+fmt(stats.raw+4*mode*stats.agi)+' · '+(combo.sec?'当前 DPS ':'单轮 ')+fmt(cur[mode].all/(combo.sec||1))+'</small></div>'
-  h+='<div class="supplyTabs">'+['道具','猫饭','衣装与支援'].map((label,i)=>'<button type="button" class="'+(i===tab?'on':'')+'" aria-pressed="'+(i===tab)+'" onclick="supplies.tab('+i+')">'+label+(slotText[i]?' · '+slotText[i]:'')+'</button>').join('')+'</div>'
+  h+='<div class="supplyTabs">'+['道具','猫饭','衣装与支援'].map((label,i)=>'<button type="button" id="ext_tab'+i+'" class="'+(i===tab?'on':'')+'" aria-pressed="'+(i===tab)+'" onclick="supplies.tab('+i+')">'+label+(slotText[i]?' · '+slotText[i]:'')+'</button>').join('')+'</div>'
   if(tab===0){
    h+='<button type="button" id="trio" onclick="supplies.change(\'trio\',1)">鬼人三件套 <span>大药＋种子＋粉尘</span></button>'
    h+=choose('drug','鬼人药',['关闭','鬼人药 +5','鬼人药大 +7'])
@@ -80,7 +80,7 @@ const supplies=(()=>{
   }
   if(config.boost.slice(0,3).some(Boolean))h+='<small class="manualWarning">额外手填的攻击、属性或会心仍会叠加，请避免重复。</small>'
   h+='<small class="persistNote">全武器共用 · 按选定时点估算</small>'
-  ex.innerHTML=h
+  webActions.redraw(ex,h)
  }
  return {draw,change,effects,tab:i=>{tab=i;draw()},save:()=>({...selected}),load:b=>{selected=read(b)}}
 })()

@@ -30,8 +30,30 @@ icon.dragon='<path d="m2 4 8 4 2-6 2 6 8-4-4 9-6 9-6-9ZM7 11l5 3 5-3m-5 3v7" str
 
 let mounted=false
 const header=document.querySelector('header')
+// Keep the shared viewer and its two entry points (button and Escape). Only
+// isolate siblings of the stage. The report and native dialogs can still open
+// above it and manage their own focus, including after a layout change.
+const zoomButton=view.querySelector('.focus'),toggleScene=expandScene
+function isolateScene(expanded){
+ document.body.classList.toggle('sceneExpanded',expanded)
+ for(const node of [...header.children,...document.querySelectorAll('#heroBoard > :not(#arena),#readout')]){
+  node.inert=expanded
+ }
+ zoomButton.title=expanded?'返回测伤':'放大全屏'
+ zoomButton.setAttribute('aria-label',zoomButton.title)
+}
+zoomButton.setAttribute('aria-label','放大全屏')
+expandScene=button=>{
+ toggleScene(button)
+ const expanded=view.classList.contains('fullscreen')
+ isolateScene(expanded)
+ const mobileExit=!expanded&&phoneSize.matches&&view.classList.contains('artMode')
+ const destination=mobileExit?($('traceToggle').hidden?$('mHunt'):$('traceToggle')):zoomButton
+ destination?.focus({preventScroll:true})
+ if(mobileExit)destination?.scrollIntoView({block:'nearest'})
+}
 function menu(){
- const actions=[['狩猎档案',()=>huntUI.open()],['分享配装',share],['导入配装',showImport],['保存配装',saveBuild],['我的装备',library],['配装对比',()=>openStudio('compare')],['捏脸码库',()=>openStudio('faces')],['模型图鉴',models],['技能库',showSkills],['模拟一轮攻击',strike],['逐段核算',showAudit],['计算说明',about],['模型设置',chooseModel]]
+ const actions=[['分享配装',share],['导入配装',showImport],['保存配装',saveBuild],['我的装备',library],['捏脸码库',()=>openStudio('faces')],['模型图鉴',models],['技能库',showSkills],['模拟一轮攻击',strike],['逐段核算',showAudit],['计算说明',about],['模型设置',chooseModel]]
  modal('更多功能','<div id="handMenu">'+actions.map(([n],i)=>'<button type="button" data-fn="'+i+'">'+n+'</button>').join('')+'</div>')
  $('handMenu').onclick=e=>{let b=e.target.closest('button');if(!b)return;dlg.close();actions[+b.dataset.fn][1]()}
 }
@@ -40,17 +62,21 @@ function showReport(){rift.close();reportUI.open(0)}
 function mount(){
  mounted=true
  if(!document.fonts.check('24px Impact','RIFTBOUND')||/Android/i.test(navigator.userAgent))document.body.classList.add('compactTypeface')
- header.insertAdjacentHTML('beforeend','<div id="handNav" class="hand"><button id="mLoad" aria-controls="labDrawer">'+ic('kit',17)+'配装</button><button id="mReport" aria-controls="battle">'+ic('chart',17)+'分析</button><button aria-label="更多功能" id="mMenu">'+ic('dots',22)+'</button></div>')
+ header.insertAdjacentHTML('beforeend','<div id="handNav" class="hand"><button id="mLoad" aria-controls="labDrawer">'+ic('kit',17)+'配装</button><button id="mReport" aria-controls="battle">'+ic('chart',17)+'分析</button><button type="button" id="mCompare" aria-label="配装对比">对比</button><button aria-label="更多功能" id="mMenu">'+ic('dots',22)+'</button></div>')
  $('mMenu').onclick=menu
+ $('mCompare').onclick=()=>openStudio('compare')
  $('mLoad').onclick=()=>document.body.classList.contains('showLab')?rift.close():showLab()
  $('mReport').onclick=()=>document.body.classList.contains('showReport')?reportUI.close():showReport()
  $('heroBoard').insertAdjacentHTML('afterbegin','<div class="hand" id="huntBar"><button id="mHunt"></button><label><span id="mTierName"></span><select id="mTier" aria-label="个体类型"></select></label><button id="mStars"></button></div>')
  $('arena').insertAdjacentHTML('afterbegin','<div id="orbitSun" class="hand"></div><div id="mEnglish" class="hand"></div>')
  $('heroBoard').insertAdjacentHTML('beforeend','<div class="hand" id="handData"><button id="mHp"></button><div id="mChoice"><label>'+ic('cross',20)+'<span id="mSelected"></span>'+ic('down',15)+'<select id="mPart" aria-label="部位与状态"></select></label><div id="mStates"><button>怒前</button><button>怒后</button></div></div><button id="mHZ" aria-label="查看肉质与部位伤害对比"></button></div>')
+ $('mStates').before(trajectory.hitzone)
  $('mHunt').onclick=()=>$('selectHunt').click()
  $('mTier').onchange=e=>forward('tier',e.target.value)
  $('mHp').onclick=$('mStars').onclick=()=>reportUI.open(3)
  $('mHZ').onclick=()=>reportUI.open(1)
+ $('handData').insertAdjacentHTML('afterend','<button type="button" id="mReadout" aria-controls="battle"></button>')
+ $('mReadout').onclick=showReport
  $('mPart').onchange=e=>{
    const i=+e.target.value,j=mode
    if(part(rows[i])!==part(rows[zone[j]]))pickPart(i)
@@ -70,6 +96,7 @@ function mount(){
  $('split').parentElement.insertAdjacentHTML('afterend','<button id="mPath" class="hand" onclick="reportUI.open(2)"></button>')
  $('reportTab0').insertAdjacentHTML('beforeend','<div id="mDetails" class="hand"><button onclick="showAudit()">'+ic('move',17)+'逐段核算</button><button onclick="about()">'+ic('book',17)+'计算说明</button></div>')
  new MutationObserver(state).observe(document.body,{attributes:true,attributeFilter:['class']})
+ if(view.classList.contains('fullscreen'))isolateScene(true)
  state()
 }
 function state(){
@@ -88,13 +115,16 @@ function values(r){
  let items=[...'斩打弹火水雷冰龙'].map((label,i)=>'<span><i style="color:'+['inherit','inherit','inherit','#ff6d41','#57bbff','#ffce42','#5ad8f2','#cf8cfa'][i]+'">'+ic(['slash','crush','shot','fire','water','thunder','ice','dragon'][i],15)+'</i>'+label+'<b>'+r[6+8*mode+i]+'</b></span>')
  return '<div><small>物理肉质</small><div>'+items.slice(0,3).join('')+'</div></div><div><small>属性吸收</small><div>'+items.slice(3).join('')+'</div></div>'
 }
-function board(title,name,n,aff){
- let v=cur[mode]
- return '<div class="mCaption"><span>'+esc(base(target))+'　/　'+esc(name)+'</span><span>'+(mode?'怒后':'怒前')+' · '+esc(types[w])+'</span></div><div class="mMetrics">'+[[title,n],['单轮伤害',fmt(v.all)],['会心率',aff]].map(([l,d])=>'<div><small>'+l+'</small><strong'+(String(d).length>6?' data-long':'')+'>'+d+'</strong></div>').join('')+'</div>'
+function metrics(){
+ const v=cur[mode],phase=mode?'怒后':'怒前'
+ const items=combo.sec?[[phase+' DPS',fmt(v.dps)],['单轮伤害',fmt(v.all)]]:[[phase+'伤害',fmt(v.all)],['循环耗时','未计时']]
+ items.push(['会心率',readoutUI.affinity()])
+ return '<span class="mMetrics">'+items.map(([l,d])=>'<span><small>'+l+'</small><strong'+(String(d).length>6?' data-long':'')+'>'+d+'</strong></span>').join('')+'</span>'
 }
 function sync(aimOnly=false){
- if(!phoneSize.matches)return
+ if(!phoneSize.matches){readoutUI.place();return}
  if(!mounted)mount()
+ readoutUI.place()
  const r=rows[zone[mode]],m=training(),c=cur[mode]
  if(!aimOnly){
   $('mEnglish').textContent=$('monsterTitle').textContent
@@ -114,16 +144,19 @@ function sync(aimOnly=false){
  ;[...$('mStates').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===mode)))
  $('mStates').lastElementChild.textContent=m?'模拟怒后':'怒后'
  $('mHZ').innerHTML=values(r)
+ const scores=metrics()
+ $('mReadout').innerHTML=scores+'<span class="mFoot"><span class="mAverage">'+(combo.sec?readoutUI.average():'填写耗时后计算 DPS')+'</span><b>分析 '+ic('arrow',14)+'</b></span>'
  if(aimOnly)return
  mirror('mType','type')
  const compare=[...$('split').querySelectorAll('.row')].slice(0,2)
  const max=Math.max(...cur.map(a=>a.all),1)
  compare.forEach((e,i)=>e.style.setProperty('--ratio',(100*cur[i].all/max)+'%'))
  $('mPath').hidden=$('route').hidden
- $('mPath').textContent='贯通路径　'+(compare[mode]?.querySelector('small')?.textContent?.slice(2).trim()||'')+'　›'
- const af=$('secondary').querySelector('.row:last-child button').textContent.trim()
- $('handBattle').innerHTML=board(combo.sec?'综合 DPS':'单轮期望',r[1],combo.sec?$('avg').textContent:fmt(c.all),af)
- $('handWorkshop').innerHTML=board(combo.sec?'理论 DPS':'单轮期望',r[1],combo.sec?fmt(c.dps):fmt(c.all),af)
+ $('mPath').textContent=(readoutUI.piercing()?'贯通路径　':'命中明细　')+(compare[mode]?.querySelector('small')?.textContent?.slice(2).trim()||'')+'　›'
+ const caption=readoutUI.piercing()?'贯通 · '+readoutUI.pathText():r[1]
+ const board='<div class="mCaption"><span>'+esc(base(target))+'　/　'+esc(caption)+'</span><span>'+esc(types[w])+'</span></div>'+scores
+ $('handBattle').innerHTML=board
+ $('handWorkshop').innerHTML=board
  $('mSummary').innerHTML='<div class="row"><h2>单轮伤害构成</h2><button onclick="timing()">'+(combo.sec?combo.sec+' 秒 / 轮':'填写耗时')+' ›</button></div><div class="mMix">'+[['物理',c.phys],['追加',c.added],['属性',c.element]].map(([l,v])=>'<b style="width:'+100*v/(c.all||1)+'%"></b>').join('')+'</div><div class="row mBreak"><span>物理 <b>'+fmt(c.phys)+'</b></span>'+(c.added?'<span>追加 <b>'+fmt(c.added)+'</b></span>':'')+'<span>属性 <b>'+fmt(c.element)+'</b></span></div>'
 }
 phoneSize.addEventListener('change',()=>{state();sync();requestAnimationFrame(()=>{plates.align();rift.fitTitle()})})

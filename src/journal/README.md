@@ -10,7 +10,7 @@ Python 3.9+，Node.js 24+，在仓库根目录运行。
 
 ```sh
 python3 -B -X utf8 src/build.py
-node --test src/journal/test.cjs src/journal/portable/host-test.cjs src/journal/relay07/test.cjs
+node --test src/journal/test.cjs src/journal/backup-test.cjs src/journal/chart-test.cjs src/journal/portable/host-test.cjs src/journal/relay07/test.cjs
 ```
 
 已安装 Playwright 和 Chromium 时，下列命令使用临时回环地址、合成战报与一次性浏览器环境。按需设置 `NODE_PATH` 和指向 Chromium 的 `CHROME`。检验本地写入失败、重复投递、分页、在线推送、断开、撤销和原配装保留。将测试输出目录放在公开站点之外。
@@ -18,7 +18,20 @@ node --test src/journal/test.cjs src/journal/portable/host-test.cjs src/journal/
 ```sh
 mkdir -p build/browser-check
 node src/journal/relay07/web-test.cjs dist build/browser-check
+node src/journal/protection-test.cjs build/browser-check
+node src/journal/storage-test.cjs dist
+node src/journal/advice-test.cjs dist
+node src/journal/motion-test.cjs dist
+T="$PWD/build/browser-check" node src/journal/trial-review.cjs dist
 ```
+
+## 备份与恢复
+
+普通静态站和离线版默认不连接中转。示例和刚导入的预览会在刷新后消失。确认合并后，成功战报会保存到当前浏览器内的离线试用库，与已配对浏览器和 06 电脑档案分开。切换浏览器、文件位置或清除站点数据可能导致离线试用库不可用，请另行备份。
+
+从「狩猎档案 → 数据与设备」导出战报。单文件沿用 `riftbound-2`，超过 64 MB 时按字节自动分卷，格式为 `riftbound-2-parts`。恢复时选齐同批分卷，核对校验结果、可新增、重复和冲突的数量，再确认合并。06 电脑端的大备份按卷确认。导出的 JSON 是明文，仅含成功战报，配装与装备另行备份。请勿将玩家备份提交到仓库。
+
+合并备份时保留本机记录，跳过重复或冲突的编号。07 在线收取同编号且内容不同的战报时，会另存冲突副本，供单独导出或移除。常规统计、备份和清空操作均不包含这些副本。删除的编号会在当前配对期间保留，防止延迟重投。确认清空期间如果有其他页面写入，操作会中止，请核对后再试。
 
 ## 从源码构建 Windows 07 独立副本
 
@@ -33,7 +46,7 @@ export OUTPUT="$PWD/build/release07"
 sh src/journal/component07/build.sh
 ```
 
-使用空的 `STAGE` 和 `OUTPUT`。默认未配置中转，开发构建不会自动配对。要复现公开版连接方式，可在构建前设置 `RB_RELAY=https://api.mykaki.com.cn/riftbound`。该端点用于官方站，勿用于测试或压力模拟。GitHub 包采用去除本机调试路径的编译选项，附第三方许可，与官网 ZIP 的摘要不同。两个版本均未签名。回放验证代替不了实际 Windows 游戏验收。
+使用空的 `STAGE` 和 `OUTPUT`。默认未配置中转，开发构建不会自动配对。要复现公开版连接方式，可在构建前设置 `RB_RELAY=https://api.mykaki.com.cn/riftbound`。该端点用于官方站，勿用于测试或压力模拟。GitHub 包采用去除本机调试路径的编译选项，附第三方许可，请按对应发布页的 SHA-256 核对。Windows 组件未签名。回放验证代替不了实际 Windows 游戏验收。
 
 ## 自建环境
 
@@ -45,7 +58,7 @@ sh src/journal/component07/build.sh
 
 [玩家使用说明](portable/README.md) · [上游版本、修改和致谢](bridge/README.md)
 
-06 的公共站和离线版只在当前标签页展示示例或导入的个人战报。无需登录，也不会主动连接游戏电脑。关闭标签页或刷新会清除预览。备份格式是 `riftbound-2`，只接受成功记录，按编号去重。请勿将玩家备份提交到仓库。
+06 的电脑库使用本地接收端，手机副本从已配对的电脑获取。升级到 07 时，可将 06 的成功战报导出，再在 07 的「数据与设备」中预览并合并。旧档案不会自动上传。
 
 本机接收端使用 Node 内置 SQLite。只有首次输入本机页面的配对码后才会建立持续授权，重启不必重复确认。HunterPie 的结算事件触发一次发送，页面使用事件流接收。失败和退出不上历史。局域网功能默认关闭，在可信网络中手动开启后才可为设备配对。
 

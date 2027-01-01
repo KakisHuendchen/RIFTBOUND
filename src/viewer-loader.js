@@ -5,10 +5,10 @@ function ensureViewer(){
  if(viewerLoaded)return Promise.resolve()
  if(!viewerPending) viewerPending=new Promise((resolve,reject)=>{
   const s=document.createElement('script')
-  s.src='VIEWER_SRC'
+  const file='VIEWER_SRC';if(file)s.src=file;else s.textContent=document.getElementById('rbViewer').textContent
   s.onload=()=>viewerLoaded?resolve():s.onerror()
   s.onerror=()=>{viewerPending=null;s.remove();reject(Error('暂时无法载入模型查看器，请重试'))}
-  document.head.appendChild(s)
+  document.head.appendChild(s);if(!file){s.remove();s.onload()}
  })
  return viewerPending
 }

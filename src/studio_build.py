@@ -1,6 +1,6 @@
 """Bundle the optional studio for the website."""
 from pathlib import Path
-import base64, json, shutil, re
+import base64, json, re
 from fast_build import version
 from portable import portable
 folder=Path('src/studio')
@@ -27,7 +27,22 @@ def licenses():
     return (nm/'THIRD_PARTY.txt').read_text()
 def web(dist,offline):
     lab=dist/'lab.js'
-    engine=portable(lab.read_text(),shared_catalog=True)
+    script=lab.read_text()
+    engine=portable(script,shared_catalog=True)
+    # The two browser templates now delegate to one isolated search engine.
+    def section(s,start,end):
+        a=s.index(start)
+        return s[a:s.index(end,a)]
+    def strip_search(s):
+        old=section(s,'const foundations=[','function takeBest(i)')
+        old+=s[s.index('function takeBest(i)'):].splitlines()[0]
+        return s.replace(old,'\n'*old.count('\n'))
+    decorate=section(script,'const foundations=[','function recommend()')
+    candidates=section(script,' function candidates(i,key,initial){',' return {current,makeArt,statsFor,error,ammunition')
+    marker='return {current,makeArt,statsFor,error,ammunition,validRolls,rollName,gearName,describe,focus,table'
+    assert engine.count(marker)==1
+    engine=engine.replace(marker,candidates+marker.replace('focus,table','focus,candidates,table'))
+    engine+='\n'+decorate+'\n'+source('optimize.js')
     files={key:f.read_text() for key,f in libs().items()}
     # QR recognition is needed only after choosing a poster, never for normal
     # imports, exports, inventory or comparisons. Keep offline support inline.
@@ -53,21 +68,32 @@ def web(dist,offline):
     window.RBStudio=(api,k,raw)=>boot(api,k,raw,grab('engine'))
     window.RBStudio.trial=(...args)=>grab('engine').studio.trial(...args)
     window.RBStudio.importBuild=raw=>grab('model').create(grab('engine'),{read:()=>null,builds:()=>[]},grab('pako')).parse(raw)
+    OPTIMIZER_RUNNER
     })();
     """
+    bundle=bundle.replace('OPTIMIZER_RUNNER',source('optimizer-runner.js'))
     chunk=dist/'studio.js'
     chunk.write_text(bundle.replace('RB_READER_URL',version(reader)))
     bundle=reader.read_text()+bundle
     ui=source('gateway.js').replace('STUDIO_URL',version(chunk))
+    ui=ui.replace(' window.riftTrial=async',source('optimizer-view.js')+'\n window.recommend=theory.start;window.takeBest=theory.apply\n window.riftTrial=async')
+    assert 'window.recommend=theory.start' in ui
     style='<style>.rbShort{display:flex;gap:7px;margin:12px 0;flex-wrap:wrap}.rbShort button{flex:1;white-space:nowrap;font-weight:700;color:#bc321b!important;border:1px solid #bd8b78!important;padding:9px 6px!important;font-size:13px!important}#rbMore{white-space:nowrap}body:has(#rbStudio[open]) #toast{display:none}</style>'
     def preview(s):
         k="restore(location.hash?decodeBuild(location.hash):store('last'))"
         assert k in s
         return s.replace(k,"restore(store('last'))").replace("if(location.hash)toast('无法读取分享链接，已使用默认配置')",'')
     f=dist/'index.html'
-    t=f.read_text();old=version(lab)
-    lab.write_text(line_icons(preview(lab.read_text()))+'\n'+ui)
+    # The offline reader can paint the controls while still parsing the large
+    # inline data blocks. Expose them only when the handlers are installed.
+    def pending(html):
+        assert html.count('<body>')==1
+        return html.replace('<body>','<body inert>')
+    t=pending(f.read_text());offline=pending(offline)
+    old=version(lab)
+    style+='<style>'+source('optimizer.css')+'</style>'
+    lab.write_text(line_icons(preview(strip_search(script)))+'\n'+ui)
     f.write_text(line_icons(t.replace(old,version(lab))).replace('</head>',style+'</head>'))
-    offline=line_icons(preview(offline)).replace('</head>',style+'</head>')
+    offline=line_icons(preview(strip_search(offline))).replace('</head>',style+'</head>')
     i=offline.rindex('</script>')
     return offline[:i]+'\n'+bundle.replace('</script','<\\/script')+'\n'+ui+'\n'+offline[i:]

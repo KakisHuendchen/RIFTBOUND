@@ -46,7 +46,9 @@ const reportUI=(()=>{
   const name=rows[zone[mode]][1]
   $('battleEstimate').textContent=$('kitEstimate').textContent
   estimate.textContent=combo.sec?'理论 DPS 按设定的命中部位、技能覆盖率和每轮耗时估算。实战中，怪物移动、走位闪避、攻击落空和技能触发时机都会影响输出。':'当前为单轮期望伤害，未计入耗时。实战伤害会随命中部位、命中次数和技能触发情况变化。'
-  $('reportTarget').textContent=base(target)+'　/　'+types[w]+'　/　'+name
+  $('reportTarget').textContent=base(target)+'　/　'+types[w]+'　/　'+(readoutUI.piercing()?'贯通 · '+readoutUI.pathText():name)
+  drawer.classList.toggle('huntOpen',current===4)
+  if(current===4)huntUI.draw()
   tabs[3].textContent=training()?'木桩强度':'怪物信息'
   if(current>=0)statusUI.draw(current)
   if(current===0)latentUI.report()
@@ -59,7 +61,16 @@ const reportUI=(()=>{
    const c=cur[mode]
    single.innerHTML='<h2>'+esc(combo.name)+'</h2><p>'+esc(name)+'　/　当前招式按固定部位合计</p><div class="splitSingle"><div>物理<b>'+fmt(c.phys)+'</b></div><div>属性<b>'+fmt(c.element)+'</b></div><div>追加<b>'+fmt(c.added)+'</b></div></div>'
   }
-  tabs[2].textContent=combo.k&&combo.k!=='spread'?'贯穿路径':'命中明细'
+  tabs[2].textContent=readoutUI.piercing()?'贯通路径':'命中明细'
+  readoutUI.syncDetails()
+  const trail=$('route').querySelector('.trail')
+  if(trail&&trajectory.available()&&!$('showTrace')){
+   const b=document.createElement('button')
+   b.id='showTrace';b.type='button';b.textContent='查看贯通图 ›'
+   b.onclick=trajectory.fromReport
+   trail.after(b)
+  }
+  if(combo.sec)$('result').querySelector('.kpis>div:nth-child(2) small').textContent=(mode?'怒后':'怒前')+' DPS'
  }
  function headInert(){document.querySelector('header').inert=!matchMedia('(max-width:850px)').matches}
  function open(i){
@@ -70,14 +81,18 @@ const reportUI=(()=>{
    root.inert=true;headInert()
    for(const el of [$('inspect'),$('reportEntry')])el.setAttribute('aria-expanded','true')
   }
+  const previous=current
   current=i
   tabs.forEach((el,j)=>{el.setAttribute('aria-pressed',String(j===i));pages[j].hidden=i!==j})
   sync()
+  huntUI.watch(i===4)
   $('reportScroll').scrollTop=0
   tabs[i].focus({preventScroll:true})
+  window.rbMotion.tab(pages[i],previous,i)
  }
  function close(){
   if(current<0)return
+  huntUI.watch(false)
   current=-1;drawer.inert=true;body.classList.remove('showReport')
   for(const el of [root,document.querySelector('header')])el.inert=false
   for(const el of [$('inspect'),$('reportEntry')])el.setAttribute('aria-expanded','false')
@@ -85,8 +100,8 @@ const reportUI=(()=>{
  }
  $('reportVeil').onclick=$('closeReport').onclick=close
  document.addEventListener('keydown',e=>{
-  if(current===-1||dlg.open||e.defaultPrevented)return
-  if(e.key==='Escape')close()
+  if(current===-1||document.querySelector('dialog[open]')||e.defaultPrevented)return
+  if(e.key==='Escape'){e.preventDefault();close()}
   if(e.key==='Tab'){
    const focus=[...drawer.querySelectorAll('button:not(:disabled),select:not(:disabled),input,a[href],summary')].filter(el=>el.getClientRects().length)
    if(e.shiftKey&&document.activeElement===focus[0]){e.preventDefault();focus.at(-1).focus()}

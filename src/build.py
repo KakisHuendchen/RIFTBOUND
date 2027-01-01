@@ -19,7 +19,9 @@ def page(s, offline=False):
  s=s.replace('示例计时与体型示意仅供试算','示例计时和部位标注仅供试算').replace('点击模型或选择下方部位','点击图上标记或选择下方部位')
  s=s.replace('荒野研习所','RIFTBOUND').replace('WILDS LAB','FIELD LAB')
  s=once(s,'<button onclick="share()">分享配装</button>','''<button onclick="share()" aria-label="分享配装">分享<span class="actionSuffix">配装</span></button><button type="button" id="openImport" aria-label="导入配装" onclick="showImport()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>导入<span class="actionSuffix">配装</span></span></button>''')
- s=once(s,'</style>',(src/'new.css').read_text()+(src/'rift.css').read_text()+(src/'report.css').read_text()+(src/'workshop.css').read_text()+(src/'mobile.css').read_text()+(src/'impact.css').read_text()+(src/'status.css').read_text()+(src/'latent.css').read_text()+(src/'journal/journal.css').read_text()+'</style>')
+ s=once(s,'</style>',(src/'new.css').read_text()+(src/'rift.css').read_text()+(src/'report.css').read_text()+(src/'workshop.css').read_text()+(src/'mobile.css').read_text()+(src/'impact.css').read_text()+(src/'status.css').read_text()+(src/'latent.css').read_text()+'</style>')
+ for css in ('readout.css','trajectory.css','motion.css','journal/journal.css','journal/advice.css'):
+  s=once(s,'</style>',(src/css).read_text()+'</style>')
  s=once(s,'<label class="field" style="order:-2"><span>狩猎目标</span><select id="monster"></select></label>',
   '<div class="field" style="order:-2"><span id="targetLabel">狩猎目标</span><button type="button" id="selectHunt" aria-haspopup="dialog" aria-labelledby="targetLabel selectHunt"></button><select hidden id="monster" aria-label="狩猎目标"></select></div>')
  s=once(s,'<h2>输出循环</h2>','<h2 id="moveHeading">输出循环</h2>')
@@ -87,29 +89,47 @@ function loadGear(){config=work[w]??=graduation(w);stats=calcStats();forge.bar()
  s=integrate(s,src)
  from impact_build import attach
  s=attach(add_plates(once(s,'supplies.draw();drawAudit();','supplies.draw();drawAudit();rift.sync();'),src,offline,dist),src,offline)
- # Apply to both browser templates. Keep the portable core's line offsets.
- s=once(s,'try{restore(location.hash',(src/'web-actions.js').read_text()+'\n'+(src/'latent.js').read_text()+'\n'+(src/'latent-web.js').read_text()+'\ntry{restore(location.hash')
+ # Web-only controls stay outside the shared calculator.
+ browser='\n'.join((src/f).read_text() for f in ['library-store.js','web-actions.js','latent.js','latent-web.js'])
+ s=once(s,'try{restore(location.hash',browser+'\ntry{restore(location.hash')
  s=once(s,"g[7]+(g[8]||'')","ailments.display(config.gear[0],g)")
  s=once(s,"e[10]+'　'+e[7]+(e[8]||'')","(active?e[10]:ailments.bottles(id,e))+'　'+ailments.display(id,e)")
  s=once(s,"i==0?'　攻 '+e[5]:''","i==0?'　攻 '+e[5]+ailments.hint(j,e):''")
  from status_build import status_code
  s=once(s,'try{restore(location.hash',status_code()+'\n'+(src/'status-web.js').read_text()+'\ntry{restore(location.hash')
- # Keep the comparison engine's line anchors intact and share the same archive
- # code across the static build, offline build and optional local companion.
- journal='\n;\n'.join((src/'journal'/f).read_text().rstrip() for f in ['archive.js','cloud.js','client.js','trial.js','ui.js'])
+ s=once(s,'try{restore(location.hash',(src/'motion.js').read_text()+'\n'+(src/'readout.js').read_text()+'\n'+(src/'trajectory.js').read_text()+'\ntry{restore(location.hash')
+ journal='\n;\n'.join((src/'journal'/f).read_text().rstrip() for f in [
+  '../hunts/metrics.js','archive.js','backup.js','cloud.js','client.js','advice.js','trial.js','ui.js'])
  s=once(s,'try{restore(location.hash',journal+'\n;\ntry{restore(location.hash')
  s=once(s,"phoneUI.sync();store('last',pack())","phoneUI.sync();webActions.saveSoon()")
  s=once(s,"$('rate').oninput=e=>{rate=+e.target.value;update()}","$('rate').oninput=e=>webActions.weight(+e.target.value)")
  s=once(s,'zone=prior.slice();update();strike(true)','if(zone[0]!==prior[0]||zone[1]!==prior[1]){zone=prior.slice();update(\'aim\')}strike(true)')
  s=once(s,'preparePhase(i);rememberZones();update();strike(true)','preparePhase(i);rememberZones();update(\'aim\');strike(true)')
  s=once(s,'function phase(i){mode=i;update()}','function phase(i){if(mode!==i){mode=i;update(\'aim\')}}')
+ # The old ambient sparks ran indefinitely even with the viewer at rest.
+ a=s.index("for(let i=0;i<39;i++){let p=document.createElement('i');p.className='spark'")
+ s=s[:a]+s[s.index('\n',a):]
  s=once(s,";loadGear()};$('monster').onchange",";loadGear('weapon')};$('monster').onchange")
  s=once(s,'function loadGear(){config=', 'function loadGear(reason){config=')
- s=once(s,' update()}\nfunction update(){hpPanel.render();',' update(reason)}\nfunction update(reason){hpPanel.render();')
+ s=once(s,' update()}\nfunction update(){hpPanel.render();',' update(reason)}\nfunction update(reason){showContact.clear?.();if(viewerLoaded)requestRender();hpPanel.render();')
  s=once(s,"$('hitz').innerHTML=keys.map", "if(webActions.deferPanels(reason))return;$('hitz').innerHTML=keys.map")
  s=once(s,'if(submit){submit();dlg.close()}','if(submit&&submit()!==false)dlg.close()')
  s=once(s,"let libraryData=store('saves')||[]","let libraryData=[]")
+ # Both HTML templates use the same guarded slot writer.
+ s=once(s,",mySlots=store('wardrobe')||{}", ";let mySlots={}")
+ s=once(s,"let local=mySlots[w]||[]","if(!webActions.readSlots())return;let local=mySlots[w]||[]")
+ slot=s.index('function saveSlot(i){')
+ end=s.index('function useSlot(i)',slot)
+ s=s[:slot]+'function saveSlot(i){return webActions.editSlot(i)}\n'+s[end:]
+ s=once(s,"function useSlot(i){let s=mySlots","function useSlot(i){if(!webActions.checkSlot(i))return;let s=mySlots")
+ s=once(s,"if(e.key=='Escape'&&!dlg.open&&view.classList.contains('fullscreen'))expandScene(view.querySelector('.focus'))","if(e.key==='Escape'&&!e.defaultPrevented&&!document.querySelector('dialog[open]')&&!document.body.matches('.showLab,.showReport')&&view.classList.contains('fullscreen')){e.preventDefault();expandScene(view.querySelector('.focus'))}")
  s=once(s,"function saveBuild(){modal(","function saveBuild(){if(!webActions.refreshLibrary())return;modal(")
+ s=once(s,"保存在当前浏览器。换设备前请复制配装码。","'+webActions.backupHint(libraryData.length)+'")
+ # The route is regenerated after every hit count or zone edit.
+ routes=[line for line in s.splitlines() if line.startswith(" $('route').innerHTML='<div")]
+ assert len(routes)==2 and any('hitNum' in line for line in routes)
+ for route in routes:
+  s=once(s,route," webActions.redraw($('route'),"+route.split('innerHTML=',1)[1]+")")
  s=once(s,"""libraryData.unshift({name:$('name').value,b:pack(),d:fmt(cur[mode].dps)});toast(store('saves',libraryData)?'已保存至我的配装':'仅本次打开有效，请复制配装码')""","return webActions.appendBuild()")
  return once(s,"libraryData.splice(i,1);store('saves',libraryData);library()","webActions.removeBuild(i)")
 
@@ -126,11 +146,11 @@ lab=(base/'lab.js').read_text()
 (dist/'shared.js').write_text(shared)
 (dist/'index.html').write_text(page(index))
 (dist/'lab.js').write_text(script(lab))
-from fast_build import assemble
+from fast_build import assemble, lazy_offline
 assemble(src,dist)
 from studio_build import web
 template=index.split('<script src="shared.js">')[0]+'<script>'+shared+';\n'+lab+'</script></body></html>'
-offline=web(dist,script(page(template,True),True))
+offline=web(dist,lazy_offline(src,dist,script(page(template,True),True)))
 (out/'RIFTBOUND.html').write_text(offline)
 from portable import portable
 (out/'engine.js').write_text(portable((dist/'lab.js').read_text()))

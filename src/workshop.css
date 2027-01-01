@@ -33,8 +33,6 @@ body #labDrawer #drawerTabs button:after{content:"";position:absolute;bottom:-1p
 body #labDrawer #drawerTabs button[aria-pressed=true]{color:var(--red)}
 body #labDrawer #drawerTabs button[aria-pressed=true]:after{transform:scaleX(1)}
 body #labDrawer #drawerBody{scrollbar-width:thin;scrollbar-color:#bfb9ac transparent;padding:16px 22px 24px}
-body #labDrawer #drawerBody>section:not([hidden]){animation:labSlide .22s ease-out}
-@keyframes labSlide{from{opacity:.45;translate:-7px 0}}
 body #labDrawer #drawerBody :is(.panel,#equip,.section,.preset,#shoot,.supplyTabs){background:none;border-radius:0;box-shadow:none;color:var(--ink);border-color:var(--line)}
 body #labDrawer #drawerBody :is(h2,h3,b,.field>span,.supplyChoice>span,.info b){color:var(--ink)}
 body #labDrawer #drawerBody :is(small,.kitnote,#forgeInfo,.condition small,.supplyLine small,#stats,#typeLabel){color:var(--sub);font-size:12px;line-height:1.55}
@@ -93,7 +91,6 @@ body.showLab #modal .row h2:before{display:none}
  body #labDrawer #liveBoard strong{font-size:29px}
  body #labDrawer #drawerTabs button{padding:10px 0}
 }
-@media(prefers-reduced-motion:reduce){body #labDrawer #drawerBody>section:not([hidden]){animation:none}}
 body #labDrawer #drawerTabs button[aria-pressed=true]{background:transparent;border:0;outline-offset:-4px}
 body #labDrawer #drawerTabs button:focus-visible{outline:1px dashed var(--red);outline-offset:-5px}
 body #labDrawer #moveQuery{width:100%;margin-bottom:8px}
