@@ -21,6 +21,7 @@ node tests/example.cjs
 node tests/check.cjs
 node tests/library.cjs
 node tests/compare.cjs
+node tests/armor.cjs
 node --test src/journal/test.cjs src/journal/backup-test.cjs src/journal/chart-test.cjs src/journal/relay07/test.cjs src/journal/portable/host-test.cjs
 ```
 
@@ -41,3 +42,5 @@ node --test src/journal/test.cjs src/journal/backup-test.cjs src/journal/chart-t
 ## 网页与离线包回归
 
 完成构建后，使用 Node.js 24 或以上版本、已有的 Playwright 和 Chromium 运行 `node tests/release.cjs`。可用 `CHROME` 指定浏览器可执行文件。脚本使用独立浏览器环境和临时回环地址，覆盖两个包的桌面和手机布局、贯通图、配装副本编辑和备份入口。档案与同步的测试方法见[开发说明](src/journal/README.md)。
+
+用 `node tests/armor.cjs` 检查孔位规则、配装码及备份兼容性。另运行 `node tests/armor-ui.cjs`，用隔离浏览器检查导入、强化、珠子等级、换装、刷新后的自动保存及六种视口。可附加空目录作为参数，保存截图和示例配装码。

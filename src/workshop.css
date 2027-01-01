@@ -100,3 +100,30 @@ body #labDrawer #drawerBody #d3 .kitnote:empty{display:none}
 body #toast{background:var(--ink);color:var(--paper);border-radius:2px;border:0;border-left:4px solid var(--red);box-shadow:0 6px 22px #12120e25}
 body #labDrawer #drawerTabs button:focus:not(:focus-visible){outline:0}
 body #labDrawer #drawerBody #shoot .moveMeta span{background:none}
+/* The workshop already enables native arrows. Suppress the old drawn ones. */
+body #labDrawer select,body.showLab #modal select,.armorEditor select{background-image:none!important;appearance:auto}
+.armorSkills{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 10px}
+.armorSkills b{flex:none;font:700 12px Arial;letter-spacing:.04em}
+#modal .armorToggle{display:flex;flex-wrap:wrap;align-items:center;gap:8px;cursor:pointer;padding:10px 0;border-block:1px solid var(--line)}
+body #modal #sub #transcend{flex:none;appearance:auto;width:18px;height:18px;min-height:0;margin:0;padding:0;cursor:pointer;accent-color:var(--mint)}
+#armorHint{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.armorFlow,.armorFlow>span{display:flex;align-items:center;gap:4px}
+.armorFlow{margin-left:auto;gap:8px;color:var(--sub)}
+.armorFlow>span>span{display:grid;place-items:center;width:21px;height:23px;border:1px solid currentColor;border-radius:2px;font:700 14px Arial}
+.armorFlow .absent{border-style:dashed;opacity:.65}
+#transcend:checked~strong,#transcend:checked~.armorFlow>span:last-child{color:var(--mint)}
+#transcend:not(:checked)~.armorFlow>span:first-child{color:var(--ink)}
+#transcend:not(:checked)~.armorFlow>span:first-child>span:not(.absent){background:var(--ink);color:var(--paper);border-color:var(--ink)}
+#transcend:checked~.armorFlow>span:last-child>span:not(.absent){background:var(--red);border-color:var(--red);color:white}
+#armorNotice:not(:empty){color:var(--gold);font-size:13px;margin-top:8px}
+#armorGems>small{display:block;margin-top:12px}
+@media(max-width:400px){
+ .armorFlow{gap:5px}
+ .armorFlow>span>span{width:18px;height:21px;font-size:12px}
+}
+@media(max-height:720px){
+ #modal .armorEditor .field{margin:7px 0;grid-template-columns:6.25rem minmax(0,1fr);align-items:center}
+ #modal .armorEditor .field>span{line-height:1.4}
+ #modal .armorEditor .armorSkills{margin:10px 0;font-size:13px}
+ #modal .armorEditor select{padding-right:4px!important}
+}

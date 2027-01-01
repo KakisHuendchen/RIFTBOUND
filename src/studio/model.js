@@ -32,7 +32,9 @@ function codecs(pako){
   const d=new pako.Inflate({chunkSize:16384,to:'string'})
   let data=''
   d.onData=c=>{if(data.length+c.length>limit)error('内容过大');data+=c}
-  if(!d.push(a,true)||d.err||!d.ended||d.strm.avail_in)error('配装码已损坏')
+  // pako 1.x can report a forced finish even when the trailer is missing.
+  // Let the decoder signal stream end after it checks the complete trailer.
+  if(!d.push(a,false)||d.err||!d.ended||d.strm.avail_in)error('配装码已损坏')
   return data
  }
  function encode(v,header='RB2.'){
@@ -181,7 +183,7 @@ const fmt=x=>Number.isFinite(x)?x.toFixed(1):'—'
 const sign=x=>(x>0?'+':'')+fmt(x)
 const percent=x=>Math.abs(x)<.05?(x>0?'↑':'↓')+'<0.1%':sign(x)+'%'
 const categories=i=>i===0?1:i===6?3:i===7?4:2
-const keys=['gear','gems','art','raw','charm','edgeLimit']
+const keys=['gear','gems','art','raw','charm','edgeLimit','transcend']
 const typeName=i=>['整套配装','主武器','防具','护石','装饰品'][i]
 function create(engine,io,pako){
  const E=engine.studio,{catalog,forge,skills,weaponNames}=E,codec=codecs(pako)
@@ -272,6 +274,7 @@ function create(engine,io,pako){
   const c=b.config
   const entries=c.gear.map((key,i)=>{
    const a={i,key,w:b.w,gems:c.gems[i]}
+   if(c.transcend?.includes(key))a.transcended=true
    if(i===0){a.raw=c.raw;if(c.art)a.art=c.art}
    if(i===6)a.charm=c.charm
    return a
@@ -286,6 +289,10 @@ function create(engine,io,pako){
   if(!Number.isInteger(i)||i<0||i>7||!Number.isInteger(key)||!Number.isInteger(w)||!weaponNames[w])error('装备索引有误')
   let v=catalog[key]
   if(!v||placeholder(key)||(i===7?!['防具珠','武器珠'].includes(v[1]):v[1]!==E.gearType(i,w)))error('装备类别有误')
+  if(a.transcended!==undefined){
+   if(typeof a.transcended!=='boolean'||!E.armorUpgrade.can(key))error('极限强化记录无效')
+   v=E.armorUpgrade.row(key,a.transcended)
+  }
   if(a.art){
    if(i!==0||forge.error(w,a.art)||forge.focus(w,key)!==a.art[0])error('机械词条已失效')
    v=forge.statsFor(w,a.art).v
@@ -295,7 +302,7 @@ function create(engine,io,pako){
   const raw=i===0&&v[0].startsWith('自定')&&a.raw
   const name=safeName(a.name,v[0]),slot=i===7?v[1]:E.slotNames[i],weapon=i===0?weaponNames[w]:''
   const [el,elem]=i===0&&E.nativeStatus?.(key)||(raw?[E.attr[raw[3]],raw[2]]:[v[7],v[8]])
-  const desc=a.art?forge.describe(w,a.art):effects.join(' · ')||v[11]||slot
+  const desc=(a.transcended?'极限强化 · ':'')+(a.art?forge.describe(w,a.art):effects.join(' · ')||v[11]||slot)
   const gems=(a.gems||[]).filter(n=>n>=0).map(n=>catalog[n][0]).join(' · ')
   return {cat,slot,weapon,name,base:v[0],desc,gems,star:!!a.star,count:a.count||1,slots:i===7?[v[2]]:v.slice(2,5).filter(Boolean),raw:raw?raw[0]:v[5],el:el||'无',elem,af:Math.round(raw?raw[1]:v[6]*100)+'%',search:[name,v[0],el,slot,weapon,desc,gems].join(' ')}
  }
@@ -306,7 +313,8 @@ function create(engine,io,pako){
    let i=[0,1,2,3,4,5,6].find(j=>E.gearType(j,w)===v[1])
    if(i==null&&['武器珠','防具珠'].includes(v[1]))i=7
    if(i==null||categories(i)!==tab)return
-   if(q&&![v[0],v[1],v[11],i===0?E.nativeStatus?.(key)?.[0]||v[7]:''].join(' ').includes(q))return
+   if(q&&![v[0],v[1],v[11],i===0?E.nativeStatus?.(key)?.[0]||v[7]:''].join(' ').includes(q)&&
+      !(tab===2&&E.armorUpgrade?.matches(key,q)))return
    const a={i,key,w}
    if(i===0&&forge.focus(w,key)>=0)a.art=forge.makeArt(w,forge.focus(w,key))
    list.push(a)
@@ -331,7 +339,9 @@ function create(engine,io,pako){
     if(a.raw)c.raw=copy(a.raw)
    }
    if(i===6&&a.charm)c.charm=copy(a.charm)
-   c.gear[i]=a.key;c.gems[i]=a.gems?copy(a.gems):[-1,-1,-1]
+   if(c.transcend||a.transcended)E.armorUpgrade.replace(c,i,a.key,a.transcended)
+   else c.gear[i]=a.key
+   c.gems[i]=a.gems?copy(a.gems):[-1,-1,-1]
   }
   return inspect(x).b
  }
@@ -339,7 +349,8 @@ function create(engine,io,pako){
   const g=catalog[a.key],c=b.config,list=[]
   if(!g||!g[2]||a.i!==7)return list
   c.gear.forEach((id,i)=>c.gems[i].forEach((v,j)=>{
-   if(catalog[id][2+j]>=g[2]&&g[1]===E.gemType(i,j))list.push({place:i*3+j,i,j,empty:v<0,title:E.slotNames[i]+' · 槽 '+(j+1)+'　'+(v<0?'空槽':catalog[v][0])})
+   const size=(c.transcend?E.armorUpgrade.get(c,id):catalog[id])[2+j]
+   if(size>=g[2]&&g[1]===E.gemType(i,j))list.push({place:i*3+j,i,j,empty:v<0,title:E.slotNames[i]+' · 槽 '+(j+1)+'（'+size+' 级）　'+(v<0?'空槽':catalog[v][0])})
   }))
   return list
  }
@@ -366,6 +377,7 @@ function create(engine,io,pako){
   else if(op==='overwrite'&&tab){
    const replacement=equipped(current()).find(x=>x.i===row.i)
    if(!replacement||row.i===7)error('当前配装没有此部位')
+   delete row.transcended
    Object.assign(row,{art:null,raw:null,charm:null},replacement)
   }else error('无法修改')
   try{tab?save():saveBuilds()}catch(e){if(op==='delete')entries.splice(id,0,row);else{Object.keys(row).forEach(k=>delete row[k]);Object.assign(row,prev)}throw e}
@@ -450,9 +462,13 @@ function create(engine,io,pako){
   row('护石',arr.map(p=>p.detail[6].name));row('护石技能',arr.map(p=>p.detail[6].note||'—'))
   const extras=[]
   for(let i=0;i<7;i++){
-   for(const key of ['name','note','gems']){
+   const id=arr[0].b.config.gear[i]
+   const fields={name:'',sockets:'孔位',note:'词条',gems:'镶嵌'}
+   for(const [key,suffix] of Object.entries(fields)){
+    // When the same piece is worn, show a slot change even with no jewels.
+    if(key==='sockets'&&!arr.every(p=>p.b.config.gear[i]===id))continue
     const vals=arr.map(p=>p.detail[i][key]||'—')
-    if(new Set(vals).size>1&&!(i===6&&key!=='gems'))extras.push({name:arr[0].detail[i].slot+({name:'',gems:'镶嵌',note:'词条'})[key],vals,diff:true})
+    if(new Set(vals).size>1&&!(i===6&&key!=='gems'))extras.push({name:arr[0].detail[i].slot+suffix,vals,diff:true})
    }
   }
   const effects=arr.map(p=>Object.fromEntries(p.act.map(s=>[s.slice(0,s.lastIndexOf(' ')),s.split(' ').pop()])))

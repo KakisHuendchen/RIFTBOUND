@@ -1,0 +1,145 @@
+// Offline Chromium only. Each viewport gets its own empty storage and no network.
+const path=require('node:path'),assert=require('node:assert/strict')
+const fs=require('node:fs'),pako=require('../vendor/pako')
+const codec=require('../src/studio/model').codecs(pako)
+const {pathToFileURL}=require('node:url'),{chromium}=require('playwright')
+const file=path.resolve(__dirname,'../build/RIFTBOUND.html'),out=process.argv[2],errors=[]
+if(out)fs.mkdirSync(out,{recursive:true})
+const snap=async(p,name)=>out&&p.screenshot({path:path.join(out,name+'.png'),animations:'disabled'})
+async function run(b,width,height){
+ const mobile=width<830
+ const p=await b.newPage({viewport:{width,height},isMobile:mobile,hasTouch:mobile,offline:true,serviceWorkers:'block',locale:'zh-CN',reducedMotion:'reduce'})
+ p.setDefaultTimeout(4000)
+ p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
+ await p.route('**/*',r=>r.request().url().startsWith('file:')?r.continue():r.abort())
+ await p.goto(pathToFileURL(path.resolve(file)).href)
+ const {before,arms}=await p.evaluate(()=>{
+  const before=pack(),incoming=pack();incoming.config=beginner()
+  return openStudio('import',btoa(JSON.stringify(incoming))).then(()=>({before,arms:ix('护火龙腕甲β')}))
+ })
+ const dims=await p.evaluate(()=>{
+  const s=$('rbStudio').firstChild.shadowRoot,q=x=>s.querySelector(x),t=q('.difftable')
+  const rect=e=>e.getBoundingClientRect(),rows=t.children,top=rect(rows[0]).top,bottom=rect(rows[rows.length-1]).bottom
+  const res={height:rect(q('.exright')).height,left:rect(q('.importbox')).height,buttons:rect(q('[data-k=apply]')).bottom,
+   foot:rect(q('footer')).top,table:t.clientHeight,diff:t.scrollHeight,wide:t.scrollWidth-t.clientWidth,overflow:$('rbStudio').scrollWidth-$('rbStudio').clientWidth,
+   name:rows[0].textContent,count:rows.length}
+  t.scrollTop=t.scrollHeight
+  res.sticky=Math.max(Math.abs(top-rect(rows[0]).top),Math.abs(bottom-rect(rows[rows.length-1]).bottom))
+  res.reachable=rect(rows[rows.length-2]).bottom<=rect(rows[rows.length-1]).top+1
+  t.scrollTop=0
+  return res
+ })
+ console.log(width,dims)
+ if([1440,390].includes(width))await snap(p,'import-'+width)
+ assert(dims.diff>dims.table&&dims.count>20&&dims.overflow<=1&&dims.wide<=1&&dims.reachable&&dims.sticky<=1)
+ if(!mobile)assert(Math.abs(dims.left-dims.height)<2&&dims.buttons<dims.foot)
+ assert(dims.name.includes((dims.count-2)+' 项'))
+ await p.evaluate(()=>new Promise(done=>{const box=$('rbStudio');box.addEventListener('close',()=>done(),{once:true});box.close()}))
+ assert.deepEqual(await p.evaluate(()=>pack()),before)
+ await p.evaluate(()=>rift.open(0))
+ const hand=p.locator('#gear .gear').nth(3),click=x=>p.locator(x).click()
+ await hand.click()
+ assert.equal(await p.locator('#transcend').count(),0)
+ await p.fill('#find','护火龙手b')
+ assert.equal(await p.inputValue('#choice'),String(arms))
+ const sizes=()=>p.locator('#armorGems .field>span').evaluateAll(arr=>arr.map(x=>Number(x.textContent.at(-1))))
+ assert.deepEqual(await sizes(),[2,1,1])
+ assert.equal(await p.locator('#gem0 option').filter({hasText:'连击珠【3】'}).count(),0)
+ const toggle=p.locator('#transcend')
+ await toggle.focus();await p.keyboard.press('Space')
+ assert.deepEqual(await sizes(),[3,2,1])
+ const gems=['连击珠【3】','浑身珠【2】','加护珠【1】']
+ for(let i=0;i<3;i++)await p.selectOption('#gem'+i,{label:gems[i]})
+ assert.equal(await p.locator('#armorNotice').textContent(),'')
+ const wide=await p.evaluate(()=>[$('modal'),$('sub'),...$('sub').querySelectorAll('.armorToggle,.field')].map(x=>x.scrollWidth-x.clientWidth))
+ assert(Math.max(...wide)<=1,JSON.stringify(wide))
+ assert(await p.evaluate(()=>$('modal').querySelector('form .primary').getBoundingClientRect().bottom<=$('modal').getBoundingClientRect().bottom))
+ if([1440,390,320].includes(width))await snap(p,'armor-'+width)
+ await toggle.uncheck()
+ assert.match(await p.locator('#armorNotice').textContent(),/连击珠.*浑身珠/)
+ assert.equal(await p.inputValue('#gem0'),'-1')
+ await toggle.check()
+ assert.deepEqual(await p.locator('#armorGems select').evaluateAll(v=>v.map(x=>x.selectedOptions[0].textContent)),gems)
+ await click('#modal form .primary')
+ const full=await p.evaluate(()=>pack())
+ assert.deepEqual(full.config.transcend,[arms])
+ assert.deepEqual(await hand.locator('.gem').allTextContents(),['3','2','1'])
+ assert.match(await hand.textContent(),/极限强化/)
+ if(width===1440)await snap(p,'equipped')
+ await hand.click();await toggle.uncheck();await p.keyboard.press('Escape')
+ assert.deepEqual(await p.evaluate(()=>pack()),full)
+ await hand.click();await toggle.uncheck();await click('#modal form .primary')
+ const normal=await p.evaluate(()=>pack())
+ assert.equal(normal.config.transcend,undefined)
+ assert.deepEqual(normal.config.gems[3],[-1,-1,full.config.gems[3][2]])
+ const code=codec.encode(full)
+ if(out&&width===1440)fs.writeFileSync(path.join(out,'example.txt'),code+'\n')
+ await p.evaluate(()=>openStudio('import'))
+ await p.locator('[data-field=raw]').fill(code)
+ const text=await p.locator('.difftable').innerText()
+ assert(text.includes('手部孔位')&&text.includes('极限强化')&&text.includes('3 / 2 / 1'),text)
+ if(width===1440)await snap(p,'gear-diff')
+ await click('[data-k=apply]')
+ assert.deepEqual((await p.evaluate(()=>pack())).config,full.config)
+ await p.evaluate(()=>rift.open(0));await hand.click()
+ await p.selectOption('#choice',{label:'黑蚀龙腕甲β'})
+ assert.equal(await toggle.count(),0)
+ await click('#modal form .primary')
+ assert.equal((await p.evaluate(()=>pack())).config.transcend,undefined)
+ if(width===1440){
+  await p.evaluate(()=>gearEdit(1))
+  await p.selectOption('#choice',{label:'巨蜂头盔α'})
+  assert.equal(await p.locator('#armorGems select').count(),0)
+  await toggle.check()
+  assert.deepEqual(await sizes(),[1,1,1])
+  await click('#modal form .primary')
+  const result=await p.evaluate(async full=>{
+   restore(full)
+   const noGems=pack()
+   noGems.config.gems=noGems.config.gems.map(()=>[-1,-1,-1])
+   noGems.config.gear=[noGems.config.gear[0],...beginner().gear.slice(1)]
+   noGems.config.gear[3]=ix('护火龙腕甲β')
+   const before=JSON.stringify(pack())
+   const averages=archiveCore.average(archiveCore.examples())
+   const trial=async build=>{
+    const a=await huntAdvice.calculate({build,targetId:target,averages,active:()=>true})
+    return [a.total,a.options.map(x=>[x.i,x.j,x.size,catalog[x.id][0]])]
+   }
+   const enhanced=await trial(noGems)
+   delete noGems.config.transcend
+   const base=await trial(noGems)
+   const controller=new AbortController()
+   const best=await RBStudio.optimize(pack(),controller.signal,()=>{})
+   for(const row of best.list)restore({...pack(),config:row.c,fireMode:row.f},true)
+   return {base,enhanced,armor:best.armorCount,results:best.list.length,untouched:JSON.stringify(pack())===before}
+  },full)
+  console.log(result)
+  assert(result.enhanced[0]>result.base[0]&&result.armor===9&&result.results>=2&&result.untouched)
+  await p.evaluate(()=>openStudio('vault'))
+  await click('[data-k=tab][data-v="2"]')
+  await click('[data-k=choose][data-v="1"]')
+  await p.locator('[data-field=query]').fill('护火龙手b')
+  await click('[data-k=collect]')
+  const boosted=p.locator('#options [data-k=option][data-v="1"]')
+  assert.match(await boosted.innerText(),/极限强化.*3 \/ 2 \/ 1/)
+  p.once('dialog',d=>d.accept('护火龙手试装'))
+  await boosted.click()
+  await click('[data-k=useItem]')
+  const gear=await p.evaluate(()=>pack().config)
+  assert.deepEqual(gear.transcend,[arms])
+  assert.deepEqual(gear.gems[3],[-1,-1,-1])
+  await p.evaluate(()=>{dispatchEvent(new Event('pagehide'))})
+  await p.reload()
+  assert.deepEqual((await p.evaluate(()=>pack().config)).transcend,[arms])
+  console.log('PASS catalog lookup, individual upgrade, equipment inventory and auto-save after reload')
+ }
+ await p.close()
+}
+;(async()=>{
+ const b=await chromium.launch({executablePath:process.env.CHROME,args:['--disable-gpu','--disable-background-networking']})
+ try{
+  for(const [w,h] of [[1440,900],[390,844],[1366,768],[320,640],[851,720],[768,1024]])await run(b,w,h)
+  assert.deepEqual(errors,[])
+  console.log('PASS layouts, preview, keyboard, editor, import, stats, optimizer, advice')
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

@@ -51,7 +51,7 @@ async function scan(){
 }
 const loadImage=src=>new Promise((ok,fail)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>fail(Error('无法读取图片'));i.src=src})
 const art=(img,title='')=>`<div class="dragon"><div class="stripe"></div><i>${escape(title)}</i>${img?'<img src="'+img+'">':''}</div>`
-const toggle=(label,note,on,key)=>split(`<div><b>${label}</b><small>${escape(note)}</small></div>`,b(`<span class="sw ${on?'on':''}"></span>`,key,'','plain'),'setting')
+const toggle=(label,note,on,key)=>split(`<div><b>${escape(label)}</b><small>${escape(note)}</small></div>`,b(`<span class="sw ${on?'on':''}"></span>`,key,'','plain','',` aria-label="${escape(label)}" aria-pressed="${!!on}"`),'setting')
 const fill=(t,k,v='',glyph='')=>b(t,k,v,'solid grow',glyph)
 const strip=(s)=>row(s,'tools')
 const star=(x,key='star')=>b(ic('star',18,x.star),key,x.id,'plain '+(x.star?'orange':''),'',' aria-label="收藏 '+escape(x.name)+'" aria-pressed="'+!!x.star+'"')
@@ -146,10 +146,10 @@ function shareUI(v){
  ${strip(b('复制链接','link','','grow','link')+b('复制配装码','copy','','grow','copy')+fill('存长图','image','','download'))}<small>只分享这套配装，不包含本地装备库。跨端建议用配装码。</small></div></section>`
 }
 function importUI(v){
- const p=v.inc,c=v.cmp
- return `<section class="exchange"><div class="importbox"><div class="eyebrow">${ic('download')} 从朋友的分享导入</div><h2>粘贴配装码或链接</h2><textarea data-field="raw" spellcheck="false" placeholder="支持旧配装码、新版 RB2 配装码和网页链接">${escape(v.raw)}</textarea>${strip(b('粘贴配装码','paste','','','copy')+b('读取分享图','scan','','','image'))}<p class="orange">${escape(v.err)}</p>
+ const p=v.inc,c=v.cmp,changes=c?.lines.filter(x=>x.diff)||[]
+ return `<section class="exchange"><div class="importbox"><div class="eyebrow">${ic('download')} 从朋友的分享导入</div><h2>粘贴配装码或链接</h2><textarea data-field="raw" aria-label="配装码或分享链接" spellcheck="false" placeholder="支持旧配装码、新版 RB2 配装码和网页链接">${escape(v.raw)}</textarea>${strip(b('粘贴配装码','paste','','','copy')+b('读取分享图','scan','','','image'))}<p class="orange">${escape(v.err)}</p>
  ${p?`<div class="impPreview"><div>${letter('B')}<h2>${escape(p.weapon+' · '+p.monster)}</h2><small>${escape(p.name)}</small></div>${art(p.art,p.english)}</div>`:''}</div><div class="exright"><div class="eyebrow">${ic('compare')} 导入预览</div>
- ${p?`<h2>与当前配装比较</h2>${toggle('锁定当前战斗条件','比较配装差异，不影响原始存档',v.lock,'lock')}<div class="difftable">${[{name:'方案',vals:['当前 A','收到 B']},...c.lines.filter(x=>x.diff),{name:'综合'+c.unit,vals:c.cols.map(x=>x.mean)}].map(r=>`<div class="diffrow"><small>${escape(r.name)}</small><b>${escape(r.vals[0])}</b>${ic('right',14)}<b>${escape(r.vals[1])}</b></div>`).join('')}</div><small>${escape(c.warning)} 另存会保留原记录。</small>${strip(b('直接载入','apply')+b('加入对比','compareImported')+fill('保存为新配装','saveImported'))}`:tip('识别后会先展示差异。当前试算和已保存装备都会保留。')}</div></section>`
+ ${p?`<h2>与当前配装比较</h2>${toggle('锁定当前战斗条件','比较配装差异，不影响原始存档',v.lock,'lock')}<div class="difftable" tabindex="0" role="region" aria-label="配装差异明细">${[{name:'差异 '+changes.length+' 项',vals:['当前 A','收到 B']},...changes,{name:'综合'+c.unit,vals:c.cols.map(x=>x.mean)}].map(r=>`<div class="diffrow"><small>${escape(r.name)}</small><b>${escape(r.vals[0])}</b>${ic('right',14)}<b>${escape(r.vals[1])}</b></div>`).join('')}</div><small>${escape(c.warning)} 另存会保留原记录。</small>${strip(b('直接载入','apply')+b('加入对比','compareImported')+fill('保存为新配装','saveImported'))}`:tip('识别后会先展示差异。当前试算和已保存装备都会保留。')}</div></section>`
 }
 function backupUI(v){
  const counts=v.local
@@ -197,7 +197,7 @@ function body(v,api){
  case 'share':return shareUI(v)
  case 'import':return importUI(v)
  case 'choose':return `<div class="choose">${tabs(v.tabNames.slice(1),v.tab-1,'category')}${strip(tabs(['当前装备','装备目录'],+v.fromCatalog,'from')+(v.fromCatalog&&v.tab===1?'<select data-field="w">'+v.weapons.map((t,i)=>'<option value="'+i+'" '+(i===v.w?'selected':'')+'>'+escape(t)+'</option>').join('')+'</select>':'')+search('query',v.query,'搜索名称'))}<p>从当前装备录入可保留自定义词条和镶嵌。目录中的机械武器使用示例词条。</p>${lists(v,true)||tip('没有对应装备')}</div>`
- case 'build':{const p=v.build;return `<section class="exchange"><div class="importbox">${art(p.art,p.english)}<h2>${escape(p.name)}</h2><p>${escape([p.tier,p.monster,p.weapon,p.move].join(' · '))}</p><p>${p.sec?'理论综合 DPS　'+p.average:'单轮伤害　'+p.all+'（尚未计时）'}</p>${strip(b('改名','rename',p.id)+b('删除','delete',p.id)+b('分享','share','','','share'))}</div><div class="exright">${p.detail.map(x=>'<div class="gearline">'+split('<small>'+x.slot+'</small>','<b>'+escape(x.name)+'</b>')+'<small>'+escape([x.note,x.gems].filter(Boolean).join(' / '))+'</small></div>').join('')}<p>${p.act.map(tag).join(' ')}</p>${strip(b(p.chosen?'移出对比':'加入对比','pick',p.id)+b('和当前比','vs')+fill('载入','load'))}</div></section>`}
+ case 'build':{const p=v.build;return `<section class="exchange"><div class="importbox">${art(p.art,p.english)}<h2>${escape(p.name)}</h2><p>${escape([p.tier,p.monster,p.weapon,p.move].join(' · '))}</p><p>${p.sec?'理论综合 DPS　'+p.average:'单轮伤害　'+p.all+'（尚未计时）'}</p>${strip(b('改名','rename',p.id)+b('删除','delete',p.id)+b('分享','share','','','share'))}</div><div class="exright">${p.detail.map(x=>'<div class="gearline">'+split('<small>'+x.slot+'</small>','<b>'+escape(x.name)+'</b>')+'<small>'+escape([x.sockets&&'孔位 '+x.sockets,x.note,x.gems].filter(Boolean).join(' / '))+'</small></div>').join('')}<p>${p.act.map(tag).join(' ')}</p>${strip(b(p.chosen?'移出对比':'加入对比','pick',p.id)+b('和当前比','vs')+fill('载入','load'))}</div></section>`}
  case 'backup':return backupUI(v)
  }
 }

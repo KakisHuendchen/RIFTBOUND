@@ -12,8 +12,9 @@ const phases=['怒前','怒后']
 function chooseGear(i,id){
  const c=config,e=catalog[id]
  if(!e||e[1]!==gearType(i))throw Error('装备类型不匹配')
- c.gear[i]=id
- c.gems[i]=c.gems[i].map((v,j)=>v>=0&&catalog[v][2]<=e[2+j]?v:-1)
+ armorUpgrade.replace(c,i,id,armorUpgrade.has(c,id))
+ const slots=armorUpgrade.get(c,id)
+ c.gems[i]=c.gems[i].map((v,j)=>v>=0&&catalog[v][2]<=slots[2+j]?v:-1)
  if(i===0){
   delete c.edgeLimit
   c.bottle=0

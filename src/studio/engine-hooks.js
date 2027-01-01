@@ -68,7 +68,9 @@ function rbProbe(b){
   const detail=slotNames.map((slot,i)=>{
    const v=item(i),jewels=config.gems[i].filter(id=>id>=0).map(id=>catalog[id][0])
    const skillsHere=skills.map((s,j)=>v[12+j]>0?s+' '+v[12+j]:'').filter(Boolean)
-   return {slot,name:v[0],note:i===0&&forge.current(config)?forge.describe(w,config.art):skillsHere.join(' · ')||v[11]||'',gems:jewels.join(' · ')}
+   const id=config.gear[i],name=i?armorUpgrade.name(config,id):v[0]
+   const sockets=armorUpgrade.can(id)?v.slice(2,5).map(n=>n||'–').join(' / '):''
+   return {slot,name,sockets,note:i===0&&forge.current(config)?forge.describe(w,config.art):skillsHere.join(' · ')||v[11]||'',gems:jewels.join(' · ')}
   })
   // A locked comparison may request ammo the other bowgun cannot load.
   // Label the shot actually scored and retain the mismatch for the ranking.
@@ -100,5 +102,5 @@ function rbWeakness(wp,el,statusName){
  }
  return Object.entries(byName).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1])
 }
-module.exports.studio={probe:rbProbe,trial:rbTrial,skillNames:rbSkillNames,nativeStatus:rbNativeStatus,weakness:rbWeakness,gearType,gemType,forge,skills,catalog,slotNames,weaponNames,attr,
+module.exports.studio={probe:rbProbe,trial:rbTrial,skillNames:rbSkillNames,nativeStatus:rbNativeStatus,weakness:rbWeakness,gearType,gemType,forge,skills,catalog,slotNames,weaponNames,attr,armorUpgrade,
  validate:b=>restore(b,true),label:b=>[base(b.target),groups[b.target][0].split(' / ')[1],weaponNames[b.w]],base,make:graduation}

@@ -6,6 +6,7 @@
 | --- | --- |
 | 装备、技能与怪物 | [MHDB](https://docs.wilds.mhdb.io/) · [荒野资料站](https://mhws-info.eggtargaryen.com/zh-hans/) |
 | 武器招式与补正 | [Kuroyonhon 动作值](https://kuroyonhon.com/mhwilds/memo/) · [技能数据](https://kuroyonhon.com/mhwilds/program/skill.php) |
+| 防具极限强化 | [MH Wilds Builds 强化规则](https://mhwildsbuilds.wiki/armor/transcendence/) · [GameWith 防具明细](https://gamewith.jp/mhwilds/536246) · [Monster Hunter Wiki 孔位数据](https://monsterhunterwiki.org/wiki/Module:MHWilds/data/Armor.json) |
 | 机械武器 | [MHWilds Builds](https://mhwildsbuilds.wiki/zh-hans/artian-weapons/) · [Monster Hunter Wiki](https://monsterhunterwiki.org/wiki/Gogma_Artian_Weapons) |
 | 血量与伤害 | [任务资料](https://mhws-info.eggtargaryen.com/zh-hans/missions/) · [任务血量](https://macarongamemo.com/entry/mhwilds-monster-hp) · [伤害计算](https://macarongamemo.com/entry/mhwilds-damage_calculation) |
 | 训练区 | [Monster Hunter Wiki](https://monsterhunterwiki.org/wiki/MHWilds/Training_Area) |

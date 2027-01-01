@@ -14,13 +14,13 @@ const theory=(()=>{
   accepted=null;savedResults=[]
   modal('条件已变化','<p>已停止使用之前的结果。请按当前配装重新计算。</p>'+restart())
  }
- function results({list,regular,mechanical},key){
+ function results({list,regular,mechanical,armorCount},key){
   if(!same(key))return stale()
   const total=list.reduce((s,x)=>s+x.count,0)
   const intro='<div class="rbOptSummary"><span>'+esc(groups[target][0])+' · 愤怒 '+rate+'%</span><b>'+total.toLocaleString()+' 组</b></div>'+
-   '<p>'+esc(combo.name)+' · '+regular+' 把常规武器、'+mechanical+' 套机械参数、8 组防具骨架。按综合单次伤害比较，沿用当前动作计时和弹种、瓶种。</p>'
+   '<p>'+esc(combo.name)+' · '+regular+' 把常规武器、'+mechanical+' 套机械参数、'+armorCount+' 组防具骨架'+(config.transcend?.length?'（含当前极限强化组合）':'')+'。按综合单次伤害比较，沿用当前动作计时和弹种、瓶种。</p>'
   const cards=list.map((b,i)=>{
-   const gear=b.c.gear.map((v,j)=>esc(j?catalog[v][0]:forge.gearName(b.c)))
+   const gear=b.c.gear.map((v,j)=>esc(j?armorUpgrade.name(b.c,v):forge.gearName(b.c)))
    const line=b.c.gear.map((v,k)=>'<p>'+gear[k]+'<br><small>'+b.c.gems[k].filter(x=>x>=0).map(x=>esc(catalog[x][0])).join('　')+'</small></p>').join('')
    return '<section class="section rbOptCard"><div class="row"><h2>'+labels[b.f]+'</h2><em>'+fmt(b.mean)+' / 轮</em></div>'+
     '<small>比较 '+b.count.toLocaleString()+' 组　怒前 '+fmt(b.value[0])+'　怒后 '+fmt(b.value[1])+(b.sec?'　DPS '+fmt(b.mean/b.sec):'')+'</small>'+

@@ -57,8 +57,25 @@ select{padding:8px 14px;border:var(--line);background:var(--light)}
 .exright>.tools .btn{padding-inline:12px}
 .setting{min-height:52px;gap:8px}.setting small{display:block;margin-top:4px}
 .impPreview>div{min-width:0}.impPreview .dragon{flex-shrink:0}.impPreview h2{overflow-wrap:anywhere}
-.difftable .diffrow{min-height:50px;height:auto;padding-block:11px;gap:6px}
-.exright .difftable{margin-top:14px}
+/* Imported builds can differ in every piece, gem, set and skill. Keep the
+   column labels, result and actions visible while reviewing those rows. */
+.page-import .exchange,.page-build .exchange{height:auto;align-items:stretch;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:851px){.page-import :is(.importbox,.exright){padding-block:24px}}
+.page-import .setting{margin-top:8px}
+.difftable{
+ margin-block:12px;max-block-size:20rem;max-block-size:clamp(16rem,100dvh - 460px,374px);
+ overflow-y:auto;scrollbar-gutter:stable;overscroll-behavior-y:contain
+}
+.difftable:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.difftable .diffrow{
+ grid-template-columns:min(25%,8em) minmax(0,1fr) 14px minmax(0,1fr);
+ min-height:40px;height:auto;padding-block:8px;gap:6px
+}
+.diffrow:first-child,.diffrow:last-child{position:sticky;background:var(--light)}
+.diffrow:first-child{top:0}
+.diffrow:last-child{bottom:0;border-top:var(--line)}
+.diffrow:last-child:nth-child(n+7){box-shadow:0 -5px 9px -5px #3c31162b}
+.diffrow:nth-last-child(2){border-bottom:0}
 .posterarea #artwork{position:relative;height:602px;max-width:100%;object-fit:contain;filter:drop-shadow(0 4px 13px #24120033)}
 .look button.plain:not(.fave){display:block;width:100%;padding:0}
 .look button.fave{color:white;background:#15141099;width:32px;height:32px}
@@ -111,9 +128,16 @@ select{padding:8px 14px;border:var(--line);background:var(--light)}
  .posterarea{height:min(112vw,440px);margin:10px 0}.posterarea #artwork{height:100%;max-height:min(108vw,420px)}
  .page-share .scope .split,.paint{height:auto;min-height:50px;padding:9px 0}.paint,.page-share .scope{margin:10px 0}
  .page-share .exright .eyebrow,.page-share .exright h2,.page-share .exright>.row:not(.tools),.page-share .scope>.split:first-child,.page-import .eyebrow,.page-import .exright>h2{display:none}
- .page-share .tools,.page-import .exright .tools{position:sticky;bottom:0;background:var(--paper);padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+ .page-share .tools{position:sticky;bottom:0;background:var(--paper);padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
  .exright .tools .btn{padding-inline:8px}.exright .tools .btn .ic{display:none}.exright>.split{margin-top:0}.importbox textarea{height:67px}.importbox .tools{margin:7px 0}
- .diffrow{font-size:13px;grid-template-columns:63px 1fr 17px 1fr}.difftable .diffrow{min-height:39px}
+ .page-import .importbox{padding-bottom:0}
+ .page-import .impPreview{margin-block:8px 0}
+ .page-import .exright{padding-block:6px}
+ .page-import .exright .tools{margin-top:9px;padding-bottom:env(safe-area-inset-bottom)}
+ .difftable{max-block-size:clamp(14rem,100dvh - 600px,21rem);overscroll-behavior-y:auto}
+ .difftable .diffrow{font-size:13px;min-height:37px}
+ .diffrow:first-child,.diffrow:last-child{background:var(--paper)}
+ .diffrow:last-child b{font-size:24px}
  .lookfilter .search{max-width:100%;margin-top:12px}.looks{grid-template-columns:1fr 1fr;gap:9px 11px;margin-top:13px}.facepreview{position:relative;top:0;padding:0;background:none;border:none}.facepreview .portrait{margin:6px 0 15px;height:auto;aspect-ratio:1.1}.source .btn{font-size:12px}
  .compare aside{display:grid;grid-template-columns:55% 45%;align-items:center}.compare aside .dragon{height:116px;grid-column:2;grid-row:1;margin:0}.compare aside .dragon i{font-size:34px}.compare aside .meta>.split:first-child{border:0;justify-content:start;gap:10px;padding-bottom:4px}.meta h2{font-size:19px}.meta .props{display:flex;padding:0;border:0;gap:5px}.meta .props .split{min-height:0}.props .split b{font-size:12px}.meta .props .split small,.meta .props .split:nth-child(n+3),.meta .setting small{display:none}
  .meta .setting{min-height:35px;justify-content:start;font-size:12px;color:var(--red)}.ratio{grid-column:1/-1;padding-top:6px;border-top:var(--line);font-size:12px}.ratio>.split:last-child{display:none}.ratio strong{font-size:16px}.ratio input{margin:6px 0 8px}

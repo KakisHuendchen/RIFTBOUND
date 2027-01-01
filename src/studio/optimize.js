@@ -30,6 +30,8 @@ module.exports.optimize=function* optimize(build){
  const mech=forge.candidates(w,modeKey,initial)
  const compare=weapons.filter(id=>forge.focus(w,id)<0).map(id=>[id,null]).concat(mech)
  const list=[],total=3*compare.length
+ const {transcend,...standard}=initial
+ const armors=transcend?.length?[...foundations,initial.gear.slice(1,6)]:foundations
  let done=0,tested=0
  for(const f of [0,1,2]){
   fireMode=f
@@ -52,12 +54,14 @@ module.exports.optimize=function* optimize(build){
   }
   check(initial)
   const pool=new Set(),shells=[]
-  for(const set of foundations)for(const charm of ['挑战护石Ⅲ','痛击护石Ⅲ','连击护石Ⅲ',...(f===2?['底力护石Ⅳ']:[])]){
+  for(const set of armors)for(const charm of ['挑战护石Ⅲ','痛击护石Ⅲ','连击护石Ⅲ',...(f===2?['底力护石Ⅳ']:[])]){
    const ids=set.concat(ix(charm))
+   const upgrades=transcend?.filter(id=>set.includes(id))
+   const equipment=upgrades?.length?{...standard,transcend:upgrades}:standard
    for(const seq of [[3,4,19,5,6,8,16],[4,19,3,6,5,8,16],[19,3,4,5,8,6,16],[7,3,4,5,6,8,16]]){
-    const g=decorate(ids,[...(f===2?[21]:[]),...seq.filter(v=>v!==8||!f)],'防具珠')
+    const g=decorate(ids,[...(f===2?[21]:[]),...seq.filter(v=>v!==8||!f)],'防具珠',equipment)
     const key=JSON.stringify([ids,g])
-    if(!pool.has(key)){pool.add(key);shells.push([ids,g])}
+    if(!pool.has(key)){pool.add(key);shells.push([ids,g,equipment])}
    }
   }
   yield {done,total,f,count:tested+count}
@@ -74,7 +78,7 @@ module.exports.optimize=function* optimize(build){
     if(idKey&&!aggregates.has(idKey))aggregates.set(idKey,[])
     const cache=idKey&&aggregates.get(idKey)
     let index=0
-    for(const [ids,armor] of shells)check({...initial,art,bottle,gear:[id,...ids],gems:[g,...armor]},cache,index++)
+    for(const [ids,armor,equipment] of shells)check({...equipment,art,bottle,gear:[id,...ids],gems:[g,...armor]},cache,index++)
     yield {done,total,f,count:tested+count}
    }
    done++
@@ -82,5 +86,5 @@ module.exports.optimize=function* optimize(build){
   tested+=count
   if(winner)list.push({...winner,count})
  }
- return {list,regular:compare.length-mech.length,mechanical:mech.length}
+ return {list,regular:compare.length-mech.length,mechanical:mech.length,armorCount:armors.length}
 }

@@ -54,7 +54,7 @@ const huntAdvice=(()=>{
   }
   for(const [i,slots] of c.gems.entries())for(const [j,old] of slots.entries()){
    if(!await step())return null
-   const size=catalog[c.gear[i]][2+j],type=gemType(i,j)
+   const size=armorUpgrade.get(c,c.gear[i])[2+j],type=gemType(i,j)
    if(!size||old>=0&&!pool.has(old))continue
    for(const [id,{v,skill,allowed}] of pool){
     if(!allowed||id===old||type!==v[1]||size<v[2])continue

@@ -48,7 +48,7 @@ function createJournalTrial({core,root,list,filters,button,select,h,pct,number,d
   const items=c.gear.map((id,i)=>{
    const gems=c.gems[i].filter(n=>n>=0).map(n=>catalog[n][0])
    const label=['主武器','头部','胸部','手部','腰部','腿部','护石'][i]
-   return `<div><small>${label}</small><div>${h(i?catalog[id][0]:forge.gearName(c,weapon))}${gems.length?'<small>'+h(gems.join(' · '))+'</small>':''}</div></div>`
+   return `<div><small>${label}</small><div>${h(i?armorUpgrade.name(c,id):forge.gearName(c,weapon))}${gems.length?'<small>'+h(gems.join(' · '))+'</small>':''}</div></div>`
   }).join('')
   return `<details class="jrGear"><summary>核对装备与装饰品</summary>${items}</details>`
  }

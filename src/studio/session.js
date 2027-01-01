@@ -202,7 +202,14 @@ function session(engine,io,deflate){
    case 'weapon':s.w=n;reset();break
    case 'collect':{
     // Use the rendered item, even if a debounced query has already changed.
-    const a=ok(choices.get(val)||choices.get(n),'列表已更新，请重新选择装备')
+    const a={...ok(choices.get(val)||choices.get(n),'列表已更新，请重新选择装备')}
+    const upgrade=engine.studio.armorUpgrade
+    if(s.fromCatalog&&upgrade?.can(a.key)){
+     const labels=['基础孔位','极限强化'].map((label,i)=>label+'　'+upgrade.row(a.key,i===1).slice(2,5).map(n=>n||'–').join(' / '))
+     const choice=await io.choose('选择防具强化状态',labels)
+     if(choice==null)return
+     if(choice===1)a.transcended=true
+    }
     const name=await io.ask(a.i===7?'保存珠子（同种累加）':'录入装备',m.piece(a).name,'item')
     if(name===null)return
     m.addItem(a,name);io.msg('已录入本机装备库');s.itemId=0;reset();s.page=history.pop()||'vault';break

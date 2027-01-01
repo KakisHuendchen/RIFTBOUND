@@ -43,6 +43,16 @@ def script(s,offline=False):
  change(' setup(true)}\nfunction share()', ' hpPanel.load(b.hp);setup(true)}\nfunction share()')
  change('if(c.ammo&&!','if(c.art!=null&&(forge.error(b.w,c.art)||forge.focus(b.w,c.gear[0])!==c.art[0]))throw Error();if(c.ammo&&!')
  change('function item(i){let','function item(i){if(i===0&&forge.current(config))return forge.statsFor(w,config.art).v;let')
+ # Keep the slot rules inside the block shared with the studio and its worker.
+ change('const optionNames=',(src/'armor.js').read_text()+'\nconst optionNames=')
+ change('function decorate(ids,priority,kind){','function decorate(ids,priority,kind,equipment={}){')
+ change('ids.flatMap((id,i)=>catalog[id].slice(2,5)', 'ids.flatMap((id,i)=>armorUpgrade.get(equipment,id).slice(2,5)')
+ change('let e=catalog[config.gear[i]].slice()', 'let e=armorUpgrade.get(config,config.gear[i]).slice()')
+ change(' c.gear.forEach((v,i)=>{if(!idx(v,catalog.length))throw Error();let item=catalog[v];',
+        ' if(!armorUpgrade.valid(c))throw Error()\n c.gear.forEach((v,i)=>{if(!idx(v,catalog.length))throw Error();let item=armorUpgrade.get(c,v);')
+ change('function gearEdit(i){',(src/'armor-editor.js').read_text()+'\nfunction gearEdit(i){\n if(i>=1&&i<=5)return editArmor(i)')
+ change("手部','腰部','腿部','护石'][i]+'</small><b>'","手部','腰部','腿部','护石'][i]+(armorUpgrade.has(config,config.gear[i])?' <em>极限强化</em>':'')+'</small><b>'")
+ change("['装备及技能','https://wilds.mhdb.io/']", "['装备及技能','https://wilds.mhdb.io/'],['极限强化孔位','https://gamewith.jp/mhwilds/536246']")
  change('const allAmmo=()=>ammo[config.gear[0]]||{}','const allAmmo=()=>[11,12].includes(w)&&forge.current(config)?forge.ammunition(w,config.art):ammo[config.gear[0]]||{}')
  change('function loadGear(){config=work[w]??=make(w);stats=calcStats()',"""function graduation(i){
  let c=make(i);c.art=forge.makeArt(i);c.gear[0]=forge.table[i].ids[c.art[0]];return c
@@ -52,7 +62,7 @@ function loadGear(){config=work[w]??=graduation(w);stats=calcStats();forge.bar()
  change('i===1?make(w):null','i===1?graduation(w):null')
  change('i===0?beginner():make(w)','i===0?beginner():graduation(w)')
  change("'通用示例'","'巨戟机械示例'")
- change("b.gear.map(x=>esc(catalog[x][0])).join(' · ')","b.gear.map((x,j)=>j?esc(catalog[x][0]):forge.gearName(b)).join(' · ')+(forge.current(b)?'<br><small>'+forge.describe(w,b.art)+'</small>':'')")
+ change("b.gear.map(x=>esc(catalog[x][0])).join(' · ')","b.gear.map((x,j)=>j?esc(armorUpgrade.name(b,x)):forge.gearName(b)).join(' · ')+(forge.current(b)?'<br><small>'+forge.describe(w,b.art)+'</small>':'')")
  change("if(i===0&&config.ammo&&!ammo[id]?.[config.ammo]&&w!==13)","if(i===0){let f=forge.focus(w,id);if(f<0)delete config.art;else if(config.art?.[0]!==f)config.art=forge.makeArt(w,f)}if(i===0&&config.ammo&&!allAmmo()[config.ammo]&&w!==13)")
  change("[j,e[0]+(i==0?'　攻 '+e[5]:'' )]","[j,!i&&forge.focus(w,j)>=0?'机械 · '+e[0].split('（')[0]+' · '+forge.titles[forge.focus(w,j)]:e[0]+(i==0?'　攻 '+e[5]:'' )]")
  change("let e=catalog[id],body=","let f=i===0?forge.focus(w,id):-1,active=f>=0?(config.art?.[0]===f?config.art:forge.makeArt(w,f)):null,e=active?forge.statsFor(w,active).v:catalog[id],body=(active?'<p>机械武器 · 真攻击 '+e[5]+' · 会心 '+pct(e[6])+'<br>'+forge.describe(w,active)+'<br>应用后可在机械武器工坊修改词条。</p>':'')+")
