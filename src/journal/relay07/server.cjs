@@ -8,6 +8,7 @@ const { isIP } = require('node:net')
 const { mkdirSync, chmodSync, lstatSync } = require('node:fs')
 const { resolve, join } = require('node:path')
 const { validate, temporary } = require('../archive.js')
+const { createOwner } = require('./owner.cjs')
 
 const MiB = 1048576, minute = 60000, day = 1440 * minute
 const digest = s => createHash('sha256').update(s, 'utf8').digest('hex')
@@ -47,7 +48,9 @@ function reduce(report) {
   check(r.source === 'hunterpie', 422)
   // Only permit the archive fields. Discard original request formatting.
   const { v, id, result, source, at, duration, weapons, targets, total, dps, states } = r
-  return { v, id, result, source, at, duration, weapons, targets, total, dps, states }
+  const row = { v, id, result, source, at, duration, weapons, targets, total, dps, states }
+  if (v === 3) row.damage1s = r.damage1s
+  return row
 }
 
 function createRelay({ dir, origin, trustProxy = false, maxMiB = 1024, now = Date.now } = {}) {
@@ -61,6 +64,7 @@ function createRelay({ dir, origin, trustProxy = false, maxMiB = 1024, now = Dat
   const root = resolve(dir)
   mkdirSync(root, { mode: 0o700, recursive: true })
   if (!lstatSync(root).isDirectory()) throw Error('Private directory required')
+  const ownerStats = createOwner({dir:root, now})
   const file = join(root, 'relay.sqlite')
   const old = lstatSync(file, { throwIfNoEntry: false })
   if (old && !old.isFile()) throw Error('Invalid relay file')
@@ -330,7 +334,8 @@ function createRelay({ dir, origin, trustProxy = false, maxMiB = 1024, now = Dat
       push(stream,true,page.items,page.more)
     }
   }
-  const routes = new Set(['POST /v1/pair', 'DELETE /v1/pair', 'DELETE /v1/pending', 'POST /v1/claim',
+  const ownerRoutes = new Set(['POST /v1/owner/claim','GET /v1/owner/stats','DELETE /v1/owner/stats'])
+  const routes = new Set([...ownerRoutes,'POST /v1/pair', 'DELETE /v1/pair', 'DELETE /v1/pending', 'POST /v1/claim',
     'POST /v1/finish', 'GET /v1/events', 'POST /v1/ack'])
   async function handle(req, res) {
     const ip = req.socket.remoteAddress
@@ -355,6 +360,12 @@ function createRelay({ dir, origin, trustProxy = false, maxMiB = 1024, now = Dat
       return res.end()
     }
     limit('ip', peer, 600)
+    if (ownerRoutes.has(route)) {
+      check(src === origin, 403)
+      check(!req.headers['transfer-encoding'] && Number(req.headers['content-length'] || 0) === 0, 400)
+      limit(route, peer, 60)
+      return ownerStats({route, key:bearer(req), res})
+    }
     let result = { ok: true }
     if (route === 'POST /v1/pair' || route === 'POST /v1/claim') {
       const pair = route === 'POST /v1/pair'

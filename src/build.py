@@ -20,7 +20,7 @@ def page(s, offline=False):
  s=s.replace('荒野研习所','RIFTBOUND').replace('WILDS LAB','FIELD LAB')
  s=once(s,'<button onclick="share()">分享配装</button>','''<button onclick="share()" aria-label="分享配装">分享<span class="actionSuffix">配装</span></button><button type="button" id="openImport" aria-label="导入配装" onclick="showImport()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>导入<span class="actionSuffix">配装</span></span></button>''')
  s=once(s,'</style>',(src/'new.css').read_text()+(src/'rift.css').read_text()+(src/'report.css').read_text()+(src/'workshop.css').read_text()+(src/'mobile.css').read_text()+(src/'impact.css').read_text()+(src/'status.css').read_text()+(src/'latent.css').read_text()+'</style>')
- for css in ('readout.css','trajectory.css','motion.css','journal/journal.css','journal/advice.css'):
+ for css in ('readout.css','trajectory.css','motion.css','journal/journal.css','journal/advice.css','journal/owner.css'):
   s=once(s,'</style>',(src/css).read_text()+'</style>')
  s=once(s,'<label class="field" style="order:-2"><span>狩猎目标</span><select id="monster"></select></label>',
   '<div class="field" style="order:-2"><span id="targetLabel">狩猎目标</span><button type="button" id="selectHunt" aria-haspopup="dialog" aria-labelledby="targetLabel selectHunt"></button><select hidden id="monster" aria-label="狩猎目标"></select></div>')
@@ -109,7 +109,7 @@ function loadGear(){config=work[w]??=graduation(w);stats=calcStats();forge.bar()
  s=once(s,'try{restore(location.hash',status_code()+'\n'+(src/'status-web.js').read_text()+'\ntry{restore(location.hash')
  s=once(s,'try{restore(location.hash',(src/'motion.js').read_text()+'\n'+(src/'readout.js').read_text()+'\n'+(src/'trajectory.js').read_text()+'\ntry{restore(location.hash')
  journal='\n;\n'.join((src/'journal'/f).read_text().rstrip() for f in [
-  '../hunts/metrics.js','archive.js','backup.js','cloud.js','client.js','advice.js','trial.js','ui.js'])
+  '../hunts/metrics.js','archive.js','backup.js','cloud.js','client.js','advice.js','trial.js','owner.js','ui.js'])
  s=once(s,'try{restore(location.hash',journal+'\n;\ntry{restore(location.hash')
  s=once(s,"phoneUI.sync();store('last',pack())","phoneUI.sync();webActions.saveSoon()")
  s=once(s,"$('rate').oninput=e=>{rate=+e.target.value;update()}","$('rate').oninput=e=>webActions.weight(+e.target.value)")

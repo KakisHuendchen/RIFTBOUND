@@ -12,7 +12,7 @@
 - `MHWildsMonster.cs` 增加任务目标识别和基础怪物名称。无法识别个体时保留「未知」。
 - `MHWildsCurrentQuestInformation.cs` 对上游传回的明确失败状态补齐结果。断线或任务消失不能单独推断失败。
 - `Riftbound.cs` 使用 HunterPie 事件聚合本人武器、目标和可用状态区间，06 在狩猎结束时将单场结果发送给本机接收端。
-- 07 在同一份事件适配代码上接入 `Relay07.cs` 和 `SyncWindow07.cs`。首次通过官网配对，随后仅在结算时发送本人战报。断网时暂存成功记录，在下一次启动或结算时补发。失败及退出仅临时显示。原版 HunterPie.exe 保持不变。
+- 07 在同一份事件适配代码上接入 `Relay07.cs` 和 `SyncWindow07.cs`。首次通过官网配对，随后仅在结算时发送本人战报。Beta 11 使用任务时钟和本人伤害变化事件记录每秒伤害。只有成功、时间连续且总伤害可核对时才附带序列。断网时暂存成功记录，在下一次启动或结算时补发。失败及退出仅临时显示。原版 HunterPie.exe 保持不变。
 
 **07 发行包**　重新编译 `HunterPie.UI.dll` 与 `HunterPie.Integrations.dll`。新增 `RIFTBOUND-07.json`，预置 `config.json` 和 `internal/account_config.json`。新增的三份 RIFTBOUND 组件源码以各文件的 SPDX 标注为准。随包以 `NOTICE.txt` 汇总署名和许可。
 

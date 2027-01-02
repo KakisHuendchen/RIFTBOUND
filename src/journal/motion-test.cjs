@@ -79,18 +79,18 @@ async function verify(browser,width,reducedMotion){
   if(innerWidth===1440){
    const weapon=document.getElementById('type')
    weapon.value=7;weapon.dispatchEvent(new Event('change'));webActions.ensurePanels()
-   const sample=pack(),make=archiveCore.example
+   const sample=pack(),make=archiveCore.curveExample
    const fire=catalog.findIndex((v,i)=>v[1]==='武器珠'&&v[2]===1&&v[21]&&pieces[i]?.length===1)
    check(fire>=0,'Missing sample weapon jewel')
    sample.config.gems=sample.config.gems.map((slots,i)=>slots.map((_,j)=>!i&&catalog[sample.config.gear[i]][2+j]?fire:-1))
    restore(sample,true);restore(sample)
-   archiveCore.example=(...args)=>{
+   archiveCore.curveExample=(...args)=>{
     const row=make(...args)
     row.states.evade=[[0,row.duration]]
     return row
    }
    click('demo')
-   archiveCore.example=make
+   archiveCore.curveExample=make
    click('advise')
    await ready('.jaScores')
    const earlier=state()

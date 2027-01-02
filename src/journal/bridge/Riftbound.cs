@@ -12,7 +12,9 @@ using System.Threading.Tasks;
 using HunterPie.Core.Game;
 using HunterPie.Core.Game.Entity.Enemy;
 using HunterPie.Core.Game.Entity.Game.Quest;
+using HunterPie.Core.Game.Entity.Party;
 using HunterPie.Core.Game.Entity.Player;
+using HunterPie.Core.Game.Enums;
 using HunterPie.Core.Game.Events;
 using HunterPie.Integrations.Datasources.MonsterHunterWilds.Entity.Enemy;
 using HunterPie.Integrations.Datasources.MonsterHunterWilds.Entity.Game;
@@ -38,6 +40,93 @@ internal sealed class Riftbound
     private readonly Dictionary<IMonster,string> targets = new();
     private readonly HashSet<IMonster> watched = new();
     private readonly HashSet<IMonster> completed = new();
+    private DamageTrace? trace;
+    // Only the local player's existing HunterPie counter is observed. The quest
+    // clock and state intervals share the same origin. No sampling loop or I/O.
+    private sealed class DamageTrace(IContext ctx, IPartyMember self) : IDisposable
+    {
+        // SmartEvent holds its own lock during callbacks. Never hook/unhook
+        // events under this lock or acquire the outer quest lock from a callback.
+        private readonly object sync = new();
+        private readonly List<int> seconds = new();
+        private int lastMs, total;
+        private bool invalid;
+
+        public void Attach()
+        {
+            ctx.Game.OnTimeElapsedChange += Clock;
+            ctx.Game.Player.Party.OnMemberLeave += Leave;
+            self.OnDamageDealt += Damage;
+            lock (sync)
+            {
+                if (self.Damage != 0 || !Advance(ctx.Game.TimeElapsed) || lastMs >= 1000)
+                    invalid = true;
+            }
+        }
+        public void Dispose()
+        {
+            self.OnDamageDealt -= Damage;
+            ctx.Game.Player.Party.OnMemberLeave -= Leave;
+            ctx.Game.OnTimeElapsedChange -= Clock;
+        }
+        private void Leave(object? sender, IPartyMember member)
+        {
+            if (ReferenceEquals(member, self)) lock (sync) invalid = true;
+        }
+        private bool Advance(float elapsed)
+        {
+            if (invalid) return false;
+            if (elapsed is >= 0 and <= 36000)
+            {
+                int ms = (int)Math.Round(elapsed * 1000.0);
+                if (ms >= lastMs)
+                {
+                    lastMs = ms;
+                    return true;
+                }
+            }
+            invalid = true;
+            return false;
+        }
+        private void Clock(object? sender, TimeElapsedChangeEventArgs e)
+        {
+            lock (sync)
+            {
+                if (e.IsTimerReset) invalid = true;
+                else Advance(e.TimeElapsed);
+            }
+        }
+        private void Damage(object? sender, IPartyMember member)
+        {
+            lock (sync)
+            {
+                if (!Advance(ctx.Game.TimeElapsed)) return;
+                int next = member.Damage;
+                if (!ReferenceEquals(member, self) || !member.IsMyself ||
+                    member.Type != MemberType.Player || next < total)
+                {
+                    invalid = true;
+                    return;
+                }
+                // (t-1s, t], with a possible hit at zero in the first bin.
+                int i = Math.Max(0, lastMs - 1) / 1000;
+                while (seconds.Count <= i) seconds.Add(0);
+                seconds[i] += next - total;
+                total = next;
+            }
+        }
+        public int[]? Complete(int ms, int? reported)
+        {
+            lock (sync)
+            {
+                if (invalid || lastMs > ms || !self.IsMyself || self.Type != MemberType.Player ||
+                    self.Damage != total || reported != total) return null;
+                int[] bins = new int[(ms + 999) / 1000];
+                seconds.CopyTo(bins);
+                return bins;
+            }
+        }
+    }
     private static readonly string[] WeaponNames = {
         "大剑","片手剑","双剑","太刀","大锤","狩猎笛","长枪","铳枪",
         "斩斧","盾斧","操虫棍","弓","重弩","轻弩"
@@ -158,6 +247,18 @@ internal sealed class Riftbound
                 context = ctx;
                 quest = q;
                 var p = ctx.Game.Player;
+                // Wilds refreshes its party before OnQuestStart. Missing or
+                // ambiguous baselines must not prevent the usual summary.
+                try
+                {
+                    var self = p.Party.Members.SingleOrDefault(m => m.IsMyself && m.Type == MemberType.Player);
+                    if (self != null && self.Damage == 0 && ctx.Game.TimeElapsed is >= 0 and < 1)
+                    {
+                        trace = new DamageTrace(ctx, self);
+                        trace.Attach();
+                    }
+                }
+                catch (Exception) { trace?.Dispose(); trace = null; }
                 Weapon((int)p.Weapon.Id);
                 p.OnWeaponChange += Change;
                 p.OnAbnormalityStart += Activated;
@@ -173,6 +274,8 @@ internal sealed class Riftbound
     {
         lock (gate)
         {
+            trace?.Dispose();
+            trace = null;
             if (context != null)
             {
                 var p = context.Game.Player;
@@ -216,20 +319,24 @@ internal sealed class Riftbound
                     // An unfinished hunt can still show its targets, but none count as kills.
                     var names = (success && completed.Count > 0 ? completed.Select(m=>targets[m]) : targets.Values.AsEnumerable()).ToArray();
                     if (success && (duration == null || damage == null || names.Length == 0)) return;
-                    if (targets.Count != 1) intervals.Remove("rage");
                     var states = new Dictionary<string,int[][]>();
                     if (duration != null)
                     {
                         foreach (var key in starts.Keys.ToArray()) Toggle(key,false,ms);
                         foreach (var (key,spans) in intervals)
                         {
+                            if (key == "rage" && targets.Count != 1) continue;
                             var valid = spans.Where(p=>p[0]<ms).Select(p=>new[]{p[0],Math.Min(ms,p[1])}).ToArray();
                             if (valid.Length is > 0 and <= 3000) states[key] = valid;
                         }
                     }
-                    payload = JsonSerializer.Serialize(new { v=2, id, result, source="hunterpie",
-                        at=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), duration,
-                        weapons=weapons.ToArray(), targets=names, total=damage, dps, states });
+                    var damage1s = success && duration.HasValue ? trace?.Complete(ms, damage) : null;
+                    var at = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                    payload = damage1s == null
+                        ? JsonSerializer.Serialize(new { v=2, id, result, source="hunterpie", at, duration,
+                            weapons=weapons.ToArray(), targets=names, total=damage, dps, states })
+                        : JsonSerializer.Serialize(new { v=3, id, result, source="hunterpie", at, duration,
+                            weapons=weapons.ToArray(), targets=names, total=damage, dps, states, damage1s });
                 }
                 catch (Exception) when (!success)
                 {

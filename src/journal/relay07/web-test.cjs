@@ -6,7 +6,7 @@ const [site,out]=process.argv.slice(2)
 const random=()=>require('node:crypto').randomBytes(32).toString('hex')
 const listen=async server=>{server.listen(0,'127.0.0.1');await once(server,'listening');return 'http://127.0.0.1:'+server.address().port}
 const send=(p,data,auth)=>fetch(api+'/v1/'+p,{method:'POST',body:JSON.stringify(data),headers:{'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+auth}:{})}})
-let api,app,browser,db
+let api,app,browser,db,dir
 const web=http.createServer((req,res)=>{
  const name=req.url.split('?')[0].slice(1)||'index.html'
  if(!/^[\w.-]+$/.test(name)||!fs.existsSync(path.join(site,name)))return res.writeHead(404).end()
@@ -27,7 +27,8 @@ function observed(page,selector,includes=''){
  }),[selector,includes])
 }
 async function run(){
- const origin=await listen(web),dir=fs.mkdtempSync(path.join(out,'unit-'))
+ const origin=await listen(web)
+ dir=fs.mkdtempSync(path.join(out,'unit-'))
  app=createRelay({origin,dir})
  api=await listen(app.server)
  db=new DatabaseSync(path.join(dir,'relay.sqlite'),{readOnly:true})
@@ -43,7 +44,17 @@ async function run(){
  let p=await fresh()
  const go=page=>page.goto(origin+'/?hunts',{waitUntil:'load'})
  const ack=page=>page.waitForResponse(r=>r.url()===api+'/v1/ack'&&r.status()===200,{timeout:8000})
- const report=i=>({...archive.example(32,'锁刃龙 / 历战王','弓',Date.now()+i),source:'hunterpie',id:'hp-test-'+i})
+ const report=(i,fixture=archive.example)=>({...fixture(32,'锁刃龙 / 历战王','弓',Date.now()+i),source:'hunterpie',id:'hp-test-'+i})
+ const withCurve=i=>report(i,archive.curveExample)
+ const saved=async id=>p.evaluate(id=>new Promise((ok,no)=>{
+  const open=indexedDB.open('riftbound-personal-07')
+  open.onerror=()=>no(open.error)
+  open.onsuccess=()=>{
+   const db=open.result,read=db.transaction('records').objectStore('records').get(id)
+   read.onsuccess=()=>ok(read.result);read.onerror=()=>no(read.error)
+   db.close()
+  }
+ }),id)
  await go(p);await observed(p,'#rbJournal','用 HunterPie 自动记录')
  await p.locator('[data-do=preview]').click();await observed(p,'.jrEntry')
  await p.locator('[data-do=exit]').click()
@@ -71,7 +82,8 @@ async function run(){
  assert.equal((await send('claim',{ticket,writer,code})).status,200)
  await observed(p,'#rbJournal','配对成功');await p.close()
  console.log('Unpaired site idle, first pairing, clean URL, empty history OK')
- for(let i=0;i<34;i++)assert.equal((await send('finish',report(i),writer)).status,200)
+ const original=withCurve(2)
+ for(let i=0;i<34;i++)assert.equal((await send('finish',i===2?original:report(i),writer)).status,200)
  assert.equal(count(),34)
  p=await fresh()
  const two=new Promise(ok=>{let n=0;p.on('response',res=>{if(res.url()===api+'/v1/ack'&&res.status()===200&&++n===2)ok()})})
@@ -80,6 +92,14 @@ async function run(){
  assert.equal(count(),0)
  await p.locator('#rbArchive').click()
  await observed(p,'#rbJournal','34 场')
+ assert.deepEqual(await saved(original.id),original)
+ assert.equal(await p.locator('.jrDpsMissing').count(),1)
+ assert.equal(await p.locator('.jrDps svg').count(),0)
+ await p.locator('.jrNav [data-arg=trend]').click()
+ await p.locator('.jrPoints [data-do=more]').click()
+ await p.locator('.jrPoint[data-arg="'+original.id+'"]').click()
+ assert.equal(await p.locator('.jrDps svg polyline').count(),2)
+ assert.equal(await p.locator('.jrEntry.chosen').getAttribute('data-arg'),original.id)
  assert.ok((await p.evaluate(()=>localStorage.getItem('wildsLab31saves'))).includes('我常用的弓装'))
  if(!out.includes('noimages'))await p.screenshot({path:path.join(out,'战报示意.png')})
  console.log('Closed site → homepage → two batches → browser commit → relay empty, existing loadout preserved')
@@ -90,7 +110,9 @@ async function run(){
  assert.equal((await send('finish',{id:'abandon-012',result:'abandoned'},writer)).status,200)
  await got2;await observed(p,'.jrEnd','中途退出')
  await p.close()
- const test=report(51)
+ // Optionally drive the real renderer with bridge/replay.py's synthetic
+ // 5.15-second settlement (no live game or user records).
+ const test=process.env.RB_DPS_REPLAY?JSON.parse(fs.readFileSync(process.env.RB_DPS_REPLAY,'utf8')):withCurve(51)
  assert.equal((await send('finish',test,writer)).status,200)
  p=await fresh()
  await p.addInitScript(()=>{
@@ -106,6 +128,19 @@ async function run(){
  p=await fresh()
  const recover=ack(p);await go(p);await recover
  await observed(p,'#rbJournal','35 场');assert.equal(count(),0)
+ assert.deepEqual(await saved(test.id),test)
+ if(process.env.RB_DPS_REPLAY){
+  await p.locator('.jrNav [data-arg=trend]').click()
+  await p.locator('.jrPoints [data-do=more]').click()
+  await p.locator('.jrPoint[data-arg="'+test.id+'"]').click()
+  assert.equal(await p.locator('.jrDpsStats b').first().textContent(),'—')
+  await p.locator('.jrDpsWindows [value="5"]').click()
+  assert.deepEqual(await p.locator('.jrDpsStats b').allTextContents(),['40.4','2 秒','46.6'])
+  assert.equal(await p.locator('.jrKPI b').first().textContent(),'42.5')
+  await p.locator('#jrDpsSeek').press('End')
+  assert.equal(await p.locator('.jrDpsDelta').textContent(),'末段 0.15 秒伤害 38')
+  console.log('Bridge replay → 07 → IndexedDB → DPS, final partial second and panel value OK')
+ }
  assert.equal(await p.locator('.jrEnd').count(),0)
  assert.equal((await send('finish',test,writer)).status,200);assert.equal(count(),0)
  console.log('SSE fail/quit, rejected IndexedDB commit → no ACK, reload/recovery and idempotent retries OK')
@@ -134,18 +169,23 @@ async function run(){
   await observed(p,'.jrCounts')
   return p.locator('.jrCounts b').allInnerTexts()
  }
- const additional=report(200),rows=[additional,test,{...report(2),at:1700000000000}]
+ const additional=withCurve(200),rows=[additional,test,{...original,damage1s:[...original.damage1s].reverse()}]
  assert.deepEqual(await importOnly(rows),['1','1','1'])
  await p.locator('[data-do=merge]').click();await observed(p,'.jrConfirm')
  await p.locator('.jrConfirm button[value=accept]').click()
  await observed(p,'#rbJournal','本机战报 · 36 场')
  await go(p);await observed(p,'.jrEntry')
+ assert.deepEqual(await saved(original.id),original)
+ assert.deepEqual(await saved(additional.id),additional)
  await p.locator('[data-do=tab][data-arg=manage]').click()
  assert.deepEqual(await importOnly(rows),['0','2','1'])
  assert.equal(await p.locator('[data-do=merge]').count(),0)
  assert.equal(count(),0)
- console.log('07 restore: 35 retained + 1 imported, duplicate and conflict skipped, repeat verified after reload')
+ console.log('07 restore: v2/v3 retained, new curve imported, duplicate and conflicting curve skipped, repeat verified after reload')
  assert.deepEqual(errors,[])
  console.log('Revoked writer blocked; local records preserved; no page errors.')
 }
-run().catch(e=>{console.error(e);process.exitCode=1}).finally(async()=>{await browser?.close();db?.close();app?.close();web.closeAllConnections();web.close()})
+run().catch(e=>{console.error(e);process.exitCode=1}).finally(async()=>{
+ await browser?.close();db?.close();app?.close();web.closeAllConnections();web.close()
+ if(dir)fs.rmSync(dir,{recursive:true,force:true})
+})

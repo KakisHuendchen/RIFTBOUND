@@ -25,3 +25,8 @@ node_modules/
 *.rejected
 writer.dat
 relay.sqlite*
+
+# Private owner grants, including transient writes
+owner-ticket.json*
+owner-session.json*
+*首次绑定*.html

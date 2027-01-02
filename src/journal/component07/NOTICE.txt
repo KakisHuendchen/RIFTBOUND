@@ -30,4 +30,4 @@ Third-party licenses / 第三方许可
 The source directory contains selected sources and build scripts. For a full build
 use the corresponding repository revision and the two upstream ZIP inputs.
 随包 source 目录收录修改源码和构建脚本。完整构建需使用对应仓库和上游输入。
-https://github.com/KakisHuendchen/RIFTBOUND/tree/v0.3.0-beta.9/src/journal
+https://github.com/KakisHuendchen/RIFTBOUND/tree/v0.3.0-beta.11/src/journal

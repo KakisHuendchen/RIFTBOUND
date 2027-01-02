@@ -171,6 +171,35 @@ test('latest failed or abandoned is transient and never changes history',async t
   a.deepEqual(await r.snapshot(reader),[success,second])
 })
 
+test('v3 damage buckets survive live delivery and restart alongside v2; reject curves on incomplete hunts',async t=>{
+  const r=await setup(t), {reader,writer}=await r.pair(), other=await r.pair()
+  const old=report()
+  const success={...report(),v:3,duration:3500,total:350,dps:100,states:{},damage1s:[120,0,180,50]}
+  const failed={...report(),...end()}
+  const stream=await r.events(reader)
+  a.deepEqual((await stream.next()).items,[])
+  for(const invalid of [
+    {...success,v:2}, {...success,damage1s:undefined}, {...success,damage1s:[350]},
+    {...success,damage1s:[120,-1,181,50]}, {...success,damage1s:[120,1,180,50]},
+    {...success,damage1s:[120.5,0,179.5,50]}, {...success,teammateDamage:[350]},
+    {...success,...end()}, {...success,...end(),result:'abandoned'}
+  ]) await r.finish(writer,invalid,422)
+  for(const row of [old,success,failed]){
+    await r.finish(writer,row)
+    a.deepEqual((await stream.next()).items,[row])
+  }
+  await stream.close()
+  a.deepEqual(await r.snapshot(reader),[old,success,failed])
+  a.deepEqual(await r.snapshot(other.reader),[])
+  a.equal(r.bytes().includes(failed.id),false)
+  await r.restart()
+  a.deepEqual(await r.snapshot(reader),[old,success])
+  await r.ack(reader,[success.id])
+  a.equal(r.bytes().includes(JSON.stringify(success.damage1s)),false)
+  await r.finish(writer,success)
+  a.deepEqual(await r.snapshot(reader),[old])
+})
+
 test('deadlines, limited guesses and cancel pending pairing',async t=>{
   const r=await setup(t), first=await r.pair(false)
   for (let i=0;i<5;i++) await r.request('claim',{...first.credentials,code:'000000'},undefined,401)

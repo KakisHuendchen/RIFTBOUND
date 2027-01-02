@@ -51,14 +51,14 @@ def bridge_notes(root):
     text = (here.parent/'bridge/README.md').read_text(encoding='utf-8')
     text = text.replace('](Apache-2.0.txt)', ']('+root+'Apache-2.0.txt)')
     text = text.replace('](notices/', ']('+root+'notices/')
-    text = text.replace('](../README.md)', '](https://github.com/KakisHuendchen/RIFTBOUND/tree/v0.3.0-beta.9/src/journal)')
+    text = text.replace('](../README.md)', '](https://github.com/KakisHuendchen/RIFTBOUND/tree/v0.3.0-beta.11/src/journal)')
     return text.encode('utf-8')
 
 files['notices/HunterPie.md']=bridge_notes('../')
 for folder, names in {
     'component07': 'Check.cs Relay07.cs SyncWindow07.cs configure.py integrate.py verify-client.cjs build.sh package.py README.md NOTICE.txt',
     'bridge': 'skills.txt apply.py replay.py verify_dropin.py Riftbound.cs README.md',
-    'relay07': 'server.cjs test.cjs loadtest.cjs web-test.cjs README.md'
+    'relay07': 'server.cjs owner.cjs owner-test.cjs owner-web-test.cjs test.cjs loadtest.cjs web-test.cjs nginx-downloads.conf nginx-download-location.conf README.md'
 }.items():
     for name in names.split():
         file=here.parent/folder/name

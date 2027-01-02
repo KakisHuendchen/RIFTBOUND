@@ -4,19 +4,30 @@
 
 07 在独立的 HunterPie 里接入既有任务事件。配对码在官网出现，玩家只在客户端输入一次。成功战报先作本地断网保护，交给中转后由配对浏览器自动收取。网页仅在 IndexedDB 事务提交成功后确认删除。未配对的普通静态页和离线版不会发起同步请求。
 
+## 单场 DPS 曲线
+
+打开「狩猎档案 → 单场战报」，选一场后点结算卡的「DPS 曲线」。从「成长曲线」选场也可直接跳入，再返回原来的点。技能覆盖率中的名称可把记录到的状态区间叠在图上。时间重合不能说明技能造成了多少额外伤害。
+
+- 图表以任务时钟为准。每秒伤害为上一整秒边界之后、当前边界及之前收到的本人伤害增量之和，开场零时刻的事件归入首秒。选择 5、10、30 秒时，滚动值只计算完整的整秒窗口。最后不足一秒的伤害计入全程平均和个人总伤害。原 HunterPie 面板 DPS 单独保留，起算点可能不同。
+- 曲线反映 HunterPie 的伤害更新时刻。同一秒的多次更新合并，无法单凭曲线还原招式、命中部位或停手原因。无伤害时段按连续零伤害区间统计，包含开场和结尾。
+- 成功战报 v3 在 v2 基础上增加 `damage1s`。其长度为任务毫秒数除以 1000 后向上取整，逐项为非负整数，总和必须等于 `total`。仅全程记录且可核对时生成。中途加入、基线不明、成员离开、时间重置或数值不符时保留 v2。旧记录不补算。失败和退出仍走原临时通道。
+- 07 沿用现有事件和结算后一次发送。自建环境应先更新中转和网页，再升级组件。含 v3 的备份需在新版网页读取。
+
 ## 构建与验证网页
 
 Python 3.9+，Node.js 24+，在仓库根目录运行。
 
 ```sh
 python3 -B -X utf8 src/build.py
-node --test src/journal/test.cjs src/journal/backup-test.cjs src/journal/chart-test.cjs src/journal/portable/host-test.cjs src/journal/relay07/test.cjs
+node --test src/journal/test.cjs src/journal/backup-test.cjs src/journal/chart-test.cjs src/journal/portable/host-test.cjs src/journal/relay07/test.cjs src/journal/dps-test.cjs src/journal/relay07/owner-test.cjs
 ```
 
 已安装 Playwright 和 Chromium 时，下列命令使用临时回环地址、合成战报与一次性浏览器环境。按需设置 `NODE_PATH` 和指向 Chromium 的 `CHROME`。检验本地写入失败、重复投递、分页、在线推送、断开、撤销和原配装保留。将测试输出目录放在公开站点之外。
 
 ```sh
 mkdir -p build/browser-check
+PREVIEW="$PWD/build/RIFTBOUND.html" node --test src/journal/dps-test.cjs
+node src/journal/relay07/owner-web-test.cjs dist
 node src/journal/relay07/web-test.cjs dist build/browser-check
 node src/journal/protection-test.cjs build/browser-check
 node src/journal/storage-test.cjs dist

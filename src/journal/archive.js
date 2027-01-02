@@ -12,15 +12,24 @@ const archiveCore=(()=>{
  function validate(r){return checkReport(r,false)}
  function temporary(r){return checkReport(r,true)}
  function checkReport(r,transient){
-  exact(r,['v','source','id','result','at','duration','weapons','targets','total','dps','states'])
+  exact(r,['v','source','id','result','at','duration','weapons','targets','total','dps','states',...(r?.v===3?['damage1s']:[])])
   check(transient?['failed','abandoned'].includes(r.result):r.result==='success')
   check(typeof r.id==='string'&&/^[a-zA-Z0-9_-]{6,80}$/.test(r.id))
   if(transient&&Object.keys(r).length===2)return {id:r.id,result:r.result}
-  check(r.v===2&&['demo','hunterpie'].includes(r.source))
+  check((r.v===2||r.v===3&&!transient)&&['demo','hunterpie'].includes(r.source))
   check(whole(r.at,8640000000000000)&&r.at>=1e12)
   check(transient&&r.duration===null||whole(r.duration,36000000)&&r.duration>0)
   check(transient&&r.total===null||whole(r.total,2147483647))
   check(r.dps===null||Number.isFinite(r.dps)&&r.dps>=0&&r.dps<=2147483647)
+  if(r.v===3){
+   check(Array.isArray(r.damage1s)&&r.damage1s.length===Math.ceil(r.duration/1000))
+   let total=0
+   for(const damage of r.damage1s){
+    check(whole(damage,r.total-total))
+    total+=damage
+   }
+   check(total===r.total)
+  }
   check(Array.isArray(r.targets)&&(transient||r.targets.length>0)&&r.targets.length<=16)
   check(r.targets.every(t=>typeof t==='string'&&/^[\p{L}\p{N}· -]{1,48} \/ (普通|历战|历战王|狂龙|未知)$/u.test(t)))
   check(Array.isArray(r.weapons)&&r.weapons.length<=14&&r.weapons.every(w=>weapons.includes(w)))
@@ -31,6 +40,28 @@ const archiveCore=(()=>{
    for(const pair of a)check(Array.isArray(pair)&&pair.length===2&&pair.every(t=>whole(t,r.duration))&&pair[0]<pair[1])
   }
   return {...r,weapons:[...new Set(r.weapons)]}
+ }
+ // One point per observed second, from quest start. Do not invent the portion
+ // of a bucket cut by a rolling window ending on a fractional last second.
+ function dpsCurve(r,seconds=10){
+  if(r.v!==3||!r.damage1s||![5,10,30].includes(seconds))return null
+  const points=[]
+  let cumulative=0,windowTotal=0,peak=null,quietStart=0,gap=null,max=0
+  for(const [i,damage] of r.damage1s.entries()){
+   cumulative+=damage
+   windowTotal+=damage
+   if(i>=seconds)windowTotal-=r.damage1s[i-seconds]
+   const end=Math.min(r.duration,1000*(i+1))
+   const mean=cumulative*1000/end
+   const rolling=i+1>=seconds&&end%1000===0?windowTotal/seconds:null
+   const point={end,mean,rolling}
+   points.push(point)
+   max=Math.max(max,mean,rolling??0)
+   if(rolling!==null&&(!peak||rolling>peak.rolling))peak=point
+   if(damage)quietStart=end
+   else if(!gap||end-quietStart>gap.end-gap.start)gap={start:quietStart,end}
+  }
+  return {points,peak,gap,max}
  }
  // Aggregate a single measured state. Only the timeline needs merged intervals.
  function activeTime(raw,spans){
@@ -133,10 +164,31 @@ const archiveCore=(()=>{
    targets:[target],weapons:small===2?[weapon,'太刀']:[weapon],total:Math.round(dps*duration/1000),dps,
    states:{burst:spans(86+small,8,.04),rage:spans(72+i%11,4,.08),counter:spans(37+small*4,8,.24),evade:spans(26+i%18,10,.15),latent:spans(21+small,2,.65)}})
  }
+ // Deterministic synthetic bursts and pauses for the explicitly marked demo.
+ // Rounding cumulative shares keeps the last point tied to the example total.
+ function curveExample(i,target,weapon,at){
+  const r=example(i,target,weapon,at)
+  const weights=Array.from({length:r.duration/1000},(_,t)=>{
+   const phase=(t+i*7)%127
+   if(t<8||phase>=106)return 0
+   const pace=1+0.34*Math.sin(t/12+i)+0.18*Math.cos(t/6)
+   const burst=phase>=43&&phase<58?1.85:1
+   return pace*burst*[.34,1.6,0,1.14,2,.51,.98][(t+i)%7]
+  })
+  const sum=weights.reduce((a,b)=>a+b,0)
+  let cumulative=0,last=0
+  const damage1s=weights.map(value=>{
+   cumulative+=value
+   const before=last
+   last=Math.round(cumulative*r.total/sum)
+   return last-before
+  })
+  return validate({...r,v:3,damage1s})
+ }
  function examples(){
   const now=Date.now(),other=['海龙 / 历战','煌雷龙 / 历战王','锁刃龙 / 普通','黑蚀龙 / 历战','泡狐龙 / 普通']
-  return Array.from({length:32},(_,j)=>example(32-j,j%3===0&&j?other[j%5]:undefined,j%3===0&&j?weapons[j%14]:undefined,now-j*21600000))
+  return Array.from({length:32},(_,j)=>curveExample(32-j,j%3===0&&j?other[j%5]:undefined,j%3===0&&j?weapons[j%14]:undefined,now-j*21600000))
  }
- return {validate,temporary,rows,stats,average,sumCoverage,finishCoverage,matching,example,examples,labels,weapons,species,trendSeries,trendIndices}
+ return {validate,temporary,rows,stats,average,sumCoverage,finishCoverage,matching,example,curveExample,examples,labels,weapons,species,trendSeries,trendIndices,dpsCurve}
 })()
 if(typeof module!=='undefined')module.exports=archiveCore

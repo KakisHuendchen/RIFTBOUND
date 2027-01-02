@@ -69,6 +69,17 @@ var records=await Snapshot();
 Check(records.Length==1 && records[0].GetProperty("id").GetString()==first);
 await Ack(first);
 Check((await Snapshot()).Length==0);
+var curveId=id();
+await client.Finish(token, JsonSerializer.Serialize(new {
+    id=curveId, source="hunterpie", result="success", v=3,
+    at=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), duration=5150,
+    weapons=new[]{"弓"}, targets=new[]{"锁刃龙 / 历战王"}, total=240, dps=46.6,
+    states=new {}, damage1s=new[]{100,73,29,0,0,38}
+}));
+var curve=(await Snapshot()).Single();
+Check(curve.GetProperty("id").GetString()==curveId &&
+    curve.GetProperty("damage1s").EnumerateArray().Select(n=>n.GetInt32()).SequenceEqual(new[]{100,73,29,0,0,38}));
+await Ack(curveId);
 await client.Finish(token,success(first));
 Check((await Snapshot()).Length==0);
 foreach(string result in new[]{"failed","abandoned"}) {

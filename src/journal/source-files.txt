@@ -72,6 +72,8 @@ src/journal/cloud.js
 src/journal/flow.cjs
 src/journal/installer/brand.cjs
 src/journal/journal.css
+src/journal/owner.css
+src/journal/owner.js
 src/journal/portable/LocalHost.cs
 src/journal/portable/PairDialog.cs
 src/journal/portable/Payload.cs

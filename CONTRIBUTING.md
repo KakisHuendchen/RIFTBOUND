@@ -22,7 +22,7 @@ node tests/check.cjs
 node tests/library.cjs
 node tests/compare.cjs
 node tests/armor.cjs
-node --test src/journal/test.cjs src/journal/backup-test.cjs src/journal/chart-test.cjs src/journal/relay07/test.cjs src/journal/portable/host-test.cjs
+node --test src/journal/test.cjs src/journal/backup-test.cjs src/journal/chart-test.cjs src/journal/relay07/test.cjs src/journal/portable/host-test.cjs src/journal/dps-test.cjs src/journal/relay07/owner-test.cjs
 ```
 
 | 路径 | 用途 |

@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os')
 const http=require('node:http'),https=require('node:https'),crypto=require('node:crypto')
 const {DatabaseSync}=require('node:sqlite')
-const {validate,temporary,example,examples}=require('./archive.js')
+const {validate,temporary,curveExample,examples}=require('./archive.js')
 const token=()=>crypto.randomBytes(32).toString('hex')
 const digest=s=>crypto.createHash('sha256').update(s).digest('hex')
 const privateIP=ip=>/^(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)/.test(ip)
@@ -231,7 +231,7 @@ function hub({dir,web,mode='hunterpie',sessionPath=path.join(dir,'session.json')
      return reply(200,{added:writeRows(examples())})
     case '/api/demo':
      if(mode!=='demo')return reply(403,'正式库禁用示例')
-     return reply(200,{added:writeRows([example(crypto.randomInt(1000),data.target,data.weapon)])})
+     return reply(200,{added:writeRows([curveExample(crypto.randomInt(1000),data.target,data.weapon)])})
     case '/api/import':{
      if(data.format!=='riftbound-2'||!Array.isArray(data.records))throw Error()
      const added=writeRows(data.records,false,data.revision)

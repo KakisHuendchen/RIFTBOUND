@@ -63,6 +63,32 @@ test('忽略属性顺序，备份内同编号异内容和本机冲突都不会�
  assert.deepEqual(p.additions,[report(3)])
  assert.deepEqual(p.preview.map(x=>x.id),[r.id,s.id,report(3).id])
 })
+test('逐秒伤害随新旧战报一起备份恢复，等总伤异曲线按冲突处理',async()=>{
+ const old=report(1)
+ const row={...report(2),v:3,duration:3500,states:{},total:350,dps:100,damage1s:[120,0,180,50]}
+ const variant={...row,damage1s:[0,120,180,50]}
+ const mixed=[old,row]
+ const single=await backup.encode(mixed)
+ assert.equal(single.length,1)
+ const restored=await backup.decode([single[0].blob])
+ assert.deepEqual(restored,mixed)
+ const db=database([old])
+ assert.deepEqual(counts(await backup.merge(db,restored)),[1,1,0])
+ assert.deepEqual(db.rows,mixed)
+ assert.deepEqual(counts(await backup.merge(database(mixed),[variant])),[0,0,1])
+ assert.deepEqual(counts(backup.plan([row,variant])),[0,0,2])
+ assert.equal(backup.same(row,variant),false)
+ for(const damage1s of [[120,0,180], [120,0,179,50], [120,-1,181,50]]){
+  await assert.rejects(backup.decode([legacy(old,{...row,damage1s})]))
+ }
+ const many=Array.from({length:10},(_,i)=>({...row,id:'curve-'+i}))
+ const chunks=(await backup.encode(many,1250)).map(f=>f.blob)
+ assert.ok(chunks.length>1)
+ assert.deepEqual(await backup.decode([...chunks].reverse()),many)
+ const edited=JSON.parse(await chunks[0].text())
+ edited.records[0].damage1s=variant.damage1s
+ await assert.rejects(backup.decode([json(edited),...chunks.slice(1)]),/校验失败/)
+})
 test('UTF-8 分卷可乱序恢复，拒绝混卷、缺卷、重卷和篡改',async()=>{
  const rows=Array.from({length:12},(_,i)=>report(i))
  const files=await backup.encode(rows,2600)

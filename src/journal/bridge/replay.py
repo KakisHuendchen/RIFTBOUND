@@ -40,6 +40,8 @@ code=code[:code.index('    private static async Task Submit')]+"""
 (d/'Replay.cs').write_text("""using HunterPie.Core.Game;
 using HunterPie.Core.Game.Entity.Game.Quest;
 using HunterPie.Core.Game.Entity.Player;
+using HunterPie.Core.Game.Entity.Party;
+using HunterPie.Core.Game.Enums;
 using HunterPie.Core.Game.Entity.Enemy;
 using HunterPie.Core.Game.Events;
 using HunterPie.Integrations.Datasources.MonsterHunterWilds.Entity.Enemy;
@@ -54,11 +56,35 @@ namespace HunterPie.Core.Game.Entity.Game.Quest {
  public enum QuestType { Hunt,Delivery }
  public class IQuest { public QuestType Type=QuestType.Hunt; }
 }
+namespace HunterPie.Core.Game.Enums {
+ public enum MemberType { Player,Companion,Pet }
+}
+namespace HunterPie.Core.Game.Entity.Party {
+ public class IPartyMember {
+  public bool IsMyself=true;
+  public MemberType Type=MemberType.Player;
+  public int Damage;
+  public event EventHandler<IPartyMember> OnDamageDealt;
+  public int Subscribers=>OnDamageDealt?.GetInvocationList().Length??0;
+  public void Set(int value){
+   if(Damage==value)return;
+   Damage=value;
+   OnDamageDealt?.Invoke(this,this);
+  }
+ }
+ public class FakeParty {
+  public List<IPartyMember> Members=new();
+  public event EventHandler<IPartyMember> OnMemberLeave;
+  public void Leave(IPartyMember m){Members.Remove(m);OnMemberLeave?.Invoke(this,m);}
+  public int Subscribers=>OnMemberLeave?.GetInvocationList().Length??0;
+ }
+}
 namespace HunterPie.Core.Game.Entity.Player {
  public record IAbnormality(string Id);
  public record Arm(int Id);
  public class Player {
   public Arm Weapon=new(11);
+  public FakeParty Party=new();
   public List<IAbnormality> Abnormalities=new();
   public event EventHandler<WeaponChangeEventArgs> OnWeaponChange;
   public event EventHandler<IAbnormality> OnAbnormalityStart, OnAbnormalityEnd;
@@ -76,6 +102,7 @@ namespace HunterPie.Core.Game.Entity.Enemy {
  }
 }
 namespace HunterPie.Core.Game.Events {
+ public record TimeElapsedChangeEventArgs(bool IsTimerReset,float TimeElapsed);
  public record WeaponChangeEventArgs(Arm NewWeapon);
  public record QuestEndEventArgs(IQuest Quest,QuestStatus Status, TimeSpan TimeElapsed);
 }
@@ -88,6 +115,12 @@ namespace HunterPie.Integrations.Datasources.MonsterHunterWilds.Entity.Enemy {
 namespace HunterPie.Integrations.Datasources.MonsterHunterWilds.Entity.Game {
  public class MHWildsGame {
   public float TimeElapsed;
+  public event EventHandler<TimeElapsedChangeEventArgs> OnTimeElapsedChange;
+  public int Subscribers=>OnTimeElapsedChange?.GetInvocationList().Length??0;
+  public void Tick(float s,bool reset=false){
+   TimeElapsed=s;
+   OnTimeElapsedChange?.Invoke(this,new(reset,s));
+  }
   public Player Player=new();
   public List<IMonster> Monsters=new(){new MHWildsMonster(),new MHWildsMonster{RiftTarget=false}};
   public event EventHandler<IMonster> OnMonsterSpawn;
@@ -96,7 +129,6 @@ namespace HunterPie.Integrations.Datasources.MonsterHunterWilds.Entity.Game {
 public class Replay {
  static void Check(bool v){if(!v)throw new Exception("Unexpected transmission");}
 #if REAL_STATUS
- enum MemberType { Player,Companion,Pet }
  record Member(bool IsMyself,MemberType Type);
  record Meter(int Damage,double DPS);
  record Entry(Meter ViewModel);
@@ -110,6 +142,64 @@ public class Replay {
   // SETTLEMENT_HOOK
  }
 #endif
+ static void DamageCases(){
+  var r=new Riftbound();
+  foreach(var scenario in new[]{"complete","missing","joined","nonzero","decrease","rewind","gap",
+      "leave","wrongTotal","clockAfterEnd","unseen","cancel","fail","duplicateSelf","multiRage","zero","short"}){
+   int before=Riftbound.Messages.Count;
+   var q=new IQuest();var ctx=new IContext();var g=ctx.Game;var party=g.Player.Party;
+   var peer=new IPartyMember{IsMyself=false};
+   var cat=new IPartyMember{Type=MemberType.Pet};
+   var npc=new IPartyMember{Type=MemberType.Companion};
+   var local=new IPartyMember();
+   party.Members.AddRange(new[]{peer,cat,npc});
+   if(scenario!="missing")party.Members.Add(local);
+   if(scenario=="duplicateSelf")party.Members.Add(new IPartyMember());
+   if(scenario=="joined")g.TimeElapsed=8;
+   if(scenario=="nonzero")local.Damage=5;
+   g.Monsters[0].IsEnraged=true;
+   if(scenario=="multiRage")((MHWildsMonster)g.Monsters[1]).RiftTarget=true;
+   r.Start(ctx,q);
+   Check(peer.Subscribers+cat.Subscribers+npc.Subscribers==0);
+   if(scenario=="complete")Check(local.Subscribers==1);
+   peer.Set(50000);cat.Set(900);npc.Set(399);
+   int ms=5150;
+   if(scenario=="short"){ms=240;g.Tick(0.24f);local.Set(17);}
+   else if(scenario!="zero"){
+    g.Tick(0.4f);local.Set(70);
+    g.Tick(1);local.Set(100);
+    g.Tick(1.001f);local.Set(111);
+    if(scenario=="leave")party.Leave(local);
+    if(scenario=="decrease")local.Set(0);
+    if(scenario=="rewind")g.Tick(0.9f);
+    if(scenario=="gap")g.Tick(1.3f,true);
+    g.Tick(1.6f);local.Set(173);
+    g.Tick(2.1f);local.Set(202);
+    g.Tick(scenario=="clockAfterEnd"?5.2f:5.15f);
+    if(scenario=="unseen")local.Damage=240;
+    else local.Set(240);
+   }
+   Check(Riftbound.Messages.Count==before);
+   if(scenario=="cancel")r.Cancel();
+   var end=new QuestEndEventArgs(q,scenario=="fail"?QuestStatus.Fail:QuestStatus.Success,TimeSpan.FromMilliseconds(ms));
+   r.Finish(end,scenario=="wrongTotal"?239:local.Damage,42.5);r.Finish(end,240,42.5);
+   Check(local.Subscribers+g.Subscribers+party.Subscribers==0);
+   if(scenario=="cancel"){Check(Riftbound.Messages.Count==before);continue;}
+   Check(Riftbound.Messages.Count==before+1);
+   using var json=JsonDocument.Parse(Riftbound.Messages.Last());
+   var o=json.RootElement;
+   if(scenario is "complete" or "multiRage" or "zero" or "short"){
+    Check(o.GetProperty("v").GetInt32()==3);
+    var bins=o.GetProperty("damage1s").EnumerateArray().Select(v=>v.GetInt32()).ToArray();
+    var expected=scenario=="short"?new[]{17}:scenario=="zero"?new int[6]:new[]{100,73,29,0,0,38};
+    Check(bins.SequenceEqual(expected)&&bins.Sum()==o.GetProperty("total").GetInt32());
+    Check(o.GetProperty("states").TryGetProperty("rage",out _)==(scenario!="multiRage"));
+    if(scenario=="complete")
+      File.WriteAllText(Path.Combine(AppContext.BaseDirectory,"result-dps.json"),Riftbound.Messages.Last());
+   } else Check(o.GetProperty("v").GetInt32()==2&&!o.TryGetProperty("damage1s",out _));
+  }
+  Console.WriteLine("Passed 17 local damage scenarios, v2 fallback and handler cleanup");
+ }
  public static void Main(){
   var r=new Riftbound(); var ctx=new IContext();var game=ctx.Game;var p=game.Player;
   Check(Riftbound.Tier(VariantType.Normal|VariantType.Tempered)=="历战");
@@ -186,6 +276,7 @@ public class Replay {
   }
   Console.WriteLine("Passed party selection: teammate first, NPC/pet excluded, no fallback without self");
 #endif
+  DamageCases();
  }
 }
 """.replace('// SETTLEMENT_HOOK',settle))

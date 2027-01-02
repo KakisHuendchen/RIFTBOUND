@@ -124,7 +124,7 @@ internal sealed class SyncWindow07 : Window
         Content=new ScrollViewer { Content=stack, VerticalScrollBarVisibility=ScrollBarVisibility.Auto };
         Label("RIFTBOUND   /   狩猎档案 Beta",17,red,true);
         heading=Label(!link.HasPair ? "输入官网上的六位码":link.Blocked ? "同步已暂停":"自动同步已开启",26,ink,true);
-        Label("仅在狩猎结束时发送本人任务结果、武器、怪物、伤害、用时、DPS 和技能生效时段。队友信息不会发送。",14,ink);
+        Label("结算时发送本人任务结果、武器、怪物、伤害、用时、DPS 和技能时段。成功且记录完整时含本人每秒伤害。不会发送队友信息。",14,ink);
         Label("官网存入浏览器后，服务器删除已接收的战报。尚未收取的成功战报暂存最多 7 天。断网仅缓存成功战报，下场或下次启动补发。失败和退出仅供临时查看。",14,ink);
         Label("数据接收方  "+relay.Relay,13,ink);
         if (!link.HasPair)

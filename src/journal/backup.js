@@ -13,7 +13,7 @@ const journalBackup=(()=>{
  }
  // Compare reports by field value, independent of JSON property order.
  const canonical=r=>JSON.stringify([r.v,r.source,r.at,r.duration,r.weapons,r.targets,r.total,r.dps,
-  Object.keys(r.states).sort().map(k=>[k,r.states[k]])])
+  Object.keys(r.states).sort().map(k=>[k,r.states[k]]),r.damage1s])
  const same=(a,b)=>a===b||canonical(a)===canonical(b)
  function plan(incoming,local=[]){
   const existing=new Map(local.map(r=>[r.id,r])),file=new Map(),unsafe=new Set()
@@ -61,7 +61,7 @@ const journalBackup=(()=>{
   const records=validList(rows),groups=split(records,cap)
   const stamp=new Date().toISOString().slice(0,10)
   const prefix='RIFTBOUND-'+(records[0].source==='demo'?'示例':'战报')+'-'+stamp
-  // Preserve existing readers for single-volume backups.
+  // Keep the container stable. Individual records carry the schema version.
   if(groups.length===1)return [{name:prefix+'.json',blob:json({format,records})}]
   const batch=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('')
   const files=[]
